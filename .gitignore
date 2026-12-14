@@ -5,3 +5,14 @@
 # 忽略以下文件
 *.iml
 .DS_Store
+
+# Maven 产物、本机运行配置及数据
+/target/
+*.class
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+.env
+/.vscode/

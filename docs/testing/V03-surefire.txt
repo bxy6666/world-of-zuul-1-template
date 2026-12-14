@@ -1,0 +1,13 @@
+[INFO] --- surefire:3.5.4:test (default-test) @ zuul ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Running cn.edu.whut.sept.zuul.CommandTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.112 s -- in cn.edu.whut.sept.zuul.CommandTest
+[INFO] Running cn.edu.whut.sept.zuul.ConsoleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in cn.edu.whut.sept.zuul.ConsoleTest
+[INFO] Running cn.edu.whut.sept.zuul.RoomTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in cn.edu.whut.sept.zuul.RoomTest
+[INFO] Results:
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  9.041 s
+[INFO] Finished at: 2026-12-14T15:51:39+08:00
