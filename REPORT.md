@@ -30,6 +30,16 @@
 
 V03 将原始包迁移到 src/main/java，保持入口和全部六个类的内容不变。命令测试隔离词表与参数，房间测试验证有向连接，控制台测试通过完整输入脚本检查多个对象协作。18 项测试全部通过。[运行与实测](docs/testing/REGRESSION.md) · [编码及测试约定](docs/CONVENTIONS.md)
 
+### 3.3　源码标注与持续集成
+
+模板的 Game 类说明原本位于包声明前，导致类说明无法按预期关联。V04 将类说明移到声明处，在 package-info.java 中单独描述包职责。对 quit 的注释也按实际行为修正。带参数时打印提示并读取下一条命令，不会弹出确认步骤。
+
+用 -private、-Xdoclint:all 和 -Werror 生成文档，检查包、类、参数、返回值和异常说明。[生成的包文档](docs/screenshots/V04-03-package.png)中可见全部六个类。执行 [Windows 验证脚本](scripts/verify.ps1)后可在 target/apidocs/index.html 打开完整文档。
+
+GitHub Actions 在 Java 17 上构建、运行单元测试、生成文档，并启动打包产物检查帮助和退出。首次运行出现上传组件的环境警告，更新组件后复验通过。[警告与修复对照](docs/screenshots/README.md)可用于展示问题定位和回归验证。
+
 ## 4　个人过程
 
 [PSP 日志](docs/psp/README.md)按版本记录任务估算、验证依据与已知问题。自动化工具辅助编写的材料、构建用时和个人学习投入分开记录。个人工时和学习体会由本人核实后补充。
+
+[首日规模与评审记录](docs/psp/DAY01.md) · [版本演进](README.md#版本演进)

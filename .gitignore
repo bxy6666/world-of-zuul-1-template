@@ -16,3 +16,4 @@
 *.sqlite
 .env
 /.vscode/
+/.jdk-home.local

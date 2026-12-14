@@ -21,3 +21,16 @@
 
 - [图 V03-01　首次自动化回归](V03-01-tests.png) 展示三组 18 项测试及构建结果。截图取自[本机实际构建的选定日志行](../testing/REGRESSION.md)。
 - [图 V03-02　七天里程碑](V03-02-milestones.png) 是首日开发期间 GitHub 的阶段快照，保留当时的进度。[最新状态](https://github.com/bxy6666/world-of-zuul-1-template/milestones)会随任务合并变化。
+
+## 源码文档与 GitHub 过程
+
+| 图号与原图 | 建议章节 | 复核要点 |
+| --- | --- | --- |
+| [V04-01 前三个远程标签](V04-01-tags.png) | 版本管理 | 三个开发版分别对应 9180a0d、b85943e、32d6070 |
+| [V04-02 已合并的 PR](V04-02-pr.png) | 个人项目管理 | 个人仓库中的三条独立合并记录与首日里程碑 |
+| [V04-03 包文档](V04-03-package.png) | 源码标注 | 六个类和包级说明，来自本地生成的 package-summary.html |
+| [V04-04 Game 类文档](V04-04-game.png) | 设计与编码 | 类职责、字段、构造方法和私有成员导航 |
+| [V04-05 首次 CI](V04-05-ci-warning.png) | 缺陷与环境 | [构建成功并出现组件弃用警告](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/49240714475) |
+| [V04-06 更新组件后复验](V04-06-ci-success.png) | 质量保障 | [复验通过并上传一份报告](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/49241551080)，该次检查注解数为 0 |
+
+图 V04-01、02 采集于第四次合并前。引用时注明采集阶段，最终统计以线上版本为准。
