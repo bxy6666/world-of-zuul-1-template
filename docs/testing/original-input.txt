@@ -1,0 +1,8 @@
+help
+go north
+go south
+go east
+go west
+go north
+quit now
+quit
