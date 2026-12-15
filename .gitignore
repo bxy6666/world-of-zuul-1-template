@@ -11,6 +11,10 @@
 *.class
 *.log
 *.db
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
 *.db-wal
 *.db-shm
 *.sqlite
