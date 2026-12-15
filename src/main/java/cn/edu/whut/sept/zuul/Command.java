@@ -9,7 +9,12 @@ import java.util.List;
  * @param arguments 参数的只读副本
  */
 public record Command(String word, List<String> arguments) {
-    /** 保存不可变参数，调用方修改原列表不会改变命令。 */
+    /**
+     * 保存不可变参数，调用方修改原列表不会改变命令。
+     *
+     * @param word 已识别的命令或 null
+     * @param arguments 全部参数
+     */
     public Command {
         arguments = List.copyOf(arguments);
     }

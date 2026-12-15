@@ -9,7 +9,12 @@ import java.util.Objects;
  * @param finished 是否已经结束
  */
 public record GameState(Room room, boolean finished) {
-    /** 保证每个会话始终有确定的位置。 */
+    /**
+     * 保证每个会话始终有确定的位置。
+     *
+     * @param room 当前位置
+     * @param finished 退出标志
+     */
     public GameState {
         Objects.requireNonNull(room);
     }
