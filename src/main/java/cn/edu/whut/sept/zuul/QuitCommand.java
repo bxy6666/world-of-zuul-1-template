@@ -8,7 +8,7 @@ final class QuitCommand implements GameCommand {
 
     @Override
     public CommandResult execute(Room room, Command command) {
-        return command.hasSecondWord()
+        return !command.arguments().isEmpty()
                 ? CommandResult.reply(room, "Quit what?")
                 : new CommandResult(room, "", true);
     }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -17,10 +18,10 @@ class CommandRegistryTest {
 
     @Test
     void oneRegistrationUpdatesRecognitionDispatchAndHelp() {
-        registry.register("echo", (room, input) -> CommandResult.reply(room, input.getSecondWord()));
+        registry.register("echo", (room, input) -> CommandResult.reply(room, input.arguments().get(0)));
         assertTrue(registry.isCommand("echo"));
-        assertEquals("hello", registry.dispatch(start, new Command("echo", "hello")).message());
-        assertTrue(registry.dispatch(start, new Command("help", null)).message()
+        assertEquals("hello", registry.dispatch(start, new Command("echo", List.of("hello"))).message());
+        assertTrue(registry.dispatch(start, new Command("help", List.of())).message()
                 .endsWith("go  quit  help  echo"));
         assertFalse(CommandRegistry.standard().isCommand("echo"));
     }
@@ -28,7 +29,7 @@ class CommandRegistryTest {
     @Test
     void duplicateCannotOverrideQuit() {
         assertThrows(IllegalArgumentException.class, () -> registry.register("quit", new GoCommand()));
-        assertTrue(registry.dispatch(start, new Command("quit", null)).finished());
+        assertTrue(registry.dispatch(start, new Command("quit", List.of())).finished());
     }
 
     @ParameterizedTest
@@ -40,7 +41,7 @@ class CommandRegistryTest {
 
     @Test
     void unknownCommandDoesNotMoveOrFinish() {
-        CommandResult result = registry.dispatch(start, new Command("missing", "north"));
+        CommandResult result = registry.dispatch(start, new Command("missing", List.of("north")));
         assertSame(start, result.room());
         assertFalse(result.finished());
         assertEquals("I don't know what you mean...", result.message());

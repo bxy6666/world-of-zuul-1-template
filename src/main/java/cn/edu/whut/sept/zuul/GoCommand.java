@@ -8,10 +8,13 @@ final class GoCommand implements GameCommand {
 
     @Override
     public CommandResult execute(Room room, Command command) {
-        if (!command.hasSecondWord()) {
+        if (command.arguments().isEmpty()) {
             return CommandResult.reply(room, "Go where?");
         }
-        Room next = room.getExit(command.getSecondWord());
+        if (command.arguments().size() != 1) {
+            return CommandResult.reply(room, "Use: go <direction>");
+        }
+        Room next = room.getExit(command.arguments().get(0));
         return next == null
                 ? CommandResult.reply(room, "There is no door!")
                 : CommandResult.reply(next, next.getLongDescription());
