@@ -10,6 +10,8 @@ package cn.edu.whut.sept.zuul;
  * @version 1.0
  */
 public class Game {
+    /** 解析和执行共用的命令表。 */
+    private final CommandRegistry commands = CommandRegistry.standard();
     /** 本局复用同一个解析器，避免多个扫描器竞争标准输入。 */
     private final Parser parser;
     /** 当前所在的房间，创建地图后指向校园正门。 */
@@ -18,7 +20,7 @@ public class Game {
     /** 构建校园地图并连接控制台输入。 */
     public Game() {
         createRooms();
-        parser = new Parser();
+        parser = new Parser(commands);
     }
 
     /** 建立五个房间与八个有向出口，指定游戏起点。 */
@@ -51,7 +53,12 @@ public class Game {
         boolean finished = false;
         while (!finished) {
             Command command = parser.getCommand();
-            finished = processCommand(command);
+            CommandResult result = commands.dispatch(currentRoom, command);
+            currentRoom = result.room();
+            if (!result.message().isEmpty()) {
+                System.out.println(result.message());
+            }
+            finished = result.finished();
         }
         System.out.println("Thank you for playing.  Good bye.");
     }
@@ -64,71 +71,5 @@ public class Game {
         System.out.println("Type 'help' if you need help.");
         System.out.println();
         System.out.println(currentRoom.getLongDescription());
-    }
-
-    /**
-     * 根据命令词分派本回合操作。
-     *
-     * @param command 本轮解析结果，包括无法识别的输入
-     * @return 仅当玩家输入无参数的 {@code quit} 时返回 {@code true}
-     */
-    private boolean processCommand(Command command) {
-        // 未知命令没有首词，必须先处理才能安全地比较字符串。
-        if (command.isUnknown()) {
-            System.out.println("I don't know what you mean...");
-            return false;
-        }
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        } else if (commandWord.equals("go")) {
-            goRoom(command);
-        } else if (commandWord.equals("quit")) {
-            return quit(command);
-        }
-        return false;
-    }
-
-    /** 打印场景提示，委托解析器列出可识别的命令。 */
-    private void printHelp() {
-        System.out.println("You are lost. You are alone. You wander");
-        System.out.println("around at the university.");
-        System.out.println();
-        System.out.println("Your command words are:");
-        parser.showCommands();
-    }
-
-    /**
-     * 沿指定方向移动，缺少方向或出口时保留当前位置。
-     *
-     * @param command 第二个词应为出口方向的移动命令
-     */
-    private void goRoom(Command command) {
-        if (!command.hasSecondWord()) {
-            System.out.println("Go where?");
-            return;
-        }
-        Room nextRoom = currentRoom.getExit(command.getSecondWord());
-        if (nextRoom == null) {
-            System.out.println("There is no door!");
-        } else {
-            // 先确认目标存在，避免失败的移动清空当前位置。
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
-        }
-    }
-
-    /**
-     * 拒绝带参数的退出命令，交回主循环继续读取下一行。
-     *
-     * @param command 玩家输入的退出命令
-     * @return 没有提供第二个词时返回 {@code true}
-     */
-    private boolean quit(Command command) {
-        if (command.hasSecondWord()) {
-            System.out.println("Quit what?");
-            return false;
-        }
-        return true;
     }
 }
