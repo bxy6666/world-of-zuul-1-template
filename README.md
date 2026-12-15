@@ -17,6 +17,8 @@ java -jar target/zuul-0.1.0.jar
 
 游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
+要在下一次启动时继续上次的位置，使用 `java -jar target/zuul-0.1.0.jar --save Lin data/campus.db`。同一路径下按玩家名区分，成功移动后保存，默认无参数运行不写存档。当前仅保存位置。
+
 ## 版本演进
 
 | 阶段 | 内容 | Issue | 合并请求 | 版本 |

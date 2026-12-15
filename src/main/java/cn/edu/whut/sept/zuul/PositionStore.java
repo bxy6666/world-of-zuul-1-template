@@ -53,6 +53,26 @@ public final class PositionStore {
     }
 
     /**
+     * 为指定玩家恢复位置。无法解析的旧房间会阻止启动，以免覆盖存档。
+     *
+     * @param player 玩家标识
+     * @param map 当前地图
+     * @return 每次移动时保存位置的独立会话
+     * @throws SQLException 读取进度失败
+     * @throws IllegalArgumentException 玩家标识或存档中的房间无效
+     */
+    public GameEngine resume(String player, CampusMap map) throws SQLException {
+        Room start = load(player).map(map::room).orElse(map.start());
+        return new GameEngine(start, CommandRegistry.standard(), id -> {
+            try {
+                save(player, id);
+            } catch (SQLException failure) {
+                throw new IOException("无法写入位置", failure);
+            }
+        });
+    }
+
+    /**
      * 使用一条原子写入语句新增或替换指定玩家的位置。
      *
      * @param player 玩家标识，区分大小写并保留原文

@@ -1,7 +1,23 @@
 package cn.edu.whut.sept.zuul;
 
+import java.io.IOException;
+
 /** 单个游戏会话。调用者按顺序提交命令，控制台和桌面端共用相同的规则。 */
 public final class GameEngine {
+    /** 为位置提交提供可替换的存储方式。 */
+    @FunctionalInterface
+    interface Checkpoint {
+        /**
+         * 保存目标位置。
+         *
+         * @param roomId 目标标识
+         * @throws IOException 无法保存
+         */
+        void save(String roomId) throws IOException;
+    }
+
+    /** 成功移动时使用的保存回调。 */
+    private final Checkpoint checkpoint;
     /** 本局可执行的行为。 */
     private final CommandRegistry commands;
     /** 只解析文本，不进行输入输出。 */
@@ -21,6 +37,18 @@ public final class GameEngine {
      * @param commands 可用命令
      */
     public GameEngine(Room start, CommandRegistry commands) {
+        this(start, commands, id -> { });
+    }
+
+    /**
+     * 建立可自动保存位置的会话。
+     *
+     * @param start 已验证的起始房间
+     * @param commands 本局命令
+     * @param checkpoint 自动保存回调
+     */
+    GameEngine(Room start, CommandRegistry commands, Checkpoint checkpoint) {
+        this.checkpoint = checkpoint;
         this.commands = commands;
         parser = new Parser(commands);
         state = new GameState(start, false);
@@ -46,6 +74,13 @@ public final class GameEngine {
             return new CommandResult(state.room(), "", true);
         }
         CommandResult result = commands.dispatch(state.room(), parser.parse(line));
+        if (result.room() != state.room()) {
+            try {
+                checkpoint.save(result.room().id());
+            } catch (IOException failure) {
+                return CommandResult.reply(state.room(), "Save failed. Movement cancelled.");
+            }
+        }
         state = new GameState(result.room(), result.finished());
         return result;
     }

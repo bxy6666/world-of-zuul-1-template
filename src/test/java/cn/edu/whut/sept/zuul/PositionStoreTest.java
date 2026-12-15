@@ -120,4 +120,44 @@ class PositionStoreTest {
         assertThrows(SQLException.class, () -> new PositionStore(file));
         assertEquals(Optional.of("office"), new PositionStore(backup).load("alice"));
     }
+
+    /** 保存的场景在重开后仍可继续探索。
+     * @throws SQLException 临时数据库读写失败
+     */
+    @Test
+    void onlySuccessfulMovesPersist() throws SQLException {
+        Path file = directory.resolve("campus.db");
+        PositionStore store = new PositionStore(file);
+        GameEngine engine = store.resume("Lin", CampusMap.standard());
+        engine.execute("go north");
+        engine.execute("help");
+        assertTrue(store.load("Lin").isEmpty());
+        assertEquals("lab", engine.execute("go south").room().id());
+        GameEngine reopened = new PositionStore(file).resume("Lin", CampusMap.standard());
+        assertEquals("lab", reopened.state().room().id());
+        assertEquals("office", reopened.execute("go east").room().id());
+        assertEquals(Optional.of("office"), store.load("Lin"));
+    }
+
+    /** 地图变更后保留无法解析的历史记录。
+     * @throws SQLException 临时数据库读写失败
+     */
+    @Test
+    void missingRoomDoesNotOverwriteOldSave() throws SQLException {
+        PositionStore store = new PositionStore(directory.resolve("campus.db"));
+        store.save("Lin", "retired");
+        assertThrows(IllegalArgumentException.class, () -> store.resume("Lin", CampusMap.standard()));
+        assertEquals(Optional.of("retired"), store.load("Lin"));
+    }
+
+    /** 保存失败时不向玩家显示尚未写入的移动。 */
+    @Test
+    void failedWriteCancelsTheMove() {
+        GameEngine engine = new GameEngine(CampusMap.standard().start(), CommandRegistry.standard(),
+                id -> { throw new IOException("Simulated write error"); });
+        CommandResult result = engine.execute("go south");
+        assertTrue(result.message().contains("Save failed"));
+        assertEquals("outside", result.room().id());
+        assertEquals("outside", engine.state().room().id());
+    }
 }
