@@ -15,14 +15,14 @@ class CommandTest {
     @ParameterizedTest
     @ValueSource(strings = {"go", "help", "quit"})
     void recognizesOriginalCommands(String word) {
-        assertTrue(new CommandWords().isCommand(word));
+        assertTrue(CommandRegistry.standard().isCommand(word));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"GO", "go north", "quitter"})
     void rejectsAnythingExceptAnExactCommandWord(String word) {
-        assertFalse(new CommandWords().isCommand(word));
+        assertFalse(CommandRegistry.standard().isCommand(word));
     }
 
     @Test

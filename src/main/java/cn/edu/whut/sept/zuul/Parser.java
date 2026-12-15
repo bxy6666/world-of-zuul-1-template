@@ -6,13 +6,22 @@ import java.util.Scanner;
 /** 从控制台逐行读取输入，按空白拆分并识别原版的两词命令。 */
 public class Parser {
     /** 解析和显示帮助时使用同一份词表。 */
-    private final CommandWords commands;
+    private final CommandRegistry commands;
     /** 持续读取标准输入，生命周期与游戏相同。 */
     private final Scanner reader;
 
     /** 将解析器绑定到构造时的标准输入流。 */
     public Parser() {
-        commands = new CommandWords();
+        this(CommandRegistry.standard());
+    }
+
+    /**
+     * 使用指定游戏的命令表。
+     *
+     * @param commands 本局可用的命令
+     */
+    public Parser(CommandRegistry commands) {
+        this.commands = commands;
         reader = new Scanner(System.in);
     }
 
@@ -31,10 +40,5 @@ public class Parser {
             String word2 = tokenizer.hasNext() ? tokenizer.next() : null;
             return new Command(commands.isCommand(word1) ? word1 : null, word2);
         }
-    }
-
-    /** 将当前可用的命令列表写到标准输出。 */
-    public void showCommands() {
-        commands.showAll();
     }
 }
