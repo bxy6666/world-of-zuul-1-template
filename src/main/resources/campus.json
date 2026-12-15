@@ -1,0 +1,35 @@
+{
+  "start": "outside",
+  "rooms": [
+    {
+      "id": "outside",
+      "title": "校园正门",
+      "description": "outside the main entrance of the university",
+      "exits": { "east": "theater", "south": "lab", "west": "pub" }
+    },
+    {
+      "id": "theater",
+      "title": "阶梯教室",
+      "description": "in a lecture theater",
+      "exits": { "west": "outside" }
+    },
+    {
+      "id": "pub",
+      "title": "校园酒吧",
+      "description": "in the campus pub",
+      "exits": { "east": "outside" }
+    },
+    {
+      "id": "lab",
+      "title": "计算机实验室",
+      "description": "in a computing lab",
+      "exits": { "east": "office", "north": "outside" }
+    },
+    {
+      "id": "office",
+      "title": "管理办公室",
+      "description": "in the computing admin office",
+      "exits": { "west": "lab" }
+    }
+  ]
+}

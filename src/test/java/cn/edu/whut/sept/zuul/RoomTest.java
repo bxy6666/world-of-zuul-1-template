@@ -40,7 +40,7 @@ class RoomTest {
 
         assertSame(office, start.getExit("east"));
         assertSame(lab, start.getExit("south"));
-        // 出口来自 HashMap，迭代顺序不属于房间的对外约定。
+        // 此处检查方向集合，显示顺序由打包回归脚本核对。
         String exits = start.getLongDescription().lines().toList().get(1);
         assertEquals(Set.of("Exits:", "east", "south"), Set.of(exits.split("\\s+")));
     }

@@ -11,7 +11,7 @@ public final class GameEngine {
 
     /** 从校园正门和标准命令集启动一局游戏。 */
     public GameEngine() {
-        this(entrance(), CommandRegistry.standard());
+        this(CampusMap.standard().start(), CommandRegistry.standard());
     }
 
     /**
@@ -48,27 +48,5 @@ public final class GameEngine {
         CommandResult result = commands.dispatch(state.room(), parser.parse(line));
         state = new GameState(result.room(), result.finished());
         return result;
-    }
-
-    /**
-     * 建立原版五个房间与八条有向出口。
-     *
-     * @return 校园正门
-     */
-    private static Room entrance() {
-        Room outside = new Room("outside the main entrance of the university");
-        Room theater = new Room("in a lecture theater");
-        Room pub = new Room("in the campus pub");
-        Room lab = new Room("in a computing lab");
-        Room office = new Room("in the computing admin office");
-        outside.setExit("east", theater);
-        outside.setExit("south", lab);
-        outside.setExit("west", pub);
-        theater.setExit("west", outside);
-        pub.setExit("east", outside);
-        lab.setExit("north", outside);
-        lab.setExit("east", office);
-        office.setExit("west", lab);
-        return outside;
     }
 }

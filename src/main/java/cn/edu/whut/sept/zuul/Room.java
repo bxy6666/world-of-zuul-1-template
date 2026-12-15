@@ -1,14 +1,22 @@
 package cn.edu.whut.sept.zuul;
 
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Set;
 import java.util.Map;
 
 /** 可通过有向出口与其他房间相连的场景。 */
 public class Room {
+    /** 用于配置、存档和网络同步的稳定标识。 */
+    private final String id;
+    /** 界面显示的名称。 */
+    private final String title;
+    /** 校验后的地图禁止修改出口。 */
+    private boolean sealed;
     /** 不含位置前缀和出口列表的场景描述。 */
     private final String description;
-    /** 每个方向至多对应一个相邻房间，遍历顺序不作保证。 */
-    private final Map<String, Room> exits = new HashMap<>();
+    /** 每个方向至多对应一个相邻房间，按配置顺序遍历。 */
+    private final Map<String, Room> exits = new LinkedHashMap<>();
 
     /**
      * 创建一个尚未设置出口的房间。
@@ -16,7 +24,52 @@ public class Room {
      * @param description 显示在位置前缀之后的描述
      */
     public Room(String description) {
+        this(description, description, description);
+    }
+
+    /**
+     * 从地图中的定义建立场景。
+     *
+     * @param id 跨会话的房间标识
+     * @param title 中文名称
+     * @param description 控制台描述
+     */
+    Room(String id, String title, String description) {
+        this.id = id;
+        this.title = title;
         this.description = description;
+    }
+
+    /**
+     * 读取唯一标识。
+     *
+     * @return 房间标识
+     */
+    public String id() {
+        return id;
+    }
+
+    /**
+     * 读取场景名。
+     *
+     * @return 场景标题
+     */
+    public String title() {
+        return title;
+    }
+
+    /**
+     * 列出所有有效出口。
+     *
+     * @return 只读方向集合
+     */
+    public Set<String> directions() {
+        return Collections.unmodifiableSet(exits.keySet());
+    }
+
+    /** 确认所有出口已配置，防止后续修改破坏可达性。 */
+    void seal() {
+        sealed = true;
     }
 
     /**
@@ -26,6 +79,9 @@ public class Room {
      * @param neighbor 从当前房间沿该方向前往的房间
      */
     public void setExit(String direction, Room neighbor) {
+        if (sealed) {
+            throw new IllegalStateException("地图已完成校验，无法修改出口");
+        }
         exits.put(direction, neighbor);
     }
 
