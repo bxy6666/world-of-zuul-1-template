@@ -1,0 +1,21 @@
+# JVM 1    Lin    go south / go east / quit
+You are outside the main entrance of the university.
+Exits: east south west
+> You are in a computing lab.
+Exits: east north
+> You are in the computing admin office.
+Exits: west
+> Thank you for playing.  Good bye.
+
+# JVM 2    Lin    quit
+You are in the computing admin office.
+Exits: west
+> Thank you for playing.  Good bye.
+
+# JVM 3    Zhou   quit
+You are outside the main entrance of the university.
+Exits: east south west
+> Thank you for playing.  Good bye.
+
+SQLite  SELECT player, room_id FROM player_positions
+[('Lin', 'office')]

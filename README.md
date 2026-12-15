@@ -1,8 +1,10 @@
 # World of Zuul · 校园迷踪
 
-本项目从五房间文字游戏起步。当前阶段保留原有命令和地图，建立 Java 17 构建、回归测试和源码文档。后续剧情和多人玩法见[需求验收表](docs/requirements/REQUIREMENTS.md)。
+本项目从五房间文字游戏起步。v0.2.0 支持文字探索和同一台电脑上的双窗口联机。两人能看到对方移动，重新进入时各自回到上次的位置。后续剧情和多人玩法见[需求验收表](docs/requirements/REQUIREMENTS.md)。
 
 [实践报告](REPORT.md) · [原版 UML](docs/design/ORIGINAL.md) · [截图索引](docs/screenshots/README.md) · [七天计划](docs/DEVELOPMENT_PLAN.md) · [PSP 记录](docs/psp/README.md) · [GitHub Actions](https://github.com/bxy6666/world-of-zuul-1-template/actions)
+
+![校园夜景与实时位置](docs/screenshots/V09-06-window.png)
 
 ## 运行与验证
 
@@ -15,7 +17,11 @@ java -jar target/zuul-0.2.0.jar
 
 如果系统默认只有 JRE，可给脚本传入 `-JdkHome`，或在本地 `.jdk-home.local` 文件中写一行 JDK 根路径。脚本结束时会恢复原来的环境变量。Linux 和 macOS 运行 `./mvnw -B -ntp clean verify` 后可用同一条 Java 命令启动。
 
-游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
+要体验桌面原型，在构建后执行 `java -jar target/zuul-0.2.0.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 data/demo.db。
+
+[独立启动服务器与客户端](docs/testing/DAY02.md) · [架构与移动时序](docs/design/REFACTOR.md) · [第二日过程记录](docs/psp/DAY02.md)
+
+控制台游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
 要在下一次启动时继续上次的位置，使用 `java -jar target/zuul-0.2.0.jar --save Lin data/campus.db`。同一路径下按玩家名区分，成功移动后保存，默认无参数运行不写存档。当前仅保存位置。
 
@@ -27,6 +33,11 @@ java -jar target/zuul-0.2.0.jar
 | V02 | 原始工程分析与需求追踪 | [#3](https://github.com/bxy6666/world-of-zuul-1-template/issues/3) | [#4](https://github.com/bxy6666/world-of-zuul-1-template/pull/4) | [v0.1.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0-dev.2) |
 | V03 | Maven 工程与原始回归测试 | [#5](https://github.com/bxy6666/world-of-zuul-1-template/issues/5) | [#6](https://github.com/bxy6666/world-of-zuul-1-template/pull/6) | [v0.1.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0-dev.3) |
 | V04 | Javadoc、持续集成与首日验收 | [#7](https://github.com/bxy6666/world-of-zuul-1-template/issues/7) | [#8](https://github.com/bxy6666/world-of-zuul-1-template/pull/8) | [v0.1.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0) |
+| V05 | 命令注册与分派 | [#9](https://github.com/bxy6666/world-of-zuul-1-template/issues/9) | [#10](https://github.com/bxy6666/world-of-zuul-1-template/pull/10) | [v0.2.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0-dev.1) |
+| V06 | 游戏引擎与多参数解析 | [#11](https://github.com/bxy6666/world-of-zuul-1-template/issues/11) | [#12](https://github.com/bxy6666/world-of-zuul-1-template/pull/12) | [v0.2.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0-dev.2) |
+| V07 | JSON 地图与可达性 | [#13](https://github.com/bxy6666/world-of-zuul-1-template/issues/13) | [#14](https://github.com/bxy6666/world-of-zuul-1-template/pull/14) | [v0.2.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0-dev.3) |
+| V08 | SQLite 位置恢复 | [#15](https://github.com/bxy6666/world-of-zuul-1-template/issues/15) | [#16](https://github.com/bxy6666/world-of-zuul-1-template/pull/16) | [v0.2.0-dev.4](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0-dev.4) |
+| V09 | Swing 双客户端同步原型 | [#17](https://github.com/bxy6666/world-of-zuul-1-template/issues/17) | [#18](https://github.com/bxy6666/world-of-zuul-1-template/pull/18) | [v0.2.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0) |
 
 下方保留教师模板的任务原文。
 
