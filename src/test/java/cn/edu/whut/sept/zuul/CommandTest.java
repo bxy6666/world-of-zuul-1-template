@@ -2,9 +2,10 @@ package cn.edu.whut.sept.zuul;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -27,20 +28,18 @@ class CommandTest {
 
     @Test
     void knownCommandKeepsItsArgument() {
-        Command command = new Command("go", "south");
+        Command command = new Command("go", List.of("south"));
 
         assertFalse(command.isUnknown());
-        assertEquals("go", command.getCommandWord());
-        assertTrue(command.hasSecondWord());
-        assertEquals("south", command.getSecondWord());
+        assertEquals("go", command.word());
+        assertIterableEquals(List.of("south"), command.arguments());
     }
 
     @Test
     void missingArgumentDoesNotMakeACommandUnknown() {
-        Command command = new Command("help", null);
+        Command command = new Command("help", List.of());
 
         assertFalse(command.isUnknown());
-        assertFalse(command.hasSecondWord());
-        assertNull(command.getSecondWord());
+        assertTrue(command.arguments().isEmpty());
     }
 }

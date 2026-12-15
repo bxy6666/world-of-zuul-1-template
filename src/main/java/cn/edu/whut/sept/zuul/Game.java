@@ -1,75 +1,60 @@
 package cn.edu.whut.sept.zuul;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.Reader;
+
 /**
- * 创建五个校园场景，在控制台循环执行玩家输入的命令。
- *
- * <p>由 {@link Main#main(String[])} 构造游戏并调用 {@link #play()}。
- * 只有成功的移动会更新当前位置。输入不带参数的 {@code quit} 结束游戏。</p>
+ * 控制台适配器，负责提示、逐行读取和显示引擎反馈。输入输出流由调用方管理。
  *
  * @author Michael Kölling and David J. Barnes
- * @version 1.0
  */
-public class Game {
-    /** 解析和执行共用的命令表。 */
-    private final CommandRegistry commands = CommandRegistry.standard();
-    /** 本局复用同一个解析器，避免多个扫描器竞争标准输入。 */
-    private final Parser parser;
-    /** 当前所在的房间，创建地图后指向校园正门。 */
-    private Room currentRoom;
+public final class Game {
+    /** 本次游戏的引擎。 */
+    private final GameEngine engine;
+    /** 控制台输入。 */
+    private final BufferedReader input;
+    /** 提示与反馈的输出位置。 */
+    private final PrintStream output;
 
-    /** 构建校园地图并连接控制台输入。 */
-    public Game() {
-        createRooms();
-        parser = new Parser(commands);
-    }
-
-    /** 建立五个房间与八个有向出口，指定游戏起点。 */
-    private void createRooms() {
-        Room outside = new Room("outside the main entrance of the university");
-        Room theater = new Room("in a lecture theater");
-        Room pub = new Room("in the campus pub");
-        Room lab = new Room("in a computing lab");
-        Room office = new Room("in the computing admin office");
-
-        // 每次 setExit 只连接一个方向，因此回程需要单独配置。
-        outside.setExit("east", theater);
-        outside.setExit("south", lab);
-        outside.setExit("west", pub);
-        theater.setExit("west", outside);
-        pub.setExit("east", outside);
-        lab.setExit("north", outside);
-        lab.setExit("east", office);
-        office.setExit("west", lab);
-        currentRoom = outside;
+    /**
+     * 连接独立的游戏会话与输入输出。
+     *
+     * @param engine 当前引擎
+     * @param input 输入来源
+     * @param output 文本输出
+     */
+    public Game(GameEngine engine, Reader input, PrintStream output) {
+        this.engine = engine;
+        this.input = new BufferedReader(input);
+        this.output = output;
     }
 
     /**
-     * 显示初始位置，并逐条处理输入，直到收到有效退出命令。
+     * 在主动退出或输入结束时停止循环。
      *
-     * @throws java.util.NoSuchElementException 未退出就读到输入流末尾时由原始解析器抛出
+     * @throws IOException 读取输入失败
      */
-    public void play() {
-        printWelcome();
-        boolean finished = false;
-        while (!finished) {
-            Command command = parser.getCommand();
-            CommandResult result = commands.dispatch(currentRoom, command);
-            currentRoom = result.room();
-            if (!result.message().isEmpty()) {
-                System.out.println(result.message());
+    public void play() throws IOException {
+        output.println();
+        output.println("Welcome to the World of Zuul!");
+        output.println("World of Zuul is a new, incredibly boring adventure game.");
+        output.println("Type 'help' if you need help.");
+        output.println();
+        output.println(engine.state().room().getLongDescription());
+        while (!engine.state().finished()) {
+            output.print("> ");
+            output.flush();
+            String line = input.readLine();
+            if (line == null) {
+                break;
             }
-            finished = result.finished();
+            CommandResult result = engine.execute(line);
+            if (!result.message().isEmpty()) {
+                output.println(result.message());
+            }
         }
-        System.out.println("Thank you for playing.  Good bye.");
-    }
-
-    /** 打印帮助入口、起点描述和可走方向。 */
-    private void printWelcome() {
-        System.out.println();
-        System.out.println("Welcome to the World of Zuul!");
-        System.out.println("World of Zuul is a new, incredibly boring adventure game.");
-        System.out.println("Type 'help' if you need help.");
-        System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        output.println("Thank you for playing.  Good bye.");
     }
 }

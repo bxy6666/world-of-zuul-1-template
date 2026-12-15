@@ -69,7 +69,7 @@ public final class CommandRegistry {
      * @return 本轮处理结果
      */
     public CommandResult dispatch(Room room, Command command) {
-        GameCommand handler = commands.get(command.getCommandWord());
+        GameCommand handler = commands.get(command.word());
         return handler == null
                 ? CommandResult.reply(room, "I don't know what you mean...")
                 : handler.execute(room, command);

@@ -1,18 +1,22 @@
 package cn.edu.whut.sept.zuul;
 
-/** 控制台入口。每次启动都在校园正门创建一场新游戏。 */
-public class Main {
-    /** 使用默认的控制台输入和输出。 */
-    public Main() {
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+/** 启动控制台游戏并连接标准输入输出。 */
+public final class Main {
+    /** 入口类无需实例。 */
+    private Main() {
     }
 
     /**
-     * 在当前线程运行命令循环，直到玩家请求退出。
+     * 使用 UTF-8 按行读取命令。
      *
-     * @param args 启动参数，原版未使用
+     * @param args 预留启动参数
+     * @throws IOException 读取命令失败
      */
-    public static void main(String[] args) {
-        Game game = new Game();
-        game.play();
+    public static void main(String[] args) throws IOException {
+        new Game(new GameEngine(), new InputStreamReader(System.in, StandardCharsets.UTF_8), System.out).play();
     }
 }
