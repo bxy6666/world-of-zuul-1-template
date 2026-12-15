@@ -10,14 +10,14 @@
 
 ```powershell
 .\scripts\verify.ps1
-java -jar target/zuul-0.1.0.jar
+java -jar target/zuul-0.2.0.jar
 ```
 
 如果系统默认只有 JRE，可给脚本传入 `-JdkHome`，或在本地 `.jdk-home.local` 文件中写一行 JDK 根路径。脚本结束时会恢复原来的环境变量。Linux 和 macOS 运行 `./mvnw -B -ntp clean verify` 后可用同一条 Java 命令启动。
 
 游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
-要在下一次启动时继续上次的位置，使用 `java -jar target/zuul-0.1.0.jar --save Lin data/campus.db`。同一路径下按玩家名区分，成功移动后保存，默认无参数运行不写存档。当前仅保存位置。
+要在下一次启动时继续上次的位置，使用 `java -jar target/zuul-0.2.0.jar --save Lin data/campus.db`。同一路径下按玩家名区分，成功移动后保存，默认无参数运行不写存档。当前仅保存位置。
 
 ## 版本演进
 

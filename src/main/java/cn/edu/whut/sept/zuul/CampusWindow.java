@@ -1,0 +1,328 @@
+package cn.edu.whut.sept.zuul;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.LinkedHashMap;
+import java.util.function.Consumer;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.border.EmptyBorder;
+
+/**
+ * 校园探险桌面窗口。地图和操作区只呈现服务端确认的状态，不在本地推断移动结果。
+ * 窗口的构造、消息更新及关闭回调均使用 Swing 事件派发线程。
+ */
+public final class CampusWindow extends JFrame {
+    /** Swing 组件的序列化版本。 */
+    private static final long serialVersionUID = 1L;
+    /** 操作区的深色背景。 */
+    private static final Color PANEL = new Color(0x101c2d);
+    /** 主要文字颜色。 */
+    private static final Color TEXT = new Color(0xe7eff8);
+    /** 次级文字颜色。 */
+    private static final Color SUBTLE = new Color(0x9cb3c9);
+    /** 玩家标识与提交按钮的强调色。 */
+    private static final Color AMBER = new Color(0xffcf80);
+    /** 可交互控件的背景。 */
+    private static final Color CONTROL = new Color(0x243b54);
+    /** 非阻塞命令发送回调。 */
+    private final transient Consumer<String> send;
+    /** 断开连接及释放外部资源的回调。 */
+    private final transient Runnable onClose;
+    /** 校园地图及位置标记。 */
+    private final CampusPanel map = new CampusPanel();
+    /** 连接状态与玩家名称。 */
+    private final JLabel identity = label("正在连接…", 13, SUBTLE);
+    /** 当前场景标题。 */
+    private final JLabel location = label("校园迷踪", 23, TEXT);
+    /** 滚动显示最近的操作和服务端反馈。 */
+    private final JTextArea history = new JTextArea();
+    /** 用户输入的命令。 */
+    private final JTextField input = new JTextField();
+    /** 命令对应的操作按钮，用于按状态统一启用或禁用。 */
+    private final LinkedHashMap<String, JButton> buttons = new LinkedHashMap<>();
+    /** 结束后忽略迟到的网络消息。 */
+    private boolean ended;
+
+    /**
+     * 创建桌面客户端，连接由调用方持有，窗口可见性由启动器控制。
+     *
+     * @param name 玩家显示名称
+     * @param endpoint 当前连接地址
+     * @param send 将用户命令交给后台连接的非阻塞回调
+     * @param onClose 窗口释放后调用一次的清理操作
+     */
+    public CampusWindow(String name, String endpoint, Consumer<String> send, Runnable onClose) {
+        super("校园迷踪  ·  " + name + "  —  World of Zuul");
+        this.send = send;
+        this.onClose = onClose;
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent event) {
+                ended = true;
+                CampusWindow.this.onClose.run();
+            }
+        });
+        add(map, BorderLayout.CENTER);
+        add(controls(endpoint), BorderLayout.EAST);
+        setActive(false);
+        setMinimumSize(new Dimension(660, 500));
+        setSize(1020, 686);
+        setLocationByPlatform(true);
+    }
+
+    /**
+     * 生成操作区，保留反馈面板的伸缩空间，窄窗口仍可使用全部命令。
+     *
+     * @param endpoint 连接地址
+     * @return 侧边操作面板
+     */
+    private JPanel controls(String endpoint) {
+        JPanel side = new JPanel(new BorderLayout(0, 12));
+        side.setBackground(PANEL);
+        side.setPreferredSize(new Dimension(256, 0));
+        side.setBorder(new EmptyBorder(20, 18, 18, 18));
+        JPanel top = transparent(new BorderLayout(0, 9));
+        JPanel header = transparent(new BorderLayout(0, 5));
+        header.add(identity, BorderLayout.NORTH);
+        location.setFont(location.getFont().deriveFont(Font.BOLD));
+        header.add(location, BorderLayout.CENTER);
+        JLabel server = label(endpoint, 12, SUBTLE);
+        server.setToolTipText(endpoint);
+        header.add(server, BorderLayout.SOUTH);
+        top.add(header, BorderLayout.NORTH);
+        JPanel direction = transparent(new GridLayout(3, 3, 4, 4));
+        direction.setPreferredSize(new Dimension(0, 108));
+        direction.add(new JLabel());
+        direction.add(action("北 ↑", "go north"));
+        direction.add(new JLabel());
+        direction.add(action("← 西", "go west"));
+        JLabel center = label("移动", 13, SUBTLE);
+        center.setHorizontalAlignment(JLabel.CENTER);
+        direction.add(center);
+        direction.add(action("东 →", "go east"));
+        direction.add(new JLabel());
+        direction.add(action("南 ↓", "go south"));
+        direction.add(new JLabel());
+        top.add(direction, BorderLayout.CENTER);
+        JPanel utility = transparent(new GridLayout(1, 2, 6, 0));
+        utility.add(action("命令帮助", "help"));
+        utility.add(action("退出游戏", "quit"));
+        top.add(utility, BorderLayout.SOUTH);
+        side.add(top, BorderLayout.NORTH);
+
+        JPanel log = transparent(new BorderLayout(0, 6));
+        JLabel caption = label("探索记录", 13, AMBER);
+        caption.setLabelFor(history);
+        log.add(caption, BorderLayout.NORTH);
+        history.setEditable(false);
+        history.setLineWrap(true);
+        history.setWrapStyleWord(true);
+        history.setBackground(PANEL);
+        history.setForeground(TEXT);
+        history.setFont(font(14));
+        JScrollPane scroll = new JScrollPane(history);
+        scroll.setBorder(null);
+        log.add(scroll, BorderLayout.CENTER);
+        side.add(log, BorderLayout.CENTER);
+
+        JPanel command = transparent(new BorderLayout(5, 6));
+        JLabel prompt = label("输入命令，按回车发送", 12, SUBTLE);
+        prompt.setLabelFor(input);
+        command.add(prompt, BorderLayout.NORTH);
+        input.setFont(font(14));
+        input.setBackground(new Color(0x091322));
+        input.setCaretColor(AMBER);
+        input.setForeground(TEXT);
+        input.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(CONTROL), new EmptyBorder(7, 8, 7, 8)));
+        input.addActionListener(event -> submitInput());
+        command.add(input, BorderLayout.CENTER);
+        command.add(action("发送", ""), BorderLayout.EAST);
+        side.add(command, BorderLayout.SOUTH);
+        return side;
+    }
+
+    /**
+     * 优先使用微软雅黑，未安装该字体的系统由 Java 回退到对话框字体。
+     *
+     * @param size 字号
+     * @return 指定字号的字体
+     */
+    private static Font font(int size) {
+        return new Font("Microsoft YaHei", Font.PLAIN, size);
+    }
+
+    /**
+     * 创建次级布局容器。
+     *
+     * @param layout 布局管理器
+     * @return 继承背景的透明容器
+     */
+    private static JPanel transparent(java.awt.LayoutManager layout) {
+        JPanel panel = new JPanel(layout);
+        panel.setOpaque(false);
+        return panel;
+    }
+
+    /**
+     * 构建界面文本。
+     *
+     * @param text 标签内容
+     * @param size 字号
+     * @param color 文字颜色
+     * @return 样式化标签
+     */
+    private static JLabel label(String text, int size, Color color) {
+        JLabel label = new JLabel(text);
+        label.putClientProperty("html.disable", Boolean.TRUE);
+        label.setForeground(color);
+        label.setFont(font(size));
+        return label;
+    }
+
+    /**
+     * 绑定按钮及命令。空命令专用于发送输入框内容。
+     *
+     * @param title 按钮文本
+     * @param command 命令或空字符串
+     * @return 已注册的按钮
+     */
+    private JButton action(String title, String command) {
+        JButton button = new JButton(title);
+        button.setFont(font(14));
+        button.setContentAreaFilled(false);
+        button.setOpaque(true);
+        button.setBorder(new EmptyBorder(7, 10, 7, 10));
+        button.setForeground(command.isEmpty() ? PANEL : TEXT);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setToolTipText(command.isEmpty() ? "发送当前命令" : command);
+        button.getModel().addChangeListener(event -> {
+            Color base = command.isEmpty() ? AMBER : CONTROL;
+            if (!button.isEnabled()) {
+                button.setBackground(PANEL);
+            } else if (button.getModel().isRollover() || button.hasFocus()) {
+                button.setBackground(base.brighter());
+            } else {
+                button.setBackground(base);
+            }
+        });
+        button.addActionListener(event -> {
+            if (command.isEmpty()) {
+                submitInput();
+            } else {
+                submit(command);
+            }
+        });
+        buttons.put(command, button);
+        return button;
+    }
+
+    /** 读取一行命令，空白输入不产生网络请求。 */
+    private void submitInput() {
+        String command = input.getText().strip();
+        if (!command.isEmpty() && input.isEnabled()) {
+            input.setText("");
+            submit(command);
+        }
+    }
+
+    /**
+     * 发送命令并保留玩家的操作记录。
+     *
+     * @param command 经整理的非空命令
+     */
+    private void submit(String command) {
+        if (!ended) {
+            append("› " + command);
+            send.accept(command);
+            input.requestFocusInWindow();
+        }
+    }
+
+    /**
+     * 追加记录并限制日志长度，避免长时间联机积累无界文本。
+     *
+     * @param message 单条事件文本
+     */
+    private void append(String message) {
+        if (message != null && !message.isBlank()) {
+            history.append(message.strip() + "\n");
+            int length = history.getDocument().getLength();
+            if (length > 24000) {
+                history.replaceRange("", 0, length - 16000);
+            }
+            history.setCaretPosition(history.getDocument().getLength());
+        }
+    }
+
+    /**
+     * 控制连接状态下的输入权限。
+     *
+     * @param active 是否接受输入
+     */
+    private void setActive(boolean active) {
+        input.setEnabled(active);
+        buttons.values().forEach(button -> button.setEnabled(active));
+    }
+
+    /**
+     * 更新地图、当前位置、出口和反馈区。仅允许通过有效出口移动。
+     *
+     * @param view 最新游戏快照
+     */
+    public void display(GameSnapshot view) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(() -> display(view));
+            return;
+        }
+        if (ended) {
+            return;
+        }
+        map.display(view);
+        location.setText(view.roomTitle());
+        identity.setText(view.player() + "  ·  " + (view.finished() ? "已退出" : "在线"));
+        identity.setForeground(view.finished() ? SUBTLE : AMBER);
+        append(view.message());
+        ended = view.finished();
+        setActive(!ended);
+        buttons.forEach((key, button) -> {
+            if (key.startsWith("go ")) {
+                button.setEnabled(!ended && view.directions().contains(key.substring(3)));
+            }
+        });
+    }
+
+    /**
+     * 保留最后一帧地图与反馈，停止接收命令并解释断开原因。
+     *
+     * @param reason 连接结束原因
+     */
+    public void disconnected(String reason) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(() -> disconnected(reason));
+            return;
+        }
+        if (!ended) {
+            ended = true;
+            identity.setText("连接已断开");
+            identity.setForeground(AMBER);
+            setActive(false);
+            append(reason);
+        }
+    }
+}
