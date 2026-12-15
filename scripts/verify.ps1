@@ -15,7 +15,8 @@ try {
     $env:JAVA_HOME = $JdkHome
     & .\mvnw.cmd -B -ntp clean verify
     if ($LASTEXITCODE -ne 0) { throw 'Maven verification failed.' }
-    $options = @('-quiet', '-private', '-Xdoclint:all', '-Werror', '-encoding', 'UTF-8',
+    $jar = (Get-ChildItem -Path 'target/zuul-*.jar' -File).FullName
+    $options = @('-classpath', $jar, '-quiet', '-private', '-Xdoclint:all', '-Werror', '-encoding', 'UTF-8',
         '-docencoding', 'UTF-8', '-charset', 'UTF-8', '-d', 'target/apidocs',
         '-sourcepath', 'src/main/java', '-subpackages', 'cn.edu.whut.sept.zuul')
     & (Join-Path $JdkHome 'bin/javadoc.exe') @options

@@ -26,7 +26,7 @@ jobs:
         run: ./mvnw -B -ntp clean verify
       - name: Validate package, classes and private members
         run: >-
-          javadoc -quiet -private -Xdoclint:all -Werror
+          javadoc -classpath target/zuul-*.jar -quiet -private -Xdoclint:all -Werror
           -encoding UTF-8 -docencoding UTF-8 -charset UTF-8
           -d target/apidocs -sourcepath src/main/java -subpackages cn.edu.whut.sept.zuul
       - name: Smoke test the packaged entry point
@@ -34,6 +34,8 @@ jobs:
           printf 'help\nquit\n' | timeout 15 java -jar target/zuul-*.jar > target/console.txt
           grep -F 'Your command words are:' target/console.txt
           grep -F 'Good bye.' target/console.txt
+          timeout 15 java -jar target/zuul-*.jar < docs/testing/original-input.txt > target/baseline.txt
+          diff -Z docs/testing/original-output.txt target/baseline.txt
       - name: Retain test results and generated documentation
         if: always()
         uses: actions/upload-artifact@v7
