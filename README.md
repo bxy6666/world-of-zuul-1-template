@@ -1,10 +1,10 @@
 # World of Zuul · 校园迷踪
 
-本项目从五房间文字游戏起步。v0.2.0 支持文字探索和同一台电脑上的双窗口联机。两人能看到对方移动，重新进入时各自回到上次的位置。后续剧情和多人玩法见[需求验收表](docs/requirements/REQUIREMENTS.md)。
+本项目从五房间文字游戏起步。v0.3.0 支持观察房间、携带物品、原路返回和随机传送。双窗口联机时可以看到同伴移动，房间物品、背包与移动历史按玩家独立保存。后续剧情和多人玩法见[需求验收表](docs/requirements/REQUIREMENTS.md)。
 
 [实践报告](REPORT.md) · [原版 UML](docs/design/ORIGINAL.md) · [截图索引](docs/screenshots/README.md) · [七天计划](docs/DEVELOPMENT_PLAN.md) · [PSP 记录](docs/psp/README.md) · [GitHub Actions](https://github.com/bxy6666/world-of-zuul-1-template/actions)
 
-![校园夜景与实时位置](docs/screenshots/V09-06-window.png)
+![校园夜景与实时位置](docs/screenshots/V12-04-window.png)
 
 ## 运行与验证
 
@@ -12,18 +12,29 @@
 
 ```powershell
 .\scripts\verify.ps1
-java -jar target/zuul-0.2.0.jar
+java -jar target/zuul-0.3.0.jar
 ```
 
 如果系统默认只有 JRE，可给脚本传入 `-JdkHome`，或在本地 `.jdk-home.local` 文件中写一行 JDK 根路径。脚本结束时会恢复原来的环境变量。Linux 和 macOS 运行 `./mvnw -B -ntp clean verify` 后可用同一条 Java 命令启动。
 
-要体验桌面原型，在构建后执行 `java -jar target/zuul-0.2.0.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 data/demo.db。
+要体验桌面原型，在构建后执行 `java -jar target/zuul-0.3.0.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 data/demo.db。
 
 [独立启动服务器与客户端](docs/testing/DAY02.md) · [架构与移动时序](docs/design/REFACTOR.md) · [第二日过程记录](docs/psp/DAY02.md)
 
 控制台游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
-要在下一次启动时继续上次的位置，使用 `java -jar target/zuul-0.2.0.jar --save Lin data/campus.db`。同一路径下按玩家名区分，成功移动后保存，默认无参数运行不写存档。当前仅保存位置。
+要在下一次启动时恢复进度，使用 `java -jar target/zuul-0.3.0.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在每次移动或改变物品时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
+
+## 试一试
+
+| 场景 | 操作 | 观察结果 |
+| --- | --- | --- |
+| 在正门找物品 | `look`，然后 `take campus map` 和 `drop campus map` | 物品名可以带空格。地图从地面移入背包，再放回地面。 |
+| 在实验室检查负重 | 从正门空背包起步，依次输入 `take lamp`、`go south`、`take battery`、`take wire`、`items` | 手电与电池合计 10,000 克。再拿跳线超出 1 克，物品留在实验室。 |
+| 传送后原路返回 | 接着输入 `back`、`go west`、`go north`、`back`、`back` | 从酒吧北侧进入传送室，随机抵达正门、教室、实验室或办公室。两次返回依次抵达酒吧与正门。 |
+| 提升负重 | `drop all` 腾出空间，在五个普通房间用 `look` 找到饼干，执行 `take cookie`、`eat cookie`、`items` | 每局只有一块饼干。食用后负重上限为 15,000 克，重新打开存档仍生效。 |
+
+[负重边界](docs/screenshots/V12-01-capacity.png) · [传送与返回](docs/screenshots/V12-02-travel.png) · [饼干效果](docs/screenshots/V12-03-cookie.png)
 
 ## 版本演进
 
@@ -38,6 +49,9 @@ java -jar target/zuul-0.2.0.jar
 | V07 | JSON 地图与可达性 | [#13](https://github.com/bxy6666/world-of-zuul-1-template/issues/13) | [#14](https://github.com/bxy6666/world-of-zuul-1-template/pull/14) | [v0.2.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0-dev.3) |
 | V08 | SQLite 位置恢复 | [#15](https://github.com/bxy6666/world-of-zuul-1-template/issues/15) | [#16](https://github.com/bxy6666/world-of-zuul-1-template/pull/16) | [v0.2.0-dev.4](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0-dev.4) |
 | V09 | Swing 双客户端同步原型 | [#17](https://github.com/bxy6666/world-of-zuul-1-template/issues/17) | [#18](https://github.com/bxy6666/world-of-zuul-1-template/pull/18) | [v0.2.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0) |
+| V10 | 房间物品与 look | [#19](https://github.com/bxy6666/world-of-zuul-1-template/issues/19) | [#20](https://github.com/bxy6666/world-of-zuul-1-template/pull/20) | [v0.3.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.3.0-dev.1) |
+| V11 | 独立玩家、连续返回与随机传送 | [#21](https://github.com/bxy6666/world-of-zuul-1-template/issues/21) | [#22](https://github.com/bxy6666/world-of-zuul-1-template/pull/22) | [v0.3.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.3.0-dev.2) |
+| V12 | 背包、负重、魔法饼干与桌面操作 | [#23](https://github.com/bxy6666/world-of-zuul-1-template/issues/23) | [#24](https://github.com/bxy6666/world-of-zuul-1-template/pull/24) | [v0.3.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.3.0) |
 
 下方保留教师模板的任务原文。
 
