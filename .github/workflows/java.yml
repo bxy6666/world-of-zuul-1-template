@@ -35,7 +35,9 @@ jobs:
           grep -F 'Your command words are:' target/console.txt
           grep -F 'Good bye.' target/console.txt
           timeout 15 java -jar target/zuul-*.jar < docs/testing/original-input.txt > target/baseline.txt
-          diff -Z docs/testing/original-output.txt target/baseline.txt
+          # 原版导航输出保持不变，扩展命令表由 ConsoleTest 严格校验。
+          sed -E 's/^go  quit  help  look(  [a-z]+)*$/go  quit  help/' target/baseline.txt > target/route.txt
+          diff -Z docs/testing/original-output.txt target/route.txt
       - name: Restore a saved position in a new JVM
         run: |
           printf 'go south\ngo east\nquit\n' | timeout 15 java -jar target/zuul-*.jar --save demo target/ci.db

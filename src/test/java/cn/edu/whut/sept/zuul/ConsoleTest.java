@@ -21,13 +21,13 @@ class ConsoleTest {
     }
 
     @Test
-    void helpListsTheThreeOriginalCommands() throws IOException {
+    void helpIncludesOriginalAndRegisteredCommands() throws IOException {
         String output = play("help", "quit");
         List<String> lines = output.lines().toList();
         int header = lines.indexOf("Your command words are:");
 
         assertTrue(header >= 0, output);
-        assertEquals(Set.of("go", "help", "quit"), Set.of(lines.get(header + 1).trim().split("\\s+")));
+        assertEquals(Set.of("go", "help", "quit", "look"), Set.of(lines.get(header + 1).trim().split("\\s+")));
     }
 
     @Test

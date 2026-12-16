@@ -104,10 +104,38 @@ public final class CampusMap {
             if (rooms.putIfAbsent(id, new Room(id, title, description)) != null) {
                 throw new IllegalArgumentException("房间标识重复 " + id);
             }
+            if (data.has("items")) {
+                loadItems(rooms.get(id), data.get("items"));
+            }
             exits.put(id, object(data.get("exits"), id + ".exits"));
         }
         exits.forEach((id, links) -> connect(rooms, id, links));
         return new CampusMap(rooms, startId);
+    }
+
+    /**
+     * 读取可选的房间物品配置，重量必须是整数克。
+     *
+     * @param room 接收物品的房间
+     * @param entries 物品数组
+     */
+    private static void loadItems(Room room, JsonElement entries) {
+        if (!entries.isJsonArray()) {
+            throw new IllegalArgumentException(room.id() + ".items 必须是数组");
+        }
+        for (JsonElement entry : entries.getAsJsonArray()) {
+            JsonObject data = object(entry, room.id() + ".items");
+            JsonElement weight = data.get("grams");
+            if (weight == null || !weight.isJsonPrimitive() || !weight.getAsJsonPrimitive().isNumber()) {
+                throw new IllegalArgumentException(room.id() + ".grams 必须是数字");
+            }
+            try {
+                room.place(new Item(text(data.get("name"), "name"), text(data.get("description"), "description"),
+                        weight.getAsBigDecimal().intValueExact()));
+            } catch (ArithmeticException ex) {
+                throw new IllegalArgumentException(room.id() + ".grams 必须为有效整数", ex);
+            }
+        }
     }
 
     /**

@@ -22,7 +22,8 @@ class CommandRegistryTest {
         assertTrue(registry.isCommand("echo"));
         assertEquals("hello", registry.dispatch(start, new Command("echo", List.of("hello"))).message());
         assertTrue(registry.dispatch(start, new Command("help", List.of())).message()
-                .endsWith("go  quit  help  echo"));
+                .endsWith(registry.names()));
+        assertTrue(registry.names().endsWith("  echo"));
         assertFalse(CommandRegistry.standard().isCommand("echo"));
     }
 
