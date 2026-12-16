@@ -1,9 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonParseException;
 import java.io.IOException;
-import java.util.List;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -12,10 +10,12 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 
 /**
- * 将每名玩家最近一次保存的房间标识写入 SQLite。
+ * 将每名玩家的位置、历史和物品进度保存到 SQLite。
  * 每次操作独立打开和关闭连接，调用者无需关闭此对象。
  * 房间标识由地图定义，读取方负责检查房间在当前地图中是否存在。
  */
@@ -24,11 +24,12 @@ public final class PositionStore {
     private static final Gson JSON = new Gson();
 
     /**
-     * 数据库中的返回栈。
+     * 数据库中的返回栈和物品状态。
      *
      * @param history 以地图标识表示的路径
+     * @param inventory 物品快照，旧存档中缺失
      */
-    private record Progress(List<String> history) {
+    private record Progress(List<String> history, Inventory inventory) {
     }
 
     /** 指向同一数据库文件的绝对地址，URI 编码可保护路径中的特殊字符。 */
@@ -80,7 +81,7 @@ public final class PositionStore {
      *
      * @param player 玩家标识
      * @param map 当前地图
-     * @return 每次移动时保存位置的独立会话
+     * @return 每次成功操作后保存进度的独立会话
      * @throws SQLException 读取进度失败
      * @throws IllegalArgumentException 玩家标识或存档中的房间无效
      */
@@ -89,12 +90,22 @@ public final class PositionStore {
         Player restored = restore(player, map);
         return new GameEngine(restored, CommandRegistry.standard(), next -> {
             try {
-                Progress progress = new Progress(next.history().stream().map(Room::id).toList());
-                write(next.name(), next.room().id(), JSON.toJson(progress));
+                saveProgress(next);
             } catch (SQLException failure) {
-                throw new IOException("无法写入位置", failure);
+                throw new IOException("无法写入游戏进度", failure);
             }
         });
+    }
+
+    /**
+     * 把循环引用的房间图转换为稳定标识。
+     *
+     * @param player 最新玩家进度
+     * @throws SQLException 提交失败
+     */
+    private void saveProgress(Player player) throws SQLException {
+        Progress data = new Progress(player.history().stream().map(Room::id).toList(), player.inventory());
+        write(player.name(), player.room().id(), JSON.toJson(data));
     }
 
     /**
@@ -107,26 +118,47 @@ public final class PositionStore {
      */
     private Player restore(String player, CampusMap map) throws SQLException {
         String sql = "SELECT room_id, progress FROM player_positions WHERE player = ?";
+        Room room = map.start();
+        List<Room> history = List.of();
         try (Connection connection = DriverManager.getConnection(jdbcUrl);
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, player);
             try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    return new Player(player, map.start(), List.of());
+                if (result.next()) {
+                    room = map.room(result.getString(1));
+                    String raw = result.getString(2);
+                    if (raw != null) {
+                        Progress data = decode(raw);
+                        history = data.history().stream().map(map::room).toList();
+                        if (data.inventory() != null) {
+                            data.inventory().validate(map);
+                            return new Player(player, room, history, data.inventory());
+                        }
+                    }
                 }
-                Room room = map.room(result.getString(1));
-                String data = result.getString(2);
-                if (data == null) {
-                    return new Player(player, room, List.of());
-                }
-                Progress progress = JSON.fromJson(data, Progress.class);
-                if (progress == null || progress.history() == null) {
-                    throw new IllegalArgumentException("存档缺少返回路径");
-                }
-                return new Player(player, room, progress.history().stream().map(map::room).toList());
-            } catch (JsonParseException ex) {
-                throw new IllegalArgumentException("存档格式无效", ex);
             }
+        }
+        // 第一次开启或升级旧存档时固定随机位置，即使只查看后退出也不会重新生成。
+        Player initial = new Player(player, room, history, Inventory.spawn(map, new Random()));
+        saveProgress(initial);
+        return initial;
+    }
+
+    /**
+     * 兼容只有历史的早期数据，拒绝损坏的进度。
+     *
+     * @param raw 存档文本
+     * @return 可供恢复的进度
+     */
+    private static Progress decode(String raw) {
+        try {
+            Progress data = JSON.fromJson(raw, Progress.class);
+            if (data == null || data.history() == null) {
+                throw new IllegalArgumentException("存档缺少返回路径");
+            }
+            return data;
+        } catch (RuntimeException ex) {
+            throw new IllegalArgumentException("存档格式无效", ex);
         }
     }
 

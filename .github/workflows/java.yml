@@ -46,6 +46,14 @@ jobs:
           grep -F 'You are in a computing lab.' target/resumed.txt
           grep -F 'outside the main entrance' target/resumed.txt
           grep -F '没有可返回的房间' target/resumed.txt
+      - name: Check exact capacity and inventory after restart
+        run: |
+          printf 'take lamp\ngo south\ntake battery\ntake wire\nquit\n' | timeout 15 java -jar target/zuul-*.jar --save Lin target/inventory.db > target/limit.txt
+          grep -F '超出负重上限 1 g' target/limit.txt
+          printf 'items\nback\ndrop all\nitems\nquit\n' | timeout 15 java -jar target/zuul-*.jar --save Lin target/inventory.db > target/items.txt
+          grep -F '背包 10000 / 10000 g' target/items.txt
+          grep -F '背包 0 / 10000 g' target/items.txt
+          grep -F 'wire (1 g)' target/items.txt
       - name: Retain test results and generated documentation
         if: always()
         uses: actions/upload-artifact@v7

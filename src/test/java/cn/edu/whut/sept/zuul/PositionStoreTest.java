@@ -125,13 +125,14 @@ class PositionStoreTest {
      * @throws SQLException 临时数据库读写失败
      */
     @Test
-    void onlySuccessfulMovesPersist() throws SQLException {
+    void invalidCommandsKeepNewlySavedSpawnPoint() throws SQLException {
         Path file = directory.resolve("campus.db");
         PositionStore store = new PositionStore(file);
         GameEngine engine = store.resume("Lin", CampusMap.standard());
+        assertEquals(Optional.of("outside"), store.load("Lin"));
         engine.execute("go north");
         engine.execute("help");
-        assertTrue(store.load("Lin").isEmpty());
+        assertEquals(Optional.of("outside"), store.load("Lin"));
         assertEquals("lab", engine.execute("go south").room().id());
         GameEngine reopened = new PositionStore(file).resume("Lin", CampusMap.standard());
         assertEquals("lab", reopened.state().room().id());

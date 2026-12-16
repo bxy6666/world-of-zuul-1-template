@@ -37,6 +37,7 @@ public final class CommandRegistry {
         registry.register("help", new HelpCommand(registry));
         registry.register("look", new LookCommand());
         registry.register("back", new BackCommand());
+        InventoryCommands.register(registry);
         return registry;
     }
 

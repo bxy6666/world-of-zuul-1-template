@@ -16,7 +16,7 @@ final class LookCommand implements GameCommand {
         }
         Room room = player.room();
         return CommandResult.reply(player, room.title() + "\n" + room.getLongDescription()
-                + "\n" + describe(room.items()));
+                + "\n" + describe(player.inventory().in(room)));
     }
 
     /**

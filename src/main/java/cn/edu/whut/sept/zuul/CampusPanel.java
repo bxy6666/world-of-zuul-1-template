@@ -21,7 +21,7 @@ import javax.swing.Timer;
 
 /**
  * 用 Java2D 绘制校园夜景。静态地形与建筑按画布尺寸缓存，玩家标记随快照单独更新。
- * 图中的道路对应原版五个场景，是否可以移动仍以服务端返回的出口为准。
+ * 道路连接五个常驻场景与酒吧北侧的传送入口。进入传送室后直接显示服务端确认的落点。
  */
 final class CampusPanel extends JPanel {
     /** Swing 组件序列化版本。 */
@@ -47,7 +47,7 @@ final class CampusPanel extends JPanel {
      */
     private record Site(String id, String title, int x, int y) { }
 
-    /** 校园平面布局。 */
+    /** 常驻场景的布局。玩家不会在传送入口停留，因此入口单独绘制。 */
     private static final List<Site> SITES = List.of(
             new Site("pub", "校园酒吧", 132, 304),
             new Site("outside", "校园正门", 400, 304),
@@ -128,6 +128,9 @@ final class CampusPanel extends JPanel {
         double factor = scale();
         double x = (event.getX() - getWidth() / 2.0) / factor + WIDTH / 2.0;
         double y = (event.getY() - getHeight() / 2.0) / factor + HEIGHT / 2.0;
+        if (x >= 80 && x <= 335 && y >= 111 && y <= 198) {
+            return "传送室 · 从校园酒吧向北，进入后随机抵达其他场景";
+        }
         for (Site site : SITES) {
             if (Math.abs(x - site.x()) < 108 && y > site.y() - 110 && y < site.y() + 84) {
                 String peers = companions(site);
@@ -253,6 +256,7 @@ final class CampusPanel extends JPanel {
         for (Site site : SITES) {
             drawBuilding(g, site);
         }
+        drawPortal(g, factor);
         g.setColor(SELF);
         g.setFont(new Font(Font.SERIF, Font.BOLD, 17));
         g.drawString("W O R L D   O F   Z U U L", 42, 50);
@@ -267,6 +271,52 @@ final class CampusPanel extends JPanel {
         g.fillOval(42, 617, 13, 13);
         g.setColor(PEER);
         g.fillOval(202, 617, 13, 13);
+    }
+
+    /**
+     * 以单向虚线和发光门环标明酒吧北面的传送入口，路径从建筑西侧绕行。
+     * 此图标仅说明移动规则，玩家标记一律取自快照中的实际位置。
+     *
+     * @param parent 校园地图画笔
+     * @param factor 当前缩放比例
+     */
+    private static void drawPortal(Graphics2D parent, double factor) {
+        Graphics2D g = (Graphics2D) parent.create();
+        try {
+            Color light = new Color(0xcab6ff);
+            int[] xs = {132, 34, 34, 132};
+            int[] ys = {304, 304, 159, 159};
+            g.setColor(INK);
+            g.setStroke(new BasicStroke(12, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.drawPolyline(xs, ys, xs.length);
+            g.setColor(light);
+            g.setStroke(new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
+                    1, new float[] {5, 8}, 0));
+            g.drawPolyline(xs, ys, xs.length);
+            g.setStroke(new BasicStroke(4, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.drawPolyline(new int[] {24, 34, 44}, new int[] {243, 231, 243}, 3);
+            glow(g, 132, 159, 62, light, 160);
+            g.setColor(INK);
+            g.fillOval(108, 126, 48, 66);
+            g.setColor(light);
+            g.drawOval(108, 126, 48, 66);
+            g.setStroke(new BasicStroke(2));
+            g.drawArc(114, 132, 36, 54, 65, 260);
+            g.setColor(Color.WHITE);
+            g.fillPolygon(new int[] {132, 138, 132, 126}, new int[] {146, 159, 172, 159}, 4);
+            int size = Math.max(17, (int) (12 / factor));
+            g.setFont(new Font("Microsoft YaHei", Font.BOLD, size));
+            FontMetrics metrics = g.getFontMetrics();
+            String name = "传送室";
+            int width = metrics.stringWidth(name) + 25;
+            int h = metrics.getHeight() + 8;
+            g.setColor(INK);
+            g.fillRoundRect(173, 159 - h / 2, width, h, 10, 10);
+            g.setColor(light);
+            g.drawString(name, 185, 159 + (metrics.getAscent() - metrics.getDescent()) / 2);
+        } finally {
+            g.dispose();
+        }
     }
 
     /**
