@@ -1,6 +1,9 @@
 package cn.edu.whut.sept.zuul;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Random;
+import java.util.random.RandomGenerator;
 
 /** 单个游戏会话。调用者按顺序提交命令，控制台和桌面端共用相同的规则。 */
 public final class GameEngine {
@@ -27,7 +30,18 @@ public final class GameEngine {
 
     /** 从校园正门和标准命令集启动一局游戏。 */
     public GameEngine() {
-        this(CampusMap.standard().start(), CommandRegistry.standard());
+        this(CampusMap.standard(), new Random());
+    }
+
+    /**
+     * 使用同一随机源生成初始饼干并选择后续传送落点。
+     *
+     * @param map 校园地图
+     * @param random 可重放的随机源
+     */
+    GameEngine(CampusMap map, RandomGenerator random) {
+        this(new Player("访客", map.start(), List.of(), Inventory.spawn(map, random)),
+                CommandRegistry.standard(random), player -> { });
     }
 
     /**

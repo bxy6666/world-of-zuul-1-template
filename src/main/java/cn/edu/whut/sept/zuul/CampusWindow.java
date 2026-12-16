@@ -94,13 +94,19 @@ public final class CampusWindow extends JFrame {
     private JPanel controls(String endpoint) {
         JPanel side = new JPanel(new BorderLayout(0, 12));
         side.setBackground(PANEL);
-        side.setPreferredSize(new Dimension(256, 0));
-        side.setBorder(new EmptyBorder(20, 18, 18, 18));
+        side.setPreferredSize(new Dimension(306, 0));
+        side.setBorder(new EmptyBorder(16, 16, 16, 16));
         JPanel top = transparent(new BorderLayout(0, 9));
         JPanel header = transparent(new BorderLayout(0, 5));
         header.add(identity, BorderLayout.NORTH);
         location.setFont(location.getFont().deriveFont(Font.BOLD));
-        header.add(location, BorderLayout.CENTER);
+        JPanel place = transparent(new BorderLayout(4, 0));
+        place.add(location, BorderLayout.CENTER);
+        JPanel menu = transparent(new GridLayout(1, 2, 4, 0));
+        menu.add(action("帮助", "help"));
+        menu.add(action("退出", "quit"));
+        place.add(menu, BorderLayout.EAST);
+        header.add(place, BorderLayout.CENTER);
         JLabel server = label(endpoint, 12, SUBTLE);
         server.setToolTipText(endpoint);
         header.add(server, BorderLayout.SOUTH);
@@ -119,9 +125,10 @@ public final class CampusWindow extends JFrame {
         direction.add(action("南 ↓", "go south"));
         direction.add(new JLabel());
         top.add(direction, BorderLayout.CENTER);
-        JPanel utility = transparent(new GridLayout(1, 2, 6, 0));
-        utility.add(action("命令帮助", "help"));
-        utility.add(action("退出游戏", "quit"));
+        JPanel utility = transparent(new GridLayout(1, 3, 5, 0));
+        utility.add(action("观察 look", "look"));
+        utility.add(action("返回 back", "back"));
+        utility.add(action("物品 items", "items"));
         top.add(utility, BorderLayout.SOUTH);
         side.add(top, BorderLayout.NORTH);
 
@@ -141,9 +148,13 @@ public final class CampusWindow extends JFrame {
         side.add(log, BorderLayout.CENTER);
 
         JPanel command = transparent(new BorderLayout(5, 6));
-        JLabel prompt = label("输入命令，按回车发送", 12, SUBTLE);
-        prompt.setLabelFor(input);
-        command.add(prompt, BorderLayout.NORTH);
+        JPanel examples = transparent(new GridLayout(1, 3, 5, 0));
+        examples.add(example("take 物品", "take ", "拾取物品"));
+        examples.add(example("drop 物品", "drop ", "丢弃物品，输入 all 可全部丢弃"));
+        examples.add(example("eat cookie", "eat cookie", "吃掉魔法饼干以增加负重上限"));
+        command.add(examples, BorderLayout.NORTH);
+        input.setToolTipText("输入命令，按回车发送");
+        input.getAccessibleContext().setAccessibleName("游戏命令");
         input.setFont(font(14));
         input.setBackground(new Color(0x091322));
         input.setCaretColor(AMBER);
@@ -207,7 +218,7 @@ public final class CampusWindow extends JFrame {
         button.setFont(font(14));
         button.setContentAreaFilled(false);
         button.setOpaque(true);
-        button.setBorder(new EmptyBorder(7, 10, 7, 10));
+        button.setBorder(new EmptyBorder(7, 6, 7, 6));
         button.setForeground(command.isEmpty() ? PANEL : TEXT);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setToolTipText(command.isEmpty() ? "发送当前命令" : command);
@@ -229,6 +240,33 @@ public final class CampusWindow extends JFrame {
             }
         });
         buttons.put(command, button);
+        return button;
+    }
+
+    /**
+     * 单击示例时仅填入命令，允许玩家补全物品名称，确认后再发送。
+     *
+     * @param title 显示的命令示例
+     * @param text 写入输入框的内容，必要时保留末尾空格
+     * @param hint 物品操作说明
+     * @return 跟随输入框启用状态的快捷输入按钮
+     */
+    private JButton example(String title, String text, String hint) {
+        JButton button = new JButton(title);
+        button.setFont(font(13));
+        button.setForeground(SUBTLE);
+        button.setContentAreaFilled(false);
+        button.setBorder(new EmptyBorder(3, 1, 3, 1));
+        button.setToolTipText(hint + "，点击填入命令后按回车发送");
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.getModel().addChangeListener(event ->
+                button.setForeground(button.getModel().isRollover() ? AMBER : SUBTLE));
+        input.addPropertyChangeListener("enabled", event -> button.setEnabled(input.isEnabled()));
+        button.addActionListener(event -> {
+            input.setText(text);
+            input.setCaretPosition(text.length());
+            input.requestFocusInWindow();
+        });
         return button;
     }
 
@@ -295,6 +333,11 @@ public final class CampusWindow extends JFrame {
         }
         map.display(view);
         location.setText(view.roomTitle());
+        boolean portal = "pub".equals(view.roomId()) && view.directions().contains("north");
+        JButton north = buttons.get("go north");
+        north.setText(portal ? "传送 ↑" : "北 ↑");
+        north.getAccessibleContext().setAccessibleDescription(
+                portal ? "从酒吧向北进入传送室，随机抵达其他地点" : "向北移动");
         identity.setText(view.player() + "  ·  " + (view.finished() ? "已退出" : "在线"));
         identity.setForeground(view.finished() ? SUBTLE : AMBER);
         append(view.message());
