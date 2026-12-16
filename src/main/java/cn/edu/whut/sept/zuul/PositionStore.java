@@ -1,6 +1,9 @@
 package cn.edu.whut.sept.zuul;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import java.io.IOException;
+import java.util.List;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -17,6 +20,17 @@ import java.util.Optional;
  * 房间标识由地图定义，读取方负责检查房间在当前地图中是否存在。
  */
 public final class PositionStore {
+    /** 仅存放稳定标识，避免序列化房间之间的循环引用。 */
+    private static final Gson JSON = new Gson();
+
+    /**
+     * 数据库中的返回栈。
+     *
+     * @param history 以地图标识表示的路径
+     */
+    private record Progress(List<String> history) {
+    }
+
     /** 指向同一数据库文件的绝对地址，URI 编码可保护路径中的特殊字符。 */
     private final String jdbcUrl;
 
@@ -46,9 +60,18 @@ public final class PositionStore {
             statement.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS player_positions (
                         player TEXT PRIMARY KEY NOT NULL,
-                        room_id TEXT NOT NULL
+                        room_id TEXT NOT NULL,
+                        progress TEXT
                     )
                     """);
+            // v0.2.0 的存档只有房间标识。原地增加可空字段，保留旧行。
+            try (ResultSet columns = statement.executeQuery(
+                    "SELECT count(*) FROM pragma_table_info('player_positions') WHERE name = 'progress'")) {
+                if (columns.next() && columns.getInt(1) > 0) {
+                    return;
+                }
+            }
+            statement.executeUpdate("ALTER TABLE player_positions ADD COLUMN progress TEXT");
         }
     }
 
@@ -62,10 +85,12 @@ public final class PositionStore {
      * @throws IllegalArgumentException 玩家标识或存档中的房间无效
      */
     public GameEngine resume(String player, CampusMap map) throws SQLException {
-        Room start = load(player).map(map::room).orElse(map.start());
-        return new GameEngine(start, CommandRegistry.standard(), id -> {
+        requireId(player, "玩家");
+        Player restored = restore(player, map);
+        return new GameEngine(restored, CommandRegistry.standard(), next -> {
             try {
-                save(player, id);
+                Progress progress = new Progress(next.history().stream().map(Room::id).toList());
+                write(next.name(), next.room().id(), JSON.toJson(progress));
             } catch (SQLException failure) {
                 throw new IOException("无法写入位置", failure);
             }
@@ -73,7 +98,40 @@ public final class PositionStore {
     }
 
     /**
-     * 使用一条原子写入语句新增或替换指定玩家的位置。
+     * 同一次查询读取当前位置和历史，损坏的存档不能被静默覆盖。
+     *
+     * @param player 玩家名
+     * @param map 当前地图
+     * @return 已验证的玩家
+     * @throws SQLException 查询失败
+     */
+    private Player restore(String player, CampusMap map) throws SQLException {
+        String sql = "SELECT room_id, progress FROM player_positions WHERE player = ?";
+        try (Connection connection = DriverManager.getConnection(jdbcUrl);
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, player);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return new Player(player, map.start(), List.of());
+                }
+                Room room = map.room(result.getString(1));
+                String data = result.getString(2);
+                if (data == null) {
+                    return new Player(player, room, List.of());
+                }
+                Progress progress = JSON.fromJson(data, Progress.class);
+                if (progress == null || progress.history() == null) {
+                    throw new IllegalArgumentException("存档缺少返回路径");
+                }
+                return new Player(player, room, progress.history().stream().map(map::room).toList());
+            } catch (JsonParseException ex) {
+                throw new IllegalArgumentException("存档格式无效", ex);
+            }
+        }
+    }
+
+    /**
+     * 重设为只有位置的存档，清除旧返回路径。
      *
      * @param player 玩家标识，区分大小写并保留原文
      * @param roomId 所在房间的唯一标识
@@ -83,14 +141,27 @@ public final class PositionStore {
     public void save(String player, String roomId) throws SQLException {
         requireId(player, "玩家");
         requireId(roomId, "房间");
+        write(player, roomId, null);
+    }
+
+    /**
+     * 单条语句提交新位置和进度，保证失败时两者均不变。
+     *
+     * @param player 玩家名
+     * @param roomId 当前房间
+     * @param data 进度 JSON 或空值
+     * @throws SQLException 写入失败
+     */
+    private void write(String player, String roomId, String data) throws SQLException {
         String sql = """
-                INSERT INTO player_positions(player, room_id) VALUES (?, ?)
-                ON CONFLICT(player) DO UPDATE SET room_id = excluded.room_id
+                INSERT INTO player_positions(player, room_id, progress) VALUES (?, ?, ?)
+                ON CONFLICT(player) DO UPDATE SET room_id = excluded.room_id, progress = excluded.progress
                 """;
         try (Connection connection = DriverManager.getConnection(jdbcUrl);
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, player);
             statement.setString(2, roomId);
+            statement.setString(3, data);
             statement.executeUpdate();
         }
     }

@@ -33,7 +33,7 @@ public final class GameServer implements AutoCloseable {
     private final ServerSocket listener;
     /** 登录时恢复进度，移动时保存。 */
     private final PositionStore store;
-    /** 共用校验过的五房间拓扑。 */
+    /** 共用校验过的校园拓扑。 */
     private final CampusMap map = CampusMap.standard();
     /** 控制正在等待名称的连接以及已登录的连接。 */
     private final Set<Socket> sockets = new HashSet<>();
@@ -181,7 +181,9 @@ public final class GameServer implements AutoCloseable {
         }
         if (before != result.room()) {
             String destination = result.room().title();
-            broadcast(peer, "到达 " + destination + " · 已保存", peer.name + " 到达 " + destination);
+            String notice = result.message().equals(result.room().getLongDescription())
+                    ? "到达 " + destination : result.message().lines().findFirst().orElse(destination);
+            broadcast(peer, notice + " · 已保存", peer.name + " 到达 " + destination);
         } else {
             peer.send(result.message(), false);
         }

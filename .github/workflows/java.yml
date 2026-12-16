@@ -41,8 +41,11 @@ jobs:
       - name: Restore a saved position in a new JVM
         run: |
           printf 'go south\ngo east\nquit\n' | timeout 15 java -jar target/zuul-*.jar --save demo target/ci.db
-          printf 'quit\n' | timeout 15 java -jar target/zuul-*.jar --save demo target/ci.db > target/resumed.txt
+          printf 'back\nback\nback\nquit\n' | timeout 15 java -jar target/zuul-*.jar --save demo target/ci.db > target/resumed.txt
           grep -F 'You are in the computing admin office.' target/resumed.txt
+          grep -F 'You are in a computing lab.' target/resumed.txt
+          grep -F 'outside the main entrance' target/resumed.txt
+          grep -F '没有可返回的房间' target/resumed.txt
       - name: Retain test results and generated documentation
         if: always()
         uses: actions/upload-artifact@v7

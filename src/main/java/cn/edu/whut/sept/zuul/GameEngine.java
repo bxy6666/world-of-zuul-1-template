@@ -4,19 +4,19 @@ import java.io.IOException;
 
 /** 单个游戏会话。调用者按顺序提交命令，控制台和桌面端共用相同的规则。 */
 public final class GameEngine {
-    /** 为位置提交提供可替换的存储方式。 */
+    /** 为进度提交提供可替换的存储方式。 */
     @FunctionalInterface
     interface Checkpoint {
         /**
-         * 保存目标位置。
+         * 保存玩家进度。
          *
-         * @param roomId 目标标识
+         * @param player 待提交的玩家快照
          * @throws IOException 无法保存
          */
-        void save(String roomId) throws IOException;
+        void save(Player player) throws IOException;
     }
 
-    /** 成功移动时使用的保存回调。 */
+    /** 进度更新时使用的保存回调。 */
     private final Checkpoint checkpoint;
     /** 本局可执行的行为。 */
     private final CommandRegistry commands;
@@ -48,10 +48,21 @@ public final class GameEngine {
      * @param checkpoint 自动保存回调
      */
     GameEngine(Room start, CommandRegistry commands, Checkpoint checkpoint) {
+        this(new Player(start), commands, checkpoint);
+    }
+
+    /**
+     * 恢复已保存的玩家与移动历史。
+     *
+     * @param player 通过地图校验的玩家
+     * @param commands 命令集
+     * @param checkpoint 存档写入器
+     */
+    GameEngine(Player player, CommandRegistry commands, Checkpoint checkpoint) {
         this.checkpoint = checkpoint;
         this.commands = commands;
         parser = new Parser(commands);
-        state = new GameState(start, false);
+        state = new GameState(player, false);
     }
 
     /**
@@ -71,17 +82,17 @@ public final class GameEngine {
      */
     public CommandResult execute(String line) {
         if (state.finished()) {
-            return new CommandResult(state.room(), "", true);
+            return new CommandResult(state.player(), "", true);
         }
-        CommandResult result = commands.dispatch(state.room(), parser.parse(line));
-        if (result.room() != state.room()) {
+        CommandResult result = commands.dispatch(state.player(), parser.parse(line));
+        if (result.player() != state.player()) {
             try {
-                checkpoint.save(result.room().id());
+                checkpoint.save(result.player());
             } catch (IOException failure) {
-                return CommandResult.reply(state.room(), "Save failed. Movement cancelled.");
+                return CommandResult.reply(state.player(), "Save failed. Action cancelled.");
             }
         }
-        state = new GameState(result.room(), result.finished());
+        state = new GameState(result.player(), result.finished());
         return result;
     }
 }

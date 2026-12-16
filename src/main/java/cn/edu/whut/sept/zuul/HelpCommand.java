@@ -15,11 +15,11 @@ final class HelpCommand implements GameCommand {
     }
 
     @Override
-    public CommandResult execute(Room room, Command command) {
+    public CommandResult execute(Player player, Command command) {
         if (!command.arguments().isEmpty()) {
-            return CommandResult.reply(room, "Use: help");
+            return CommandResult.reply(player, "Use: help");
         }
-        return CommandResult.reply(room, "You are lost. You are alone. You wander\n"
+        return CommandResult.reply(player, "You are lost. You are alone. You wander\n"
                 + "around at the university.\n\nYour command words are:\n" + registry.names());
     }
 }

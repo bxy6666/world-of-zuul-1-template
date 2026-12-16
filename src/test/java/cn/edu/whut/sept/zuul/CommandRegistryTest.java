@@ -18,10 +18,10 @@ class CommandRegistryTest {
 
     @Test
     void oneRegistrationUpdatesRecognitionDispatchAndHelp() {
-        registry.register("echo", (room, input) -> CommandResult.reply(room, input.arguments().get(0)));
+        registry.register("echo", (player, input) -> CommandResult.reply(player, input.arguments().get(0)));
         assertTrue(registry.isCommand("echo"));
-        assertEquals("hello", registry.dispatch(start, new Command("echo", List.of("hello"))).message());
-        assertTrue(registry.dispatch(start, new Command("help", List.of())).message()
+        assertEquals("hello", registry.dispatch(new Player(start), new Command("echo", List.of("hello"))).message());
+        assertTrue(registry.dispatch(new Player(start), new Command("help", List.of())).message()
                 .endsWith(registry.names()));
         assertTrue(registry.names().endsWith("  echo"));
         assertFalse(CommandRegistry.standard().isCommand("echo"));
@@ -29,20 +29,20 @@ class CommandRegistryTest {
 
     @Test
     void duplicateCannotOverrideQuit() {
-        assertThrows(IllegalArgumentException.class, () -> registry.register("quit", new GoCommand()));
-        assertTrue(registry.dispatch(start, new Command("quit", List.of())).finished());
+        assertThrows(IllegalArgumentException.class, () -> registry.register("quit", new LookCommand()));
+        assertTrue(registry.dispatch(new Player(start), new Command("quit", List.of())).finished());
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" ", "bad name", "tab\there"})
     void rejectsUnreachableNames(String name) {
-        assertThrows(IllegalArgumentException.class, () -> registry.register(name, new GoCommand()));
+        assertThrows(IllegalArgumentException.class, () -> registry.register(name, new QuitCommand()));
     }
 
     @Test
     void unknownCommandDoesNotMoveOrFinish() {
-        CommandResult result = registry.dispatch(start, new Command("missing", List.of("north")));
+        CommandResult result = registry.dispatch(new Player(start), new Command("missing", List.of("north")));
         assertSame(start, result.room());
         assertFalse(result.finished());
         assertEquals("I don't know what you mean...", result.message());
