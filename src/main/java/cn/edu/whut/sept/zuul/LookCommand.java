@@ -10,11 +10,12 @@ final class LookCommand implements GameCommand {
     }
 
     @Override
-    public CommandResult execute(Room room, Command command) {
+    public CommandResult execute(Player player, Command command) {
         if (!command.arguments().isEmpty()) {
-            return CommandResult.reply(room, "Use: look");
+            return CommandResult.reply(player, "Use: look");
         }
-        return CommandResult.reply(room, room.title() + "\n" + room.getLongDescription()
+        Room room = player.room();
+        return CommandResult.reply(player, room.title() + "\n" + room.getLongDescription()
                 + "\n" + describe(room.items()));
     }
 

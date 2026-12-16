@@ -3,6 +3,8 @@ package cn.edu.whut.sept.zuul;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
+import java.util.random.RandomGenerator;
 
 /** 识别、分派和帮助共用的有序命令表。 */
 public final class CommandRegistry {
@@ -19,11 +21,22 @@ public final class CommandRegistry {
      * @return 新注册表，修改不会影响其他会话
      */
     public static CommandRegistry standard() {
+        return standard(new Random());
+    }
+
+    /**
+     * 为一局游戏指定随机源，便于重放传送结果。
+     *
+     * @param random 传送随机源
+     * @return 独立命令集
+     */
+    static CommandRegistry standard(RandomGenerator random) {
         CommandRegistry registry = new CommandRegistry();
-        registry.register("go", new GoCommand());
+        registry.register("go", new GoCommand(random));
         registry.register("quit", new QuitCommand());
         registry.register("help", new HelpCommand(registry));
         registry.register("look", new LookCommand());
+        registry.register("back", new BackCommand());
         return registry;
     }
 
@@ -65,14 +78,14 @@ public final class CommandRegistry {
     /**
      * 查找并执行命令，未知输入保留原位置。
      *
-     * @param room 当前房间
+     * @param player 当前玩家
      * @param command 本轮输入
      * @return 本轮处理结果
      */
-    public CommandResult dispatch(Room room, Command command) {
+    public CommandResult dispatch(Player player, Command command) {
         GameCommand handler = commands.get(command.word());
         return handler == null
-                ? CommandResult.reply(room, "I don't know what you mean...")
-                : handler.execute(room, command);
+                ? CommandResult.reply(player, "I don't know what you mean...")
+                : handler.execute(player, command);
     }
 }

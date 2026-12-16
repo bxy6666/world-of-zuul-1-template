@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Set;
 import java.util.Map;
+import java.util.random.RandomGenerator;
 
 /** 可通过有向出口与其他房间相连的场景。 */
 public class Room {
@@ -15,6 +16,40 @@ public class Room {
     private final String title;
     /** 校验后的地图禁止修改出口。 */
     private boolean sealed;
+    /** 非空时本房间是中转站，仅能落到已经校验的普通房间。 */
+    private List<Room> destinations = List.of();
+
+    /**
+     * 设置传送落点，地图加载完成后禁止修改。
+     *
+     * @param targets 校验过的候选房间
+     */
+    void setDestinations(List<Room> targets) {
+        if (sealed) {
+            throw new IllegalStateException("地图已锁定");
+        }
+        destinations = List.copyOf(targets);
+    }
+
+    /**
+     * 判断是否为传送房间。
+     *
+     * @return 是否立即传送
+     */
+    public boolean isPortal() {
+        return !destinations.isEmpty();
+    }
+
+    /**
+     * 进门只抽取一次，不递归触发其他传送。
+     *
+     * @param random 当前会话随机源
+     * @return 最终落点
+     */
+    Room arrive(RandomGenerator random) {
+        return isPortal() ? destinations.get(random.nextInt(destinations.size())) : this;
+    }
+
     /** 场景配置的初始物品，装载完成后只读。 */
     private final List<Item> contents = new ArrayList<>();
 

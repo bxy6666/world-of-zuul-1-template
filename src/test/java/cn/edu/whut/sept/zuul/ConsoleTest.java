@@ -27,7 +27,7 @@ class ConsoleTest {
         int header = lines.indexOf("Your command words are:");
 
         assertTrue(header >= 0, output);
-        assertEquals(Set.of("go", "help", "quit", "look"), Set.of(lines.get(header + 1).trim().split("\\s+")));
+        assertEquals(Set.of("go", "help", "quit", "look", "back"), Set.of(lines.get(header + 1).trim().split("\\s+")));
     }
 
     @Test

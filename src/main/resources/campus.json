@@ -43,7 +43,8 @@
       "title": "校园酒吧",
       "description": "in the campus pub",
       "exits": {
-        "east": "outside"
+        "east": "outside",
+        "north": "portal"
       }
     },
     {
@@ -80,6 +81,18 @@
           "description": "门禁卡",
           "grams": 20
         }
+      ]
+    },
+    {
+      "id": "portal",
+      "title": "异常传送室",
+      "description": "in the anomaly chamber",
+      "exits": {},
+      "destinations": [
+        "outside",
+        "theater",
+        "lab",
+        "office"
       ]
     }
   ]

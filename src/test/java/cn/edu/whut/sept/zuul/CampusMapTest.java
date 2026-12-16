@@ -30,19 +30,21 @@ class CampusMapTest {
             }
             """;
 
-    /** 比较五个原始场景和八个有向出口，确认资源与运行时对象一致。 */
+    /** 比较五个原始场景及新增传送入口，确认资源与运行时对象一致。 */
     @Test
     void standardMapPreservesOriginalCampus() {
         CampusMap map = CampusMap.standard();
         assertSame(map.room("outside"), map.start());
-        assertEquals(List.of("outside", "theater", "pub", "lab", "office"),
+        assertEquals(List.of("outside", "theater", "pub", "lab", "office", "portal"),
                 map.rooms().stream().map(Room::id).toList());
-        assertEquals(List.of("校园正门", "阶梯教室", "校园酒吧", "计算机实验室", "管理办公室"),
+        assertEquals(List.of("校园正门", "阶梯教室", "校园酒吧", "计算机实验室", "管理办公室", "异常传送室"),
                 map.rooms().stream().map(Room::title).toList());
         assertEquals(List.of("outside the main entrance of the university", "in a lecture theater",
-                        "in the campus pub", "in a computing lab", "in the computing admin office"),
+                        "in the campus pub", "in a computing lab", "in the computing admin office",
+                        "in the anomaly chamber"),
                 map.rooms().stream().map(Room::getShortDescription).toList());
-        assertEquals(8, map.rooms().stream().mapToInt(room -> room.directions().size()).sum());
+        assertSame(map.room("portal"), map.room("pub").getExit("north"));
+        assertEquals(9, map.rooms().stream().mapToInt(room -> room.directions().size()).sum());
         assertSame(map.room("theater"), map.start().getExit("east"));
         assertSame(map.room("lab"), map.start().getExit("south"));
         assertSame(map.room("pub"), map.start().getExit("west"));

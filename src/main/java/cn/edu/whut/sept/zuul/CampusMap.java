@@ -12,6 +12,8 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -96,6 +98,7 @@ public final class CampusMap {
 
         Map<String, Room> rooms = new LinkedHashMap<>();
         Map<String, JsonObject> exits = new LinkedHashMap<>();
+        Map<String, JsonElement> portals = new LinkedHashMap<>();
         for (JsonElement definition : definitions.getAsJsonArray()) {
             JsonObject data = object(definition, "房间");
             String id = text(data.get("id"), "id");
@@ -107,9 +110,30 @@ public final class CampusMap {
             if (data.has("items")) {
                 loadItems(rooms.get(id), data.get("items"));
             }
+            if (data.has("destinations")) {
+                portals.put(id, data.get("destinations"));
+            }
             exits.put(id, object(data.get("exits"), id + ".exits"));
         }
         exits.forEach((id, links) -> connect(rooms, id, links));
+        portals.forEach((id, targets) -> {
+            Room portal = rooms.get(id);
+            if (id.equals(startId) || !portal.directions().isEmpty() || !portal.items().isEmpty()
+                    || !targets.isJsonArray() || targets.getAsJsonArray().isEmpty()) {
+                throw new IllegalArgumentException("传送室配置错误 " + id);
+            }
+            List<Room> allowed = new ArrayList<>();
+            for (JsonElement entry : targets.getAsJsonArray()) {
+                String target = text(entry, id + ".destinations");
+                Room room = rooms.get(target);
+                if (room == null || portals.containsKey(target) || allowed.contains(room)
+                        || room.directions().stream().anyMatch(dir -> room.getExit(dir) == portal)) {
+                    throw new IllegalArgumentException("无效传送落点 " + target);
+                }
+                allowed.add(room);
+            }
+            portal.setDestinations(allowed);
+        });
         return new CampusMap(rooms, startId);
     }
 
