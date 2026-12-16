@@ -1,6 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Set;
 import java.util.Map;
@@ -13,6 +15,30 @@ public class Room {
     private final String title;
     /** 校验后的地图禁止修改出口。 */
     private boolean sealed;
+    /** 场景配置的初始物品，装载完成后只读。 */
+    private final List<Item> contents = new ArrayList<>();
+
+    /**
+     * 添加一件物品，同类物品可以有多份。
+     *
+     * @param item 待放入的物品
+     */
+    void place(Item item) {
+        if (sealed) {
+            throw new IllegalStateException("初始物品已经锁定");
+        }
+        contents.add(java.util.Objects.requireNonNull(item));
+    }
+
+    /**
+     * 查询初始物品，保留配置顺序。
+     *
+     * @return 只读的房间物品
+     */
+    public List<Item> items() {
+        return List.copyOf(contents);
+    }
+
     /** 不含位置前缀和出口列表的场景描述。 */
     private final String description;
     /** 每个方向至多对应一个相邻房间，按配置顺序遍历。 */

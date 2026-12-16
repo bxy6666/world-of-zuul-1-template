@@ -5,31 +5,82 @@
       "id": "outside",
       "title": "校园正门",
       "description": "outside the main entrance of the university",
-      "exits": { "east": "theater", "south": "lab", "west": "pub" }
+      "exits": {
+        "east": "theater",
+        "south": "lab",
+        "west": "pub"
+      },
+      "items": [
+        {
+          "name": "lamp",
+          "description": "巡夜手电",
+          "grams": 600
+        },
+        {
+          "name": "campus map",
+          "description": "校园导览图",
+          "grams": 100
+        }
+      ]
     },
     {
       "id": "theater",
       "title": "阶梯教室",
       "description": "in a lecture theater",
-      "exits": { "west": "outside" }
+      "exits": {
+        "west": "outside"
+      },
+      "items": [
+        {
+          "name": "notebook",
+          "description": "实验笔记",
+          "grams": 300
+        }
+      ]
     },
     {
       "id": "pub",
       "title": "校园酒吧",
       "description": "in the campus pub",
-      "exits": { "east": "outside" }
+      "exits": {
+        "east": "outside"
+      }
     },
     {
       "id": "lab",
       "title": "计算机实验室",
       "description": "in a computing lab",
-      "exits": { "east": "office", "north": "outside" }
+      "exits": {
+        "east": "office",
+        "north": "outside"
+      },
+      "items": [
+        {
+          "name": "battery",
+          "description": "应急电池",
+          "grams": 9400
+        },
+        {
+          "name": "wire",
+          "description": "跳线",
+          "grams": 1
+        }
+      ]
     },
     {
       "id": "office",
       "title": "管理办公室",
       "description": "in the computing admin office",
-      "exits": { "west": "lab" }
+      "exits": {
+        "west": "lab"
+      },
+      "items": [
+        {
+          "name": "keycard",
+          "description": "门禁卡",
+          "grams": 20
+        }
+      ]
     }
   ]
 }

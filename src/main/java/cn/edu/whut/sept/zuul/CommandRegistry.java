@@ -14,7 +14,7 @@ public final class CommandRegistry {
     }
 
     /**
-     * 建立原版命令集。
+     * 建立校园游戏命令集。
      *
      * @return 新注册表，修改不会影响其他会话
      */
@@ -23,6 +23,7 @@ public final class CommandRegistry {
         registry.register("go", new GoCommand());
         registry.register("quit", new QuitCommand());
         registry.register("help", new HelpCommand(registry));
+        registry.register("look", new LookCommand());
         return registry;
     }
 
