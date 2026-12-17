@@ -30,6 +30,6 @@ final class GoCommand implements GameCommand {
         }
         Room target = next.arrive(random);
         String notice = next.isPortal() ? next.title() + " → " + target.title() + "\n" : "";
-        return CommandResult.reply(player.move(target), notice + target.getLongDescription());
+        return CommandResult.reply(player.move(next, target), notice + target.getLongDescription());
     }
 }

@@ -27,9 +27,10 @@ public final class PositionStore {
      * 数据库中的返回栈和物品状态。
      *
      * @param history 以地图标识表示的路径
+     * @param journey 探索记录，第三日存档中缺失
      * @param inventory 物品快照，旧存档中缺失
      */
-    private record Progress(List<String> history, Inventory inventory) {
+    private record Progress(List<String> history, Inventory inventory, Journey journey) {
     }
 
     /** 指向同一数据库文件的绝对地址，URI 编码可保护路径中的特殊字符。 */
@@ -104,7 +105,8 @@ public final class PositionStore {
      * @throws SQLException 提交失败
      */
     private void saveProgress(Player player) throws SQLException {
-        Progress data = new Progress(player.history().stream().map(Room::id).toList(), player.inventory());
+        Progress data = new Progress(player.history().stream().map(Room::id).toList(), player.inventory(),
+                player.journey());
         write(player.name(), player.room().id(), JSON.toJson(data));
     }
 
@@ -132,7 +134,9 @@ public final class PositionStore {
                         history = data.history().stream().map(map::room).toList();
                         if (data.inventory() != null) {
                             data.inventory().validate(map);
-                            return new Player(player, room, history, data.inventory());
+                            Journey journey = data.journey() == null ? Journey.from(room, history) : data.journey();
+                            journey.visited().forEach(map::room);
+                            return new Player(player, room, history, data.inventory(), journey);
                         }
                     }
                 }

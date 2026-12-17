@@ -12,6 +12,7 @@ import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.awt.geom.Path2D;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -21,7 +22,7 @@ import javax.swing.Timer;
 
 /**
  * 用 Java2D 绘制校园夜景。静态地形与建筑按画布尺寸缓存，玩家标记随快照单独更新。
- * 道路连接五个常驻场景与酒吧北侧的传送入口。进入传送室后直接显示服务端确认的落点。
+ * 十二处地标以地图标识定位，访问轨迹与同伴位置均来自本人的服务端快照。
  */
 final class CampusPanel extends JPanel {
     /** Swing 组件序列化版本。 */
@@ -47,13 +48,25 @@ final class CampusPanel extends JPanel {
      */
     private record Site(String id, String title, int x, int y) { }
 
-    /** 常驻场景的布局。玩家不会在传送入口停留，因此入口单独绘制。 */
+    /** 与校园地图对应的十二处地标，按北至南、从西到东排列。 */
     private static final List<Site> SITES = List.of(
-            new Site("pub", "校园酒吧", 132, 304),
-            new Site("outside", "校园正门", 400, 304),
-            new Site("theater", "阶梯教室", 668, 304),
-            new Site("lab", "计算机实验室", 400, 522),
-            new Site("office", "管理办公室", 668, 522));
+            new Site("portal", "异常传送室", 100, 174),
+            new Site("activity", "学生活动中心", 300, 174),
+            new Site("library", "图书馆", 500, 174),
+            new Site("data", "数据中心", 700, 174),
+            new Site("pub", "校园酒吧", 100, 366),
+            new Site("outside", "校园正门", 300, 366),
+            new Site("theater", "阶梯教室", 500, 366),
+            new Site("control", "中央控制室", 700, 366),
+            new Site("warehouse", "地下仓库", 100, 552),
+            new Site("lab", "计算机实验室", 300, 552),
+            new Site("office", "管理办公室", 500, 552),
+            new Site("power", "配电室", 700, 552));
+    /** 探访过的地名用亮色区分，未访问的地名保留低饱和度底色。 */
+    private static final Color VISITED = new Color(0xf1f6ff);
+    /** 还未抵达的地点。 */
+    private static final Color UNSEEN = new Color(0x9cb6cc);
+
     /** 当前场景与玩家位置。 */
     private transient GameSnapshot state;
     /** 已绘制的静态校园夜景。 */
@@ -128,14 +141,13 @@ final class CampusPanel extends JPanel {
         double factor = scale();
         double x = (event.getX() - getWidth() / 2.0) / factor + WIDTH / 2.0;
         double y = (event.getY() - getHeight() / 2.0) / factor + HEIGHT / 2.0;
-        if (x >= 80 && x <= 335 && y >= 111 && y <= 198) {
-            return "传送室 · 从校园酒吧向北，进入后随机抵达其他场景";
-        }
         for (Site site : SITES) {
-            if (Math.abs(x - site.x()) < 108 && y > site.y() - 110 && y < site.y() + 84) {
+            if (Math.abs(x - site.x()) < 92 && y > site.y() - 107 && y < site.y() + 79) {
                 String peers = companions(site);
-                String here = state != null && site.id().equals(state.roomId()) ? " · 我在此处" : "";
-                return site.title() + here + (peers.isEmpty() ? "" : " · 同伴 " + peers);
+                String status = state != null && site.id().equals(state.roomId())
+                        ? " · 我在此处" : visited(site) ? " · 已探访" : " · 未探访";
+                String note = site.id().equals("portal") ? " · 从酒吧向北进入，随机传送" : "";
+                return site.title() + status + note + (peers.isEmpty() ? "" : " · 同伴 " + peers);
             }
         }
         return null;
@@ -148,23 +160,29 @@ final class CampusPanel extends JPanel {
         if (factor <= 0) {
             return;
         }
-        if (landscape == null || landscape.getWidth() != getWidth() || landscape.getHeight() != getHeight()) {
-            landscape = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_RGB);
+        // 高分屏与打印时按实际设备比例缓存背景，防止建筑细节被低分辨率缓存放大。
+        double density = Math.max(1, Math.min(2, ((Graphics2D) graphics).getTransform().getScaleX()));
+        int width = (int) Math.ceil(getWidth() * density);
+        int height = (int) Math.ceil(getHeight() * density);
+        if (landscape == null || landscape.getWidth() != width || landscape.getHeight() != height) {
+            landscape = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
             Graphics2D background = landscape.createGraphics();
             try {
+                background.scale(density, density);
                 prepare(background, factor);
                 drawLandscape(background, factor);
             } finally {
                 background.dispose();
             }
         }
-        graphics.drawImage(landscape, 0, 0, null);
+        graphics.drawImage(landscape, 0, 0, getWidth(), getHeight(), null);
         Graphics2D overlay = (Graphics2D) graphics.create();
         try {
             prepare(overlay, factor);
             for (Site site : SITES) {
                 mark(overlay, site, factor);
             }
+            legend(overlay, factor);
         } finally {
             overlay.dispose();
         }
@@ -192,150 +210,153 @@ final class CampusPanel extends JPanel {
     private void drawLandscape(Graphics2D g, double factor) {
         int edge = (int) (getWidth() / factor) + 1;
         int height = (int) (getHeight() / factor) + 1;
-        g.setPaint(new GradientPaint(0, 0, new Color(0x0b1c37), 0, 174, new Color(0x557493)));
+        g.setPaint(new GradientPaint(0, -20, new Color(0x08152e), 0, 130, new Color(0x456786)));
         g.fillRect(-edge, -height, edge * 3, height * 2);
         Random random = new Random(730);
-        for (int i = 0; i < 170; i++) {
-            g.setColor(new Color(228, 241, 255, 65 + random.nextInt(170)));
+        for (int i = 0; i < 210; i++) {
+            g.setColor(new Color(228, 241, 255, 50 + random.nextInt(160)));
             int size = 1 + random.nextInt(2);
-            g.fillOval(random.nextInt(1200) - 200, random.nextInt(250) - 110, size, size);
+            g.fillOval(random.nextInt(1200) - 200, random.nextInt(235) - 120, size, size);
         }
-        glow(g, 661, 77, 105, new Color(0xbedcfb), 105);
+        glow(g, 713, 36, 78, new Color(0xbedcfb), 100);
         g.setColor(new Color(0xffedc7));
-        g.fillOval(635, 51, 52, 52);
-        g.setColor(new Color(0x325575));
-        g.fillOval(648, 43, 47, 47);
+        g.fillOval(693, 15, 40, 40);
+        g.setColor(new Color(0x33506f));
+        g.fillOval(702, 10, 36, 36);
         for (int layer = 0; layer < 3; layer++) {
             Polygon ridge = new Polygon();
-            ridge.addPoint(-edge, 215);
+            ridge.addPoint(-edge, 160);
             for (int x = -edge; x <= edge * 2 + 40; x += 37) {
-                int y = 134 + layer * 15 + (int) (Math.sin(x * 0.02 + layer) * 13);
-                ridge.addPoint(x, y - random.nextInt(21));
+                int y = 95 + layer * 16 + (int) (Math.sin(x * 0.02 + layer) * 14);
+                ridge.addPoint(x, y - random.nextInt(20));
             }
-            ridge.addPoint(edge * 2, 215);
-            g.setColor(new Color(new int[] {0x334e6b, 0x213b56, 0x122c40}[layer]));
+            ridge.addPoint(edge * 2, 160);
+            g.setColor(new Color(new int[] {0x324c6d, 0x213b56, 0x112d41}[layer]));
             g.fillPolygon(ridge);
         }
-        g.setPaint(new GradientPaint(0, 162, new Color(0x143348), 0, 640, new Color(0x081b2b)));
-        g.fillRect(-edge, 170, edge * 3, height * 2);
-        for (int i = 0; i < 1600; i++) {
+        g.setPaint(new GradientPaint(0, 134, new Color(0x16394b), 0, 650, new Color(0x081b2b)));
+        g.fillRect(-edge, 136, edge * 3, height * 2);
+        for (int i = 0; i < 2800; i++) {
             int x = random.nextInt(1400) - 300;
-            int y = random.nextInt(680) + 180;
-            g.setColor(new Color(100, 171, 158, random.nextInt(55)));
+            int y = random.nextInt(680) + 136;
+            g.setColor(new Color(100, 171, 158, random.nextInt(62)));
             g.drawLine(x, y, x + random.nextInt(5) + 1, y - 1);
         }
-        for (int x = -100; x <= 900; x += 14) {
-            pine(g, x, 184 + random.nextInt(24), 23 + random.nextInt(42));
+        for (int x = -200; x <= 1000; x += 14) {
+            pine(g, x, 141 + random.nextInt(24), 23 + random.nextInt(39));
         }
-        drawPond(g, random);
-        for (int[] grove : new int[][] {{1, 264}, {238, 262}, {521, 245}, {765, 260},
-                {22, 441}, {256, 456}, {499, 434}, {753, 456}, {237, 594}, {511, 573}, {774, 584}}) {
-            for (int i = 0; i < 7; i++) {
-                pine(g, grove[0] + random.nextInt(62) - 20,
-                        grove[1] + i * 4, 34 + random.nextInt(37));
+        for (int[] grove : new int[][] {{0, 150}, {191, 134}, {390, 130}, {575, 142}, {775, 144},
+                {42, 309}, {178, 300}, {368, 320}, {639, 286}, {751, 300}, {-12, 415}, {402, 433},
+                {600, 393}, {735, 423}, {192, 512}, {364, 528}, {594, 506}, {769, 524}, {12, 579},
+                {191, 576}, {572, 572}, {759, 570}}) {
+            for (int i = 0; i < 9; i++) {
+                pine(g, grove[0] + random.nextInt(64) - 24, grove[1] + i * 4, 30 + random.nextInt(39));
             }
         }
-        for (int weight : new int[] {34, 27, 21}) {
-            g.setColor(new Color(weight == 34 ? 0x081926 : weight == 27 ? 0x526175 : 0x35465c));
-            g.setStroke(new BasicStroke(weight, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.drawLine(132, 304, 668, 304);
-            g.drawLine(400, 304, 400, 522);
-            g.drawLine(400, 522, 668, 522);
-        }
-        g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND, 1, new float[] {5, 8}, 0));
-        g.setColor(new Color(0xb0bba9));
-        g.drawLine(132, 304, 668, 304);
-        g.drawLine(400, 304, 400, 522);
-        g.drawLine(400, 522, 668, 522);
-        g.setStroke(new BasicStroke(1));
-        for (int[] lamp : new int[][] {{212, 288}, {298, 288}, {489, 288}, {577, 288},
-                {370, 409}, {483, 505}, {578, 505}, {43, 551}, {164, 582}}) {
-            lamp(g, lamp[0], lamp[1]);
+        drawRoads(g);
+        for (int[] light : new int[][] {{400, 163}, {600, 163}, {200, 355}, {400, 355}, {400, 542},
+                {600, 542}, {39, 444}, {230, 451}, {570, 255}, {757, 258}}) {
+            lamp(g, light[0], light[1]);
         }
         for (Site site : SITES) {
             drawBuilding(g, site);
         }
-        drawPortal(g, factor);
+        g.setColor(new Color(0xf4f4ee));
+        g.setFont(new Font("Microsoft YaHei", Font.BOLD, 31));
+        g.drawString("校园迷踪", 32, 48);
         g.setColor(SELF);
-        g.setFont(new Font(Font.SERIF, Font.BOLD, 17));
-        g.drawString("W O R L D   O F   Z U U L", 42, 50);
-        g.setColor(new Color(0xf5f5ee));
-        g.setFont(new Font("Microsoft YaHei", Font.BOLD, 42));
-        g.drawString("校园迷踪", 39, 102);
-        g.setColor(new Color(0xa8bfce));
-        g.setFont(new Font("Microsoft YaHei", Font.PLAIN, Math.max(16, (int) (11 / factor))));
-        g.drawString("我的位置", 65, 630);
-        g.drawString("同行玩家", 225, 630);
-        g.setColor(SELF);
-        g.fillOval(42, 617, 13, 13);
-        g.setColor(PEER);
-        g.fillOval(202, 617, 13, 13);
+        g.setFont(new Font(Font.SERIF, Font.BOLD, 15));
+        g.drawString("W O R L D   O F   Z U U L", 175, 46);
     }
 
     /**
-     * 以单向虚线和发光门环标明酒吧北面的传送入口，路径从建筑西侧绕行。
-     * 此图标仅说明移动规则，玩家标记一律取自快照中的实际位置。
-     *
-     * @param parent 校园地图画笔
-     * @param factor 当前缩放比例
-     */
-    private static void drawPortal(Graphics2D parent, double factor) {
-        Graphics2D g = (Graphics2D) parent.create();
-        try {
-            Color light = new Color(0xcab6ff);
-            int[] xs = {132, 34, 34, 132};
-            int[] ys = {304, 304, 159, 159};
-            g.setColor(INK);
-            g.setStroke(new BasicStroke(12, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.drawPolyline(xs, ys, xs.length);
-            g.setColor(light);
-            g.setStroke(new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
-                    1, new float[] {5, 8}, 0));
-            g.drawPolyline(xs, ys, xs.length);
-            g.setStroke(new BasicStroke(4, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.drawPolyline(new int[] {24, 34, 44}, new int[] {243, 231, 243}, 3);
-            glow(g, 132, 159, 62, light, 160);
-            g.setColor(INK);
-            g.fillOval(108, 126, 48, 66);
-            g.setColor(light);
-            g.drawOval(108, 126, 48, 66);
-            g.setStroke(new BasicStroke(2));
-            g.drawArc(114, 132, 36, 54, 65, 260);
-            g.setColor(Color.WHITE);
-            g.fillPolygon(new int[] {132, 138, 132, 126}, new int[] {146, 159, 172, 159}, 4);
-            int size = Math.max(17, (int) (12 / factor));
-            g.setFont(new Font("Microsoft YaHei", Font.BOLD, size));
-            FontMetrics metrics = g.getFontMetrics();
-            String name = "传送室";
-            int width = metrics.stringWidth(name) + 25;
-            int h = metrics.getHeight() + 8;
-            g.setColor(INK);
-            g.fillRoundRect(173, 159 - h / 2, width, h, 10, 10);
-            g.setColor(light);
-            g.drawString(name, 185, 159 + (metrics.getAscent() - metrics.getDescent()) / 2);
-        } finally {
-            g.dispose();
-        }
-    }
-
-    /**
-     * 绘制湖畔、月光倒影和细碎水纹。
+     * 绘制十条双向道路和一条单向传送通道。南北向道路绕开建筑和地名。
      *
      * @param g 地图画笔
-     * @param random 固定种子的装饰随机数源
      */
-    private static void drawPond(Graphics2D g, Random random) {
-        g.setColor(new Color(0x28495a));
-        g.fillOval(48, 411, 218, 153);
-        g.setPaint(new GradientPaint(145, 411, new Color(0x122941), 145, 572, new Color(0x235269)));
-        g.fillOval(54, 416, 206, 143);
-        for (int i = 0; i < 70; i++) {
-            int x = random.nextInt(134) - 67;
-            int y = 488 + random.nextInt(93) - 46;
-            g.setColor(new Color(180, 227, 250, Math.max(12, 104 - Math.abs(x) * 2)));
-            g.drawLine(150 + x, y, 155 + x + random.nextInt(16), y);
+    private static void drawRoads(Graphics2D g) {
+        Path2D paths = new Path2D.Double();
+        paths.moveTo(300, 174);
+        paths.lineTo(700, 174);
+        paths.moveTo(100, 366);
+        paths.lineTo(500, 366);
+        paths.moveTo(300, 552);
+        paths.lineTo(700, 552);
+        for (int[] bend : new int[][] {{100, 366, 23, 552}, {300, 366, 213, 552},
+                {500, 174, 589, 366}, {700, 174, 777, 366}}) {
+            int x = bend[0];
+            int top = bend[1];
+            int side = bend[2];
+            int bottom = bend[3];
+            paths.moveTo(x, top);
+            paths.curveTo(side, top, side, top + 20, side, top + 76);
+            paths.lineTo(side, bottom - 38);
+            paths.quadTo(side, bottom, x, bottom);
         }
+        for (int weight : new int[] {24, 19, 15}) {
+            g.setColor(new Color(weight == 24 ? 0x091c2d : weight == 19 ? 0x617084 : 0x35485f));
+            g.setStroke(new BasicStroke(weight, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.draw(paths);
+        }
+        g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND, 1, new float[] {5, 8}, 0));
+        g.setColor(new Color(0xb5bdaa));
+        g.draw(paths);
+        Path2D portal = new Path2D.Double();
+        portal.moveTo(100, 366);
+        portal.quadTo(23, 366, 23, 328);
+        portal.lineTo(23, 250);
+        portal.quadTo(23, 174, 100, 174);
+        g.setColor(INK);
+        g.setStroke(new BasicStroke(11, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(portal);
+        g.setColor(new Color(0xcbb6ff));
+        g.setStroke(new BasicStroke(3, BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND, 1, new float[] {5, 7}, 0));
+        g.draw(portal);
+        g.setStroke(new BasicStroke(4, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.drawPolyline(new int[] {15, 23, 31}, new int[] {284, 273, 284}, 3);
+        g.setStroke(new BasicStroke(1));
+    }
+
+    /**
+     * 显示玩家标记、已访和未访图例以及本局进度。
+     *
+     * @param g 地图画笔
+     * @param factor 当前缩放比例
+     */
+    private void legend(Graphics2D g, double factor) {
+        int size = Math.min(24, Math.max(16, (int) (11 / factor)));
+        g.setFont(new Font("Microsoft YaHei", Font.PLAIN, size));
+        int y = 637;
+        String[] names = {"我的位置", "同行玩家", "已探访", "未探访"};
+        Color[] colors = {SELF, PEER, VISITED, UNSEEN};
+        for (int i = 0; i < names.length; i++) {
+            int x = 42 + 149 * i;
+            g.setColor(colors[i]);
+            if (i == 3) {
+                g.setStroke(new BasicStroke(2));
+                g.drawOval(x, y - 11, 10, 10);
+            } else {
+                g.fillOval(x, y - 11, 11, 11);
+            }
+            g.drawString(names[i], x + 22, y);
+        }
+        long count = SITES.stream().filter(this::visited).count();
+        String value = "探索  " + count + " / " + SITES.size();
+        g.setColor(SELF);
+        g.setFont(g.getFont().deriveFont(Font.BOLD));
+        g.drawString(value, 762 - g.getFontMetrics().stringWidth(value), y);
+    }
+
+    /**
+     * 检查玩家是否亲自经过某处，传送经过的中转站也计入进度。
+     *
+     * @param site 目标场景
+     * @return 是否已探访
+     */
+    private boolean visited(Site site) {
+        return state != null && state.visited().contains(site.id());
     }
 
     /**
@@ -405,18 +426,175 @@ final class CampusPanel extends JPanel {
         Graphics2D g = (Graphics2D) parent.create();
         try {
             g.translate(site.x(), site.y());
+            g.scale(0.80, 0.80);
             g.setColor(new Color(4, 13, 28, 150));
             g.fillOval(-85, -35, 170, 39);
             g.setColor(new Color(0x788394));
             g.fillRect(-34, -18, 68, 6);
             g.fillRect(-39, -12, 78, 5);
-            if (site.id().equals("outside")) {
-                gate(g);
-            } else {
-                hall(g, site.id());
+            switch (site.id()) {
+                case "outside" -> gate(g);
+                case "portal" -> portal(g);
+                case "library" -> library(g);
+                case "activity" -> activity(g);
+                case "control", "data" -> tower(g, site.id().equals("control"));
+                case "power", "warehouse" -> utilities(g, site.id().equals("power"));
+                default -> hall(g, site.id());
             }
         } finally {
             g.dispose();
+        }
+    }
+
+    /**
+     * 用双层发光圆环表示不能停留的传送入口。
+     *
+     * @param g 入口画笔
+     */
+    private static void portal(Graphics2D g) {
+        Color light = new Color(0xcab6ff);
+        glow(g, 0, -57, 77, light, 172);
+        g.setColor(INK);
+        g.fillOval(-34, -105, 68, 90);
+        g.setColor(light);
+        g.setStroke(new BasicStroke(5));
+        g.drawOval(-34, -105, 68, 90);
+        g.setStroke(new BasicStroke(2));
+        g.drawArc(-26, -97, 52, 74, 70, 252);
+        g.setColor(Color.WHITE);
+        g.fillPolygon(new int[] {0, 8, 0, -8}, new int[] {-79, -60, -41, -60}, 4);
+        for (int side : new int[] {-1, 1}) {
+            g.setColor(light);
+            g.fillOval(side * 47 - 3, -81, 6, 6);
+            g.fillOval(side * 52 - 2, -52, 4, 4);
+        }
+    }
+
+    /**
+     * 绘制有圆顶和石柱的图书馆。
+     *
+     * @param g 门口画笔
+     */
+    private static void library(Graphics2D g) {
+        g.setColor(new Color(0x668a93));
+        g.fillArc(-39, -111, 78, 78, 0, 180);
+        g.setColor(new Color(0xa6c4c9));
+        g.fillRect(-3, -117, 6, 9);
+        g.fillRect(-68, -81, 136, 8);
+        g.fillRect(-66, -27, 132, 10);
+        g.setColor(new Color(0x182d48));
+        g.fillRect(-62, -74, 124, 48);
+        for (int x = -56; x <= 56; x += 22) {
+            g.setColor(new Color(0xc9bec0));
+            g.fillRect(x - 4, -74, 9, 48);
+            if (x < 48) {
+                g.setColor(SELF);
+                g.fillRoundRect(x + 6, -65, 10, 32, 9, 9);
+            }
+        }
+        g.setColor(INK);
+        g.fillRoundRect(-15, -94, 30, 20, 5, 5);
+        g.setColor(SELF);
+        g.fillRect(-11, -90, 10, 12);
+        g.fillRect(2, -90, 10, 12);
+    }
+
+    /**
+     * 在活动中心屋顶绘制旗帜，入口为连续拱窗。
+     *
+     * @param g 门口画笔
+     */
+    private static void activity(Graphics2D g) {
+        g.setColor(new Color(0x975b56));
+        g.fillRoundRect(-68, -79, 136, 62, 10, 10);
+        g.setColor(new Color(0xc9967c));
+        g.fillRect(-72, -82, 144, 9);
+        g.fillRect(-62, -94, 124, 12);
+        g.setColor(INK);
+        g.fillRect(-2, -123, 4, 32);
+        g.setColor(new Color(0xff836a));
+        g.fillPolygon(new int[] {1, 28, 1}, new int[] {-123, -115, -105}, 3);
+        for (int i = -2; i <= 2; i++) {
+            g.setColor(INK);
+            g.fillRoundRect(i * 25 - 10, -64, 20, 46, 18, 18);
+            g.setColor(SELF);
+            g.fillRoundRect(i * 25 - 7, -61, 14, 34, 14, 14);
+        }
+    }
+
+    /**
+     * 用通信塔与蓝色灯带分别标识控制室和数据中心。
+     *
+     * @param g 门口画笔
+     * @param control 是否为中央控制室
+     */
+    private static void tower(Graphics2D g, boolean control) {
+        Color ice = new Color(0x8eddfa);
+        if (control) {
+            g.setColor(new Color(0x536885));
+            g.fillPolygon(new int[] {-28, 28, 36, -36}, new int[] {-88, -88, -17, -17}, 4);
+            g.setColor(INK);
+            g.fillRect(-47, -86, 94, 30);
+            g.fillRect(-2, -121, 4, 32);
+            g.fillRect(-32, -97, 64, 12);
+            g.setColor(ice);
+            for (int x = -42; x < 42; x += 18) {
+                g.fillRect(x, -81, 13, 18);
+            }
+            g.setColor(SELF);
+            g.fillRect(-7, -44, 14, 26);
+            g.setColor(new Color(0xff9276));
+            g.fillOval(-4, -124, 8, 8);
+        } else {
+            for (int i = -1; i < 2; i++) {
+                int x = 42 * i;
+                int top = i == 0 ? -102 : -77;
+                g.setColor(new Color(0x57728a));
+                g.fillRect(x - 20, top, 40, -17 - top);
+                g.setColor(INK);
+                g.fillRect(x - 17, top + 4, 34, -26 - top);
+                for (int y = top + 9; y < -23; y += 10) {
+                    g.setColor(ice);
+                    g.fillRect(x - 12, y, 15, 4);
+                    g.setColor(PEER);
+                    g.fillRect(x + 8, y, 4, 4);
+                }
+            }
+        }
+    }
+
+    /**
+     * 地下仓库以卷帘门标明入口，配电室用闪电符号和通风格栅区分。
+     *
+     * @param g 门口画笔
+     * @param power 是否为配电室
+     */
+    private static void utilities(Graphics2D g, boolean power) {
+        g.setColor(new Color(power ? 0x687887 : 0x73605a));
+        g.fillRect(-64, -77, 128, 61);
+        g.setColor(new Color(0x374b60));
+        g.fillPolygon(new int[] {-75, -32, 32, 75}, new int[] {-77, -99, -99, -77}, 4);
+        g.setColor(new Color(0xbab9b3));
+        g.fillRect(-71, -79, 142, 6);
+        g.setColor(INK);
+        g.fillRect(-41, -67, 82, 51);
+        if (power) {
+            g.setColor(SELF);
+            g.fillPolygon(new int[] {1, 17, 5, 15, -10, -4, -16},
+                    new int[] {-63, -63, -48, -48, -20, -39, -39}, 7);
+            for (int i : new int[] {-35, 22}) {
+                for (int j = 0; j < 5; j++) {
+                    g.setColor(new Color(0x8a9eac));
+                    g.fillRect(i, -59 + j * 8, 13, 4);
+                }
+            }
+        } else {
+            g.setColor(new Color(0x7f8b99));
+            for (int j = 0; j < 4; j++) {
+                g.fillRect(-38, -64 + j * 8, 76, 6);
+            }
+            g.setColor(SELF);
+            g.fillRect(-37, -25, 74, 5);
         }
     }
 
@@ -546,27 +724,37 @@ final class CampusPanel extends JPanel {
                 marker(g, here ? x + 15 : x, y, PEER);
             }
         }
-        int size = Math.max(18, (int) (13 / factor));
+        int size = Math.min(25, Math.max(18, (int) (11.5 / factor)));
         g.setFont(new Font("Microsoft YaHei", Font.BOLD, size));
         FontMetrics metrics = g.getFontMetrics();
-        int width = metrics.stringWidth(site.title()) + 28;
-        int height = size + 15;
+        int width = metrics.stringWidth(site.title()) + (here ? 22 : 35);
+        int height = size + 12;
+        int left = x - width / 2;
+        int top = y + 16;
         g.setColor(here ? SELF : INK);
-        g.fillRoundRect(x - width / 2, y + 20, width, height, 12, 12);
-        g.setColor(here ? INK : new Color(0xe6edf7));
-        g.drawString(site.title(), x - width / 2 + 14,
-                y + 20 + (height + metrics.getAscent() - metrics.getDescent()) / 2);
-        if (!peers.isEmpty()) {
-            int count = peers.codePointCount(0, peers.length());
-            int limit = Math.min(count, 16);
-            String names = count > limit ? peers.substring(0, peers.offsetByCodePoints(0, limit)) + "…" : peers;
-            g.setFont(new Font("Microsoft YaHei", Font.BOLD, Math.max(15, (int) (11 / factor))));
+        g.fillRoundRect(left, top, width, height, 10, 10);
+        g.setColor(here ? INK : visited(site) ? VISITED : UNSEEN);
+        int center = top + height / 2;
+        if (!here) {
+            g.setStroke(new BasicStroke(1.8f));
+            if (visited(site)) {
+                g.fillOval(left + 9, center - 4, 9, 9);
+            } else {
+                g.drawOval(left + 9, center - 4, 8, 8);
+            }
+        }
+        g.drawString(site.title(), left + (here ? 11 : 24),
+                center + (metrics.getAscent() - metrics.getDescent()) / 2);
+        if (!peers.isEmpty() && factor >= 0.64) {
+            int limit = Math.min(10, peers.codePointCount(0, peers.length()));
+            g.setFont(new Font("Microsoft YaHei", Font.BOLD, Math.max(14, (int) (10 / factor))));
             FontMetrics detail = g.getFontMetrics();
-            while (detail.stringWidth(names) > 208 && limit > 1) {
+            String names = peers;
+            while (detail.stringWidth(names) > 148 && limit > 1) {
                 names = peers.substring(0, peers.offsetByCodePoints(0, --limit)) + "…";
             }
             int span = detail.stringWidth(names);
-            int baseline = y + 20 + height + detail.getAscent() + 3;
+            int baseline = top + height + detail.getAscent();
             g.setColor(INK);
             g.fillRoundRect(x - span / 2 - 7, baseline - detail.getAscent(), span + 14,
                     detail.getHeight(), 10, 10);
