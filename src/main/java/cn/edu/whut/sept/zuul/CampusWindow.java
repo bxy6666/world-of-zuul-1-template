@@ -94,7 +94,7 @@ public final class CampusWindow extends JFrame {
     private JPanel controls(String endpoint) {
         JPanel side = new JPanel(new BorderLayout(0, 12));
         side.setBackground(PANEL);
-        side.setPreferredSize(new Dimension(306, 0));
+        side.setPreferredSize(new Dimension(348, 0));
         side.setBorder(new EmptyBorder(16, 16, 16, 16));
         JPanel top = transparent(new BorderLayout(0, 9));
         JPanel header = transparent(new BorderLayout(0, 5));
@@ -125,10 +125,13 @@ public final class CampusWindow extends JFrame {
         direction.add(action("南 ↓", "go south"));
         direction.add(new JLabel());
         top.add(direction, BorderLayout.CENTER);
-        JPanel utility = transparent(new GridLayout(1, 3, 5, 0));
+        JPanel utility = transparent(new GridLayout(2, 3, 5, 4));
         utility.add(action("观察 look", "look"));
         utility.add(action("返回 back", "back"));
         utility.add(action("物品 items", "items"));
+        utility.add(action("任务", "quest"));
+        utility.add(action("对话", "talk"));
+        utility.add(action("提示", "hint"));
         top.add(utility, BorderLayout.SOUTH);
         side.add(top, BorderLayout.NORTH);
 

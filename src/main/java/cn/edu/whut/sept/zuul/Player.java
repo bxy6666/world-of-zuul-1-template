@@ -8,18 +8,20 @@ import java.util.Objects;
 /**
  * 玩家每次成功行动后产生新快照，上一份快照可在写入失败时继续使用。
  *
+ * @param story 主线调查记录
  * @param journey 探索足迹和步数
  * @param name 玩家名
  * @param room 当前位置
  * @param inventory 玩家背包及所在存档内的房间物品
  * @param history 按进入顺序保存的来源房间，末端为栈顶
  */
-public record Player(String name, Room room, List<Room> history, Inventory inventory, Journey journey) {
+public record Player(String name, Room room, List<Room> history, Inventory inventory, Journey journey, Story story) {
     /**
      * 固定当前快照的返回路径，传送中转站不能作为停留点。
      *
      * @param name 玩家名
      * @param room 当前房间
+     * @param story 已完成任务
      * @param journey 探索记录
      * @param inventory 物品快照
      * @param history 返回栈
@@ -29,6 +31,7 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
             throw new IllegalArgumentException("无效玩家或停留点");
         }
         Objects.requireNonNull(inventory);
+        Objects.requireNonNull(story);
         if (!journey.visited().contains(room.id())) {
             throw new IllegalArgumentException("探索记录缺少当前地点");
         }
@@ -47,7 +50,7 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
      * @param inventory 物品快照
      */
     Player(String name, Room room, List<Room> history, Inventory inventory) {
-        this(name, room, history, inventory, Journey.from(room, history));
+        this(name, room, history, inventory, Journey.from(room, history), new Story());
     }
 
     /**
@@ -69,7 +72,19 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
      * @return 待保存的命令结果
      */
     CommandResult update(Inventory next, String message) {
-        return CommandResult.reply(new Player(name, room, history, next, journey), message);
+        return CommandResult.reply(new Player(name, room, history, next, journey, story), message);
+    }
+
+    /**
+     * 推进主线，重读已知线索时无需重复写入存档。
+     *
+     * @param next 新的任务记录
+     * @param message 当前反馈
+     * @return 任务结果
+     */
+    CommandResult advance(Story next, String message) {
+        Player player = next == story ? this : new Player(name, room, history, inventory, journey, next);
+        return CommandResult.reply(player, message);
     }
 
     /**
@@ -91,7 +106,7 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
     Player move(Room entrance, Room destination) {
         List<Room> path = new ArrayList<>(history);
         path.add(room);
-        return new Player(name, destination, path, inventory, journey.visit(entrance, destination));
+        return new Player(name, destination, path, inventory, journey.visit(entrance, destination), story);
     }
 
     /**
@@ -102,6 +117,6 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
     Player back() {
         int top = history.size() - 1;
         return top < 0 ? this : new Player(name, history.get(top), history.subList(0, top), inventory,
-                journey.visit(history.get(top), history.get(top)));
+                journey.visit(history.get(top), history.get(top)), story);
     }
 }
