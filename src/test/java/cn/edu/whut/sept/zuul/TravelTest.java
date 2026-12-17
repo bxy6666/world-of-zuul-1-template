@@ -59,7 +59,10 @@ class TravelTest {
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < 48; i++) {
             CommandResult result = a.execute("go north");
-            assertEquals(result, b.execute("go north"));
+            CommandResult replay = b.execute("go north");
+            assertSame(result.room(), replay.room());
+            assertEquals(result.message(), replay.message());
+            assertEquals(result.player().history(), replay.player().history());
             assertTrue(result.message().contains("异常传送室"));
             seen.add(result.room().id());
             assertSame(map.room("pub"), a.execute("back").room());

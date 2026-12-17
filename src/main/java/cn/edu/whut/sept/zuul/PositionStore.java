@@ -67,6 +67,13 @@ public final class PositionStore {
                         progress TEXT
                     )
                     """);
+            statement.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS manual_saves (
+                        player TEXT PRIMARY KEY NOT NULL,
+                        room_id TEXT NOT NULL,
+                        progress TEXT NOT NULL
+                    )
+                    """);
             // v0.2.0 的存档只有房间标识。原地增加可空字段，保留旧行。
             try (ResultSet columns = statement.executeQuery(
                     "SELECT count(*) FROM pragma_table_info('player_positions') WHERE name = 'progress'")) {
@@ -89,14 +96,49 @@ public final class PositionStore {
      */
     public GameEngine resume(String player, CampusMap map) throws SQLException {
         requireId(player, "玩家");
-        Player restored = restore(player, map);
+        Player restored = restore(player, map, false).orElseThrow();
         return new GameEngine(restored, CommandRegistry.standard(), next -> {
             try {
                 saveProgress(next);
             } catch (SQLException failure) {
                 throw new IOException("无法写入游戏进度", failure);
             }
-        });
+        }, new ManualSlot() {
+            @Override
+            public void write(Player next) throws IOException {
+                try {
+                    PositionStore.this.write(player, next.room().id(), encode(next), true);
+                } catch (SQLException ex) {
+                    throw new IOException("无法保存手动进度", ex);
+                }
+            }
+
+            @Override
+            public Optional<Player> read() throws IOException {
+                try {
+                    return restore(player, map, true);
+                } catch (SQLException | IllegalArgumentException ex) {
+                    throw new IOException("无法读取手动进度", ex);
+                }
+            }
+
+            @Override
+            public String scope() {
+                return "可跨次启动读取";
+            }
+        }, GameEngine::now);
+    }
+
+    /**
+     * 自动进度与手动存档使用相同的编码。
+     *
+     * @param player 当前玩家
+     * @return 数据库进度字段
+     */
+    private static String encode(Player player) {
+        Progress data = new Progress(player.history().stream().map(Room::id).toList(), player.inventory(),
+                player.journey(), player.story());
+        return JSON.toJson(data);
     }
 
     /**
@@ -106,9 +148,7 @@ public final class PositionStore {
      * @throws SQLException 提交失败
      */
     private void saveProgress(Player player) throws SQLException {
-        Progress data = new Progress(player.history().stream().map(Room::id).toList(), player.inventory(),
-                player.journey(), player.story());
-        write(player.name(), player.room().id(), JSON.toJson(data));
+        write(player.name(), player.room().id(), encode(player), false);
     }
 
     /**
@@ -116,11 +156,13 @@ public final class PositionStore {
      *
      * @param player 玩家名
      * @param map 当前地图
-     * @return 已验证的玩家
+     * @param manual 是否读取手动存档
+     * @return 已验证的玩家，手动档尚不存在时返回空
      * @throws SQLException 查询失败
      */
-    private Player restore(String player, CampusMap map) throws SQLException {
-        String sql = "SELECT room_id, progress FROM player_positions WHERE player = ?";
+    private Optional<Player> restore(String player, CampusMap map, boolean manual) throws SQLException {
+        String sql = manual ? "SELECT room_id, progress FROM manual_saves WHERE player = ?"
+                : "SELECT room_id, progress FROM player_positions WHERE player = ?";
         Room room = map.start();
         List<Room> history = List.of();
         try (Connection connection = DriverManager.getConnection(jdbcUrl);
@@ -137,17 +179,25 @@ public final class PositionStore {
                             data.inventory().validate(map);
                             Journey journey = data.journey() == null ? Journey.from(room, history) : data.journey();
                             journey.visited().forEach(map::room);
-                            return new Player(player, room, history, data.inventory(), journey,
-                                    data.story() == null ? new Story() : data.story());
+                            Story story = data.story() == null ? new Story() : data.story();
+                            if (story.done().contains(Story.Flag.RESTORED) != (journey.ending() != null)) {
+                                throw new IllegalArgumentException("任务和结算不一致");
+                            }
+                            return Optional.of(new Player(player, room, history, data.inventory(), journey, story));
                         }
                     }
+                    if (manual) {
+                        throw new IllegalArgumentException("手动存档不完整");
+                    }
+                } else if (manual) {
+                    return Optional.empty();
                 }
             }
         }
         // 第一次开启或升级旧存档时固定随机位置，即使只查看后退出也不会重新生成。
         Player initial = new Player(player, room, history, Inventory.spawn(map, new Random()));
         saveProgress(initial);
-        return initial;
+        return Optional.of(initial);
     }
 
     /**
@@ -179,7 +229,7 @@ public final class PositionStore {
     public void save(String player, String roomId) throws SQLException {
         requireId(player, "玩家");
         requireId(roomId, "房间");
-        write(player, roomId, null);
+        write(player, roomId, null, false);
     }
 
     /**
@@ -187,14 +237,15 @@ public final class PositionStore {
      *
      * @param player 玩家名
      * @param roomId 当前房间
+     * @param manual 是否写入手动档
      * @param data 进度 JSON 或空值
      * @throws SQLException 写入失败
      */
-    private void write(String player, String roomId, String data) throws SQLException {
+    private void write(String player, String roomId, String data, boolean manual) throws SQLException {
         String sql = """
-                INSERT INTO player_positions(player, room_id, progress) VALUES (?, ?, ?)
+                INSERT INTO %s(player, room_id, progress) VALUES (?, ?, ?)
                 ON CONFLICT(player) DO UPDATE SET room_id = excluded.room_id, progress = excluded.progress
-                """;
+                """.formatted(manual ? "manual_saves" : "player_positions");
         try (Connection connection = DriverManager.getConnection(jdbcUrl);
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, player);

@@ -80,7 +80,7 @@ public final class CampusWindow extends JFrame {
         add(map, BorderLayout.CENTER);
         add(controls(endpoint), BorderLayout.EAST);
         setActive(false);
-        setMinimumSize(new Dimension(660, 500));
+        setMinimumSize(new Dimension(750, 620));
         setSize(1020, 686);
         setLocationByPlatform(true);
     }
@@ -125,13 +125,16 @@ public final class CampusWindow extends JFrame {
         direction.add(action("南 ↓", "go south"));
         direction.add(new JLabel());
         top.add(direction, BorderLayout.CENTER);
-        JPanel utility = transparent(new GridLayout(2, 3, 5, 4));
+        JPanel utility = transparent(new GridLayout(3, 3, 5, 4));
         utility.add(action("观察 look", "look"));
         utility.add(action("返回 back", "back"));
         utility.add(action("物品 items", "items"));
         utility.add(action("任务", "quest"));
         utility.add(action("对话", "talk"));
         utility.add(action("提示", "hint"));
+        utility.add(action("地图", "map"));
+        utility.add(action("存档", "save"));
+        utility.add(action("成绩", "stats"));
         top.add(utility, BorderLayout.SOUTH);
         side.add(top, BorderLayout.NORTH);
 
