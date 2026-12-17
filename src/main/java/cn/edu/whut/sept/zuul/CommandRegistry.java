@@ -39,6 +39,7 @@ public final class CommandRegistry {
         registry.register("back", new BackCommand());
         InventoryCommands.register(registry);
         registry.register("map", Journey::map);
+        Story.register(registry);
         return registry;
     }
 

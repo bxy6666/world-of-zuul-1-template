@@ -152,7 +152,8 @@ public final class GameServer implements AutoCloseable {
                 Peer peer = new Peer(name, socket, store.resume(name, map));
                 online.put(name, peer);
                 workers.execute(() -> writeFrames(peer));
-                broadcast(peer, "已连接 · " + peer.room().title(), name + " 加入了探索。");
+                broadcast(peer, "已连接 · " + peer.room().title() + "\n" + peer.engine.state().player().story().briefing(),
+                        name + " 加入了探索。");
                 return peer;
             } catch (SQLException | IllegalArgumentException ex) {
                 problem = "位置读取失败，请检查存档与地图。";

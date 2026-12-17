@@ -42,6 +42,7 @@ public final class Game {
         output.println("World of Zuul is a new, incredibly boring adventure game.");
         output.println("Type 'help' if you need help.");
         output.println();
+        output.println(engine.state().player().story().briefing());
         output.println(engine.state().room().getLongDescription());
         while (!engine.state().finished()) {
             output.print("> ");
