@@ -41,6 +41,9 @@ public final class CommandRegistry {
         registry.register("map", Journey::map);
         Story.register(registry);
         PuzzleCommands.register(registry);
+        registry.register("save", SessionAction.SAVE);
+        registry.register("load", SessionAction.LOAD);
+        registry.register("stats", SessionAction.STATS);
         return registry;
     }
 

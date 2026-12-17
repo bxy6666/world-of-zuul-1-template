@@ -2,6 +2,8 @@ package cn.edu.whut.sept.zuul;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.LongSupplier;
 import java.util.Random;
 import java.util.random.RandomGenerator;
 
@@ -21,6 +23,12 @@ public final class GameEngine {
 
     /** 进度更新时使用的保存回调。 */
     private final Checkpoint checkpoint;
+    /** 当前玩家的手动存档，不随自动保存覆盖。 */
+    private final ManualSlot slot;
+    /** 以毫秒为单位的单调计时源。 */
+    private final LongSupplier clock;
+    /** 上次提交或载入进度时的时钟读数。 */
+    private long tick;
     /** 本局可执行的行为。 */
     private final CommandRegistry commands;
     /** 只解析文本，不进行输入输出。 */
@@ -73,6 +81,31 @@ public final class GameEngine {
      * @param checkpoint 存档写入器
      */
     GameEngine(Player player, CommandRegistry commands, Checkpoint checkpoint) {
+        this(player, commands, checkpoint, new ManualSlot.Temporary(), GameEngine::now);
+    }
+
+    /**
+     * 读取本进程单调时钟，避免系统日期调整影响在线计时。
+     *
+     * @return 毫秒读数
+     */
+    static long now() {
+        return System.nanoTime() / 1_000_000;
+    }
+
+    /**
+     * 注入两类存档与计时源，重开游戏时仅累计本次在线的时间。
+     *
+     * @param player 已恢复的玩家
+     * @param commands 本局命令集
+     * @param checkpoint 自动存档
+     * @param slot 手动存档
+     * @param clock 单调时钟
+     */
+    GameEngine(Player player, CommandRegistry commands, Checkpoint checkpoint, ManualSlot slot, LongSupplier clock) {
+        this.slot = slot;
+        this.clock = clock;
+        tick = clock.getAsLong();
         this.checkpoint = checkpoint;
         this.commands = commands;
         parser = new Parser(commands);
@@ -99,14 +132,80 @@ public final class GameEngine {
             return new CommandResult(state.player(), "", true);
         }
         CommandResult result = commands.dispatch(state.player(), parser.parse(line));
-        if (result.player() != state.player()) {
-            try {
-                checkpoint.save(result.player());
-            } catch (IOException failure) {
-                return CommandResult.reply(state.player(), "Save failed. Action cancelled.");
+        long now = clock.getAsLong();
+        try {
+            if (result.action() != null) {
+                return session(result.action(), now);
             }
+            if (result.player() != state.player()) {
+                Player next = timed(result.player(), now);
+                String message = result.message();
+                Score ending = next.journey().ending();
+                if (ending != null && state.player().journey().ending() == null) {
+                    message += "\n" + ending.summary() + "\n输入 stats 回看结算，或继续探索。";
+                }
+                checkpoint.save(next);
+                tick = now;
+                result = new CommandResult(next, message, result.finished());
+            }
+            state = new GameState(result.player(), result.finished());
+            return result;
+        } catch (IOException failure) {
+            return CommandResult.reply(state.player(), "Save failed. Action cancelled. 存档读写失败，进度未变。");
         }
-        state = new GameState(result.player(), result.finished());
-        return result;
+    }
+
+    /**
+     * 只在首次通关时冻结成绩。离线时间不计入已玩时长。
+     *
+     * @param player 待提交状态
+     * @param now 当前时钟
+     * @return 附上累计时长与结算的玩家
+     */
+    private Player timed(Player player, long now) {
+        Journey path = player.journey();
+        if (path.ending() != null) {
+            return player;
+        }
+        long millis = path.millis() + Math.max(0, now - tick);
+        Score ending = player.story().done().contains(Story.Flag.RESTORED) ? Score.of(player, millis) : null;
+        Journey next = new Journey(path.visited(), path.steps(), millis, ending);
+        return new Player(player.name(), player.room(), player.history(), player.inventory(), next, player.story());
+    }
+
+    /**
+     * 存档操作仅在写入成功后替换当前状态。手动存档独立于最新自动进度。
+     *
+     * @param action 存取或查看进度
+     * @param now 当前时钟
+     * @return 玩家可见反馈
+     * @throws IOException 存取失败
+     */
+    private CommandResult session(SessionAction action, long now) throws IOException {
+        Player current = state.player();
+        switch (action) {
+            case STATS -> {
+                Score ending = current.journey().ending();
+                String summary = ending == null ? "当前进度\n" + Score.of(current, timed(current, now).journey().millis()).summary()
+                        : "首次通关结算\n" + ending.summary();
+                return CommandResult.reply(current, summary);
+            }
+            case SAVE -> {
+                slot.write(timed(current, now));
+                return CommandResult.reply(current, "手动存档已保存 · " + current.room().title() + "（" + slot.scope() + "）");
+            }
+            case LOAD -> {
+                Optional<Player> loaded = slot.read();
+                if (loaded.isEmpty()) {
+                    return CommandResult.reply(current, "还没有手动存档。输入 save 保存。");
+                }
+                Player next = loaded.get();
+                checkpoint.save(next);
+                state = new GameState(next, false);
+                tick = now;
+                return CommandResult.reply(next, "已读取手动存档 · " + next.room().title());
+            }
+            default -> throw new IllegalStateException("未知会话操作");
+        }
     }
 }

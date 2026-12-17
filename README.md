@@ -1,10 +1,10 @@
 # World of Zuul · 校园迷踪
 
-本项目从五房间文字游戏起步。v0.3.0 支持观察房间、携带物品、原路返回和随机传送。双窗口联机时可以看到同伴移动，房间物品、背包与移动历史按玩家独立保存。后续剧情和多人玩法见[需求验收表](docs/requirements/REQUIREMENTS.md)。
+本项目从五房间文字游戏起步。夜里校园停电了。你要在十二个场景中调查故障，找到物资恢复供电，再从实验笔记和馆藏记录中拼出密码，让校园系统重新上线。v0.5.0 已支持单人通关。本机双窗口可同步位置，背包、物品和任务仍按玩家独立保存。完整需求见[需求验收表](docs/requirements/REQUIREMENTS.md)。
 
 [实践报告](REPORT.md) · [原版 UML](docs/design/ORIGINAL.md) · [截图索引](docs/screenshots/README.md) · [七天计划](docs/DEVELOPMENT_PLAN.md) · [PSP 记录](docs/psp/README.md) · [GitHub Actions](https://github.com/bxy6666/world-of-zuul-1-template/actions)
 
-![校园夜景与实时位置](docs/screenshots/V12-04-window.png)
+![校园夜景与实时位置](docs/screenshots/V16-01-campus.png)
 
 ## 运行与验证
 
@@ -12,18 +12,40 @@
 
 ```powershell
 .\scripts\verify.ps1
-java -jar target/zuul-0.3.0.jar
+java -jar target/zuul-0.5.0.jar
 ```
 
 如果系统默认只有 JRE，可给脚本传入 `-JdkHome`，或在本地 `.jdk-home.local` 文件中写一行 JDK 根路径。脚本结束时会恢复原来的环境变量。Linux 和 macOS 运行 `./mvnw -B -ntp clean verify` 后可用同一条 Java 命令启动。
 
-要体验桌面原型，在构建后执行 `java -jar target/zuul-0.3.0.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 data/demo.db。
+要体验桌面原型，在构建后执行 `java -jar target/zuul-0.5.0.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 data/demo.db。
 
-[独立启动服务器与客户端](docs/testing/DAY02.md) · [架构与移动时序](docs/design/REFACTOR.md) · [第二日过程记录](docs/psp/DAY02.md)
+如果只想打开一个游戏窗口，在项目根目录打开两个终端。第一条命令启动本机服务，第二条在另一个终端启动玩家窗口。用同一玩家名重新加入即可续玩。
+
+```powershell
+java -jar target/zuul-0.5.0.jar --server 4242 data/night.db
+java -jar target/zuul-0.5.0.jar --desktop Lin 4242
+```
+
+[早期双窗口原型](docs/testing/DAY02.md) · [架构与移动时序](docs/design/REFACTOR.md) · [第二日过程记录](docs/psp/DAY02.md)
 
 控制台游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
-要在下一次启动时恢复进度，使用 `java -jar target/zuul-0.3.0.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在每次移动或改变物品时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
+要在下一次启动时恢复进度，使用 `java -jar target/zuul-0.5.0.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在移动、物品或任务状态改变时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
+
+## 停电之夜
+
+从正门输入 `go south`，在计算机实验室输入 `talk` 询问值班员。控制台和桌面版共用以下命令，桌面版还可以直接点击方向与任务按钮。
+
+| 想做什么 | 输入与反馈 |
+| --- | --- |
+| 确认目标 | `quest` 查看目标和已获线索，`hint` 连续两次给出方向和具体操作，`talk` 询问当地 NPC。 |
+| 规划路线 | `map` 区分当前位置、已访问和未访问地点。返回也计一步，传送同时记录入口和落点。 |
+| 取件和维修 | 在酒吧 `unlock warehouse` 或 `use keycard`。在配电室 `repair`，成功时只消耗保险丝。误放关键物品时可输入 `recover 物品名` 将它移到脚下，然后拾取。 |
+| 解谜和恢复 | `use notebook` 阅读实验记录，向图书馆管理员核对顺序，在数据中心输入 `unlock 四位数字`。获得权限后在中央控制室输入 `use console`。 |
+| 保存和回档 | `save` 单独保留一个手动存档，`load` 回到该进度并更新自动档。桌面或 `--save` 模式可跨次启动读取，临时模式仅在本局有效。 |
+| 查看成绩 | `stats` 记录探索率、成功移动步数、在线耗时与成就。通关后可继续探索，首次成绩保持不变。 |
+
+通关无需随机传送或魔法饼干。想核对完整路线，可依次查阅包含谜底的[第一段输入](docs/testing/night-before.txt)和[重启后输入](docs/testing/night-after.txt)。两段均使用同一数据库和玩家名，首段从空存档开始。[实机截图](docs/screenshots/README.md#12-月-17-日--第四日插图)
 
 ## 试一试
 
@@ -52,6 +74,10 @@ java -jar target/zuul-0.3.0.jar
 | V10 | 房间物品与 look | [#19](https://github.com/bxy6666/world-of-zuul-1-template/issues/19) | [#20](https://github.com/bxy6666/world-of-zuul-1-template/pull/20) | [v0.3.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.3.0-dev.1) |
 | V11 | 独立玩家、连续返回与随机传送 | [#21](https://github.com/bxy6666/world-of-zuul-1-template/issues/21) | [#22](https://github.com/bxy6666/world-of-zuul-1-template/pull/22) | [v0.3.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.3.0-dev.2) |
 | V12 | 背包、负重、魔法饼干与桌面操作 | [#23](https://github.com/bxy6666/world-of-zuul-1-template/issues/23) | [#24](https://github.com/bxy6666/world-of-zuul-1-template/pull/24) | [v0.3.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.3.0) |
+| V13 | 十二场景地图与探索记录 | [#25](https://github.com/bxy6666/world-of-zuul-1-template/issues/25) | [#26](https://github.com/bxy6666/world-of-zuul-1-template/pull/26) | [v0.5.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.5.0-dev.1) |
+| V14 | 停电主线、NPC 对话和分级提示 | [#27](https://github.com/bxy6666/world-of-zuul-1-template/issues/27) | [#28](https://github.com/bxy6666/world-of-zuul-1-template/pull/28) | [v0.5.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.5.0-dev.2) |
+| V15 | 门禁、维修、密码与物品找回 | [#29](https://github.com/bxy6666/world-of-zuul-1-template/issues/29) | [#30](https://github.com/bxy6666/world-of-zuul-1-template/pull/30) | [v0.5.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.5.0-dev.3) |
+| V16 | 单人结局、成就与手动存档 | [#31](https://github.com/bxy6666/world-of-zuul-1-template/issues/31) | [#32](https://github.com/bxy6666/world-of-zuul-1-template/pull/32) | [v0.5.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.5.0) |
 
 下方保留教师模板的任务原文。
 

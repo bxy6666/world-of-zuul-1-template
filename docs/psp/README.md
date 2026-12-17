@@ -51,3 +51,18 @@ V09 双端移动与服务器重启恢复实测通过。68 项自动化测试通�
 各行按相邻版本的 `git diff --shortstat` 统计 src 下的代码、资源与测试。测试数为该版本全套用例数。个人实际工时及修复时长待本人核实。使用 Codex 辅助编码、测试、截图和提交。
 
 V11 在本机 Java 17 启动打包产物时发现默认随机算法不可用。改用 java.util.Random 后，重启游戏仍能从传送落点依次退回酒吧和正门。V12 以两个桌面客户端核对位置，复验超重拒绝、全部丢弃和饼干消耗。[版本、Issue 和 PR](../../README.md#版本演进) · [操作截图](../screenshots/README.md)
+
+## 2026-12-17 开发记录
+
+| 版本 | 检查点 | 预计分钟 | src 新增行 / 删除行 | 通过测试 | 代码提交 |
+| --- | --- | ---: | ---: | ---: | --- |
+| V13 | P13 | 85 | 627 / 169 | 112 | [7a2fbc2](https://github.com/bxy6666/world-of-zuul-1-template/commit/7a2fbc2) |
+| V14 | P14 | 75 | 285 / 12 | 118 | [55d432f](https://github.com/bxy6666/world-of-zuul-1-template/commit/55d432f) |
+| V15 | P15 | 110 | 381 / 4 | 128 | [ef0c7c0](https://github.com/bxy6666/world-of-zuul-1-template/commit/ef0c7c0) |
+| V16 | P16 | 100 | 494 / 32 | 138 | [ff2602b](https://github.com/bxy6666/world-of-zuul-1-template/commit/ff2602b) |
+
+规模按相邻版本的 `git diff --shortstat` 统计 src 下的生产代码、测试和资源。每行的测试数为该版本完整测试集。个人实际工时及修复时间待本人核实。使用 Codex 辅助编码、测试、审查和截图。
+
+Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓库和活动中心取件。重启服务器后在配电室续玩，26 步通关。两进程控制台用例跳过了首次试修，读取手动存档后以 24 步通关。两条路线均访问 11 处地点，另有测试覆盖经过传送室的 12 处全探索路线。游戏内计时来自自动操作，不计入个人开发工时。
+
+[验收输入](../testing/night-before.txt) · [重启后输入](../testing/night-after.txt) · [操作截图](../screenshots/README.md) · [版本与合并记录](../../README.md#版本演进)

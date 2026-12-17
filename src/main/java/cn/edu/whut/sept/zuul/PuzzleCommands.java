@@ -118,13 +118,31 @@ final class PuzzleCommands {
      */
     private static CommandResult use(Player player, Command command) {
         return switch (String.join(" ", command.arguments())) {
+            case "console" -> console(player);
             case "keycard" -> warehouse(player);
             case "toolkit" -> repair(player, new Command("repair", List.of()));
             case "notebook" -> carrying(player, "notebook")
                     ? player.advance(player.story().mark(NOTE), "实验笔记 · 晨班 42，夜班 31。去图书馆确认顺序。")
                     : CommandResult.reply(player, "请先拿到实验笔记。遗失时输入 recover notebook。");
-            default -> CommandResult.reply(player, "Use: use keycard | use notebook | use toolkit");
+            default -> CommandResult.reply(player, "Use: use keycard | use notebook | use toolkit | use console");
         };
+    }
+
+    /**
+     * 核对控制室地点和完整授权链。首次成绩由游戏引擎在提交前确定。
+     *
+     * @param player 当前玩家
+     * @return 结局或未完成的提示
+     */
+    private static CommandResult console(Player player) {
+        if (!player.room().id().equals("control") || !player.story().done().contains(AUTHORIZED)) {
+            return CommandResult.reply(player, "请先取得权限，再到中央控制室使用终端。");
+        }
+        if (player.story().done().contains(RESTORED)) {
+            return CommandResult.reply(player, "系统已恢复。输入 stats 回看通关结算。");
+        }
+        return player.advance(player.story().mark(RESTORED),
+                "通关 · 校园的灯一排排亮了起来。\n广播里传来值班员的声音：“系统恢复了，辛苦了！”");
     }
 
     /**

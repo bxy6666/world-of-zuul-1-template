@@ -8,18 +8,22 @@ import java.util.Set;
  * 足迹与返回路径分开，原路返回不会擦除已访问的地点。
  *
  * @param visited 已进入过的场景标识
+ * @param millis 累计在线时长
+ * @param ending 首次通关成绩，未通关时为空
  * @param steps 成功移动和返回的次数
  */
-public record Journey(Set<String> visited, long steps) {
+public record Journey(Set<String> visited, long steps, long millis, Score ending) {
     /**
      * 检查并冻结足迹。
      *
      * @param visited 已访问场景
+     * @param millis 累计毫秒数
+     * @param ending 首次通关成绩
      * @param steps 步数
      */
     public Journey {
         visited = Set.copyOf(visited);
-        if (visited.isEmpty() || steps < 0) {
+        if (visited.isEmpty() || steps < 0 || millis < 0) {
             throw new IllegalArgumentException("探索记录无效");
         }
     }
@@ -35,7 +39,7 @@ public record Journey(Set<String> visited, long steps) {
         Set<String> ids = new HashSet<>();
         path.forEach(place -> ids.add(place.id()));
         ids.add(room.id());
-        return new Journey(ids, path.size());
+        return new Journey(ids, path.size(), 0, null);
     }
 
     /**
@@ -49,7 +53,7 @@ public record Journey(Set<String> visited, long steps) {
         Set<String> ids = new HashSet<>(visited);
         ids.add(via.id());
         ids.add(end.id());
-        return new Journey(ids, steps + 1);
+        return new Journey(ids, steps + 1, millis, ending);
     }
 
     /**
