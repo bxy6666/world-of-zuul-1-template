@@ -12,6 +12,10 @@ final class BackCommand implements GameCommand {
             return CommandResult.reply(player, "Use: back");
         }
         Player previous = player.back();
+        String blocked = PuzzleCommands.boundary(player, previous.room());
+        if (previous != player && !blocked.isEmpty()) {
+            return CommandResult.reply(player, blocked);
+        }
         return CommandResult.reply(previous, previous == player
                 ? "没有可返回的房间。" : previous.room().getLongDescription());
     }

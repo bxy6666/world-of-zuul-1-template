@@ -29,6 +29,10 @@ final class GoCommand implements GameCommand {
             return CommandResult.reply(player, "There is no door!");
         }
         Room target = next.arrive(random);
+        String blocked = PuzzleCommands.boundary(player, target);
+        if (!blocked.isEmpty()) {
+            return CommandResult.reply(player, blocked);
+        }
         String notice = next.isPortal() ? next.title() + " → " + target.title() + "\n" : "";
         return CommandResult.reply(player.move(next, target), notice + target.getLongDescription());
     }

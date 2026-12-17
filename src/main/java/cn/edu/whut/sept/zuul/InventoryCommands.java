@@ -81,7 +81,8 @@ final class InventoryCommands {
             ground.add(item);
             carried.remove(item);
         }
-        return player.update(inventory.transfer(player.room(), ground, carried), "已放下 " + dropped + "。");
+        return player.update(inventory.transfer(player.room(), ground, carried),
+                "已放下 " + dropped + "。可用 recover 物品名找回误放的任务物品。");
     }
 
     /**
