@@ -40,6 +40,7 @@ public final class CommandRegistry {
         InventoryCommands.register(registry);
         registry.register("map", Journey::map);
         Story.register(registry);
+        PuzzleCommands.register(registry);
         return registry;
     }
 

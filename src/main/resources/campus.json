@@ -119,7 +119,14 @@
       "description": "in the student activity center",
       "exits": {
         "east": "library"
-      }
+      },
+      "items": [
+        {
+          "name": "toolkit",
+          "description": "维修工具箱",
+          "grams": 1200
+        }
+      ]
     },
     {
       "id": "warehouse",
@@ -127,7 +134,14 @@
       "description": "in the basement storeroom",
       "exits": {
         "north": "pub"
-      }
+      },
+      "items": [
+        {
+          "name": "fuse",
+          "description": "备用保险丝",
+          "grams": 80
+        }
+      ]
     },
     {
       "id": "power",
