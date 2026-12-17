@@ -68,4 +68,4 @@ sequenceDiagram
 - **成功时**，两份 `GameSnapshot` 都包含甲在实验室、乙在正门的位置表。甲看到实验室及其出口，乙仍看到正门及其出口。服务器分别将快照放入各连接的发送队列，两个窗口收到消息的先后顺序没有保证。
 - **失败时**，甲的引擎保留原位置，服务器只回复甲。无效方向和 `help` 同样只回复请求者，且不会触发位置写入。
 
-可对照[位置存储测试](../../src/test/java/cn/edu/whut/sept/zuul/PositionStoreTest.java)的 `failedWriteCancelsTheMove` 和[服务器测试](../../src/test/java/cn/edu/whut/sept/zuul/GameServerTest.java)中的双客户端场景复核。V09 的服务端仅监听 `127.0.0.1`，SQLite 按玩家名保存房间标识。使用同名重新连接会恢复上次成功保存的位置，账号认证和完整世界存档属于后续[验收检查点](../requirements/REQUIREMENTS.md)。
+可对照[位置存储测试](../../src/test/java/cn/edu/whut/sept/zuul/PositionStoreTest.java)的 `failedWriteCancelsTheMove` 和[服务器测试](../../src/test/java/cn/edu/whut/sept/zuul/GameServerTest.java)中的双客户端场景复核。V09 的服务端仅监听 `127.0.0.1`，SQLite 按玩家名保存房间标识。使用同名重新连接会恢复上次成功保存的位置，V16 已能恢复单人背包、历史与任务状态。账号认证暂缓，后续优先完善[多槽存档与设置](../requirements/REQUIREMENTS.md#五项重点扩展)。
