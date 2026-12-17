@@ -1,6 +1,6 @@
 # World of Zuul · 校园迷踪
 
-本项目从五房间文字游戏起步。夜里校园停电了。你要在十二个场景中调查故障，找到物资恢复供电，再从实验笔记和馆藏记录中拼出密码，让校园系统重新上线。v0.5.0 已支持单人通关。本机双窗口可同步位置，背包、物品和任务仍按玩家独立保存。完整需求见[需求验收表](docs/requirements/REQUIREMENTS.md)。
+本项目从五房间文字游戏起步。夜里校园停电了。你要在十二个场景中调查故障，找到物资恢复供电，再从实验笔记和馆藏记录中拼出密码，让校园系统重新上线。v0.5.0 已支持单人通关。本机双窗口可同步位置，背包、物品和任务仍按玩家独立保存。后续围绕[五项重点扩展](docs/requirements/REQUIREMENTS.md#五项重点扩展)完善单人通关体验，依次改进物品查看与背包操作、原路返回、存档设置和桌面交互。
 
 [实践报告](REPORT.md) · [原版 UML](docs/design/ORIGINAL.md) · [截图索引](docs/screenshots/README.md) · [七天计划](docs/DEVELOPMENT_PLAN.md) · [PSP 记录](docs/psp/README.md) · [GitHub Actions](https://github.com/bxy6666/world-of-zuul-1-template/actions)
 
