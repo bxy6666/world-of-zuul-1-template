@@ -8,17 +8,19 @@ import java.util.Objects;
 /**
  * 玩家每次成功行动后产生新快照，上一份快照可在写入失败时继续使用。
  *
+ * @param journey 探索足迹和步数
  * @param name 玩家名
  * @param room 当前位置
  * @param inventory 玩家背包及所在存档内的房间物品
  * @param history 按进入顺序保存的来源房间，末端为栈顶
  */
-public record Player(String name, Room room, List<Room> history, Inventory inventory) {
+public record Player(String name, Room room, List<Room> history, Inventory inventory, Journey journey) {
     /**
      * 固定当前快照的返回路径，传送中转站不能作为停留点。
      *
      * @param name 玩家名
      * @param room 当前房间
+     * @param journey 探索记录
      * @param inventory 物品快照
      * @param history 返回栈
      */
@@ -27,10 +29,25 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
             throw new IllegalArgumentException("无效玩家或停留点");
         }
         Objects.requireNonNull(inventory);
+        if (!journey.visited().contains(room.id())) {
+            throw new IllegalArgumentException("探索记录缺少当前地点");
+        }
         history = List.copyOf(history);
         if (history.stream().anyMatch(Room::isPortal)) {
             throw new IllegalArgumentException("返回路径包含传送室");
         }
+    }
+
+    /**
+     * 旧存档只能从历史和现有位置还原可证实的访问记录。
+     *
+     * @param name 玩家名称
+     * @param room 当前位置
+     * @param history 已知历史
+     * @param inventory 物品快照
+     */
+    Player(String name, Room room, List<Room> history, Inventory inventory) {
+        this(name, room, history, inventory, Journey.from(room, history));
     }
 
     /**
@@ -52,7 +69,7 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
      * @return 待保存的命令结果
      */
     CommandResult update(Inventory next, String message) {
-        return CommandResult.reply(new Player(name, room, history, next), message);
+        return CommandResult.reply(new Player(name, room, history, next, journey), message);
     }
 
     /**
@@ -67,13 +84,14 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
     /**
      * 压入出发点，中转站不进入历史。
      *
+     * @param entrance 进入的场景，可能是传送室
      * @param destination 最终落点
      * @return 移动后的玩家
      */
-    Player move(Room destination) {
+    Player move(Room entrance, Room destination) {
         List<Room> path = new ArrayList<>(history);
         path.add(room);
-        return new Player(name, destination, path, inventory);
+        return new Player(name, destination, path, inventory, journey.visit(entrance, destination));
     }
 
     /**
@@ -83,6 +101,7 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
      */
     Player back() {
         int top = history.size() - 1;
-        return top < 0 ? this : new Player(name, history.get(top), history.subList(0, top), inventory);
+        return top < 0 ? this : new Player(name, history.get(top), history.subList(0, top), inventory,
+                journey.visit(history.get(top), history.get(top)));
     }
 }

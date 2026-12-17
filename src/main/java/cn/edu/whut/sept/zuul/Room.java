@@ -50,6 +50,26 @@ public class Room {
         return isPortal() ? destinations.get(random.nextInt(destinations.size())) : this;
     }
 
+    /** 地图允许在这些公共区域生成魔法饼干。 */
+    private boolean cookieSpawn;
+
+    /** 将当前场景标为初始可生成物品的公共区域。 */
+    void allowCookie() {
+        if (sealed) {
+            throw new IllegalStateException("地图已锁定");
+        }
+        cookieSpawn = true;
+    }
+
+    /**
+     * 是否可在新游戏中随机放置饼干。
+     *
+     * @return 地图中配置的标记
+     */
+    boolean cookieSpawn() {
+        return cookieSpawn;
+    }
+
     /** 场景配置的初始物品，装载完成后只读。 */
     private final List<Item> contents = new ArrayList<>();
 

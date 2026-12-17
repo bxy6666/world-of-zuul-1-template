@@ -110,6 +110,15 @@ public final class CampusMap {
             if (data.has("items")) {
                 loadItems(rooms.get(id), data.get("items"));
             }
+            if (data.has("cookieSpawn")) {
+                JsonElement marker = data.get("cookieSpawn");
+                if (!marker.isJsonPrimitive() || !marker.getAsJsonPrimitive().isBoolean()) {
+                    throw new IllegalArgumentException("无效的饼干生成标记 " + id);
+                }
+                if (marker.getAsBoolean()) {
+                    rooms.get(id).allowCookie();
+                }
+            }
             if (data.has("destinations")) {
                 portals.put(id, data.get("destinations"));
             }
@@ -118,7 +127,7 @@ public final class CampusMap {
         exits.forEach((id, links) -> connect(rooms, id, links));
         portals.forEach((id, targets) -> {
             Room portal = rooms.get(id);
-            if (id.equals(startId) || !portal.directions().isEmpty() || !portal.items().isEmpty()
+            if (id.equals(startId) || portal.cookieSpawn() || !portal.directions().isEmpty() || !portal.items().isEmpty()
                     || !targets.isJsonArray() || targets.getAsJsonArray().isEmpty()) {
                 throw new IllegalArgumentException("传送室配置错误 " + id);
             }

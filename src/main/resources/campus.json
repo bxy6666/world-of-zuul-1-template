@@ -21,14 +21,16 @@
           "description": "校园导览图",
           "grams": 100
         }
-      ]
+      ],
+      "cookieSpawn": true
     },
     {
       "id": "theater",
       "title": "阶梯教室",
       "description": "in a lecture theater",
       "exits": {
-        "west": "outside"
+        "west": "outside",
+        "north": "library"
       },
       "items": [
         {
@@ -36,7 +38,8 @@
           "description": "实验笔记",
           "grams": 300
         }
-      ]
+      ],
+      "cookieSpawn": true
     },
     {
       "id": "pub",
@@ -44,8 +47,10 @@
       "description": "in the campus pub",
       "exits": {
         "east": "outside",
-        "north": "portal"
-      }
+        "north": "portal",
+        "south": "warehouse"
+      },
+      "cookieSpawn": true
     },
     {
       "id": "lab",
@@ -66,14 +71,16 @@
           "description": "跳线",
           "grams": 1
         }
-      ]
+      ],
+      "cookieSpawn": true
     },
     {
       "id": "office",
       "title": "管理办公室",
       "description": "in the computing admin office",
       "exits": {
-        "west": "lab"
+        "west": "lab",
+        "east": "power"
       },
       "items": [
         {
@@ -81,7 +88,8 @@
           "description": "门禁卡",
           "grams": 20
         }
-      ]
+      ],
+      "cookieSpawn": true
     },
     {
       "id": "portal",
@@ -94,6 +102,57 @@
         "lab",
         "office"
       ]
+    },
+    {
+      "id": "library",
+      "title": "图书馆",
+      "description": "in the university library",
+      "exits": {
+        "south": "theater",
+        "west": "activity",
+        "east": "data"
+      }
+    },
+    {
+      "id": "activity",
+      "title": "学生活动中心",
+      "description": "in the student activity center",
+      "exits": {
+        "east": "library"
+      }
+    },
+    {
+      "id": "warehouse",
+      "title": "地下仓库",
+      "description": "in the basement storeroom",
+      "exits": {
+        "north": "pub"
+      }
+    },
+    {
+      "id": "power",
+      "title": "配电室",
+      "description": "in the campus power room",
+      "exits": {
+        "west": "office"
+      }
+    },
+    {
+      "id": "data",
+      "title": "数据中心",
+      "description": "in the data center",
+      "exits": {
+        "west": "library",
+        "south": "control"
+      }
+    },
+    {
+      "id": "control",
+      "title": "中央控制室",
+      "description": "in the central control room",
+      "exits": {
+        "north": "data"
+      }
     }
   ]
 }

@@ -38,6 +38,7 @@ public final class CommandRegistry {
         registry.register("look", new LookCommand());
         registry.register("back", new BackCommand());
         InventoryCommands.register(registry);
+        registry.register("map", Journey::map);
         return registry;
     }
 

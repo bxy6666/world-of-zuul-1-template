@@ -158,7 +158,7 @@ public final class GameServer implements AutoCloseable {
                 problem = "位置读取失败，请检查存档与地图。";
             }
         }
-        GameSnapshot rejection = new GameSnapshot("", "", "无法加入", List.of(), Map.of(), problem, true);
+        GameSnapshot rejection = new GameSnapshot("", "", "无法加入", List.of(), Map.of(), problem, true, Set.of());
         socket.getOutputStream().write((JSON.toJson(rejection) + "\n").getBytes(UTF_8));
         return null;
     }
@@ -317,7 +317,8 @@ public final class GameServer implements AutoCloseable {
             Map<String, String> locations = new HashMap<>();
             online.forEach((user, peer) -> locations.put(user, peer.room().id()));
             GameSnapshot snapshot = new GameSnapshot(name, room().id(), room().title(),
-                    List.copyOf(room().directions()), locations, message, finished);
+                    List.copyOf(room().directions()), locations, message, finished,
+                    engine.state().player().journey().visited());
             if (!frames.offer(snapshot)) {
                 disconnect(socket);
             }

@@ -43,6 +43,10 @@ public record Inventory(List<Item> bag, Map<String, List<Item>> floors, boolean 
      */
     static Inventory spawn(CampusMap map, RandomGenerator random) {
         List<Room> choices = map.rooms().stream().filter(room -> !room.isPortal()).toList();
+        List<Room> publicAreas = choices.stream().filter(Room::cookieSpawn).toList();
+        if (!publicAreas.isEmpty()) {
+            choices = publicAreas;
+        }
         Room room = choices.get(random.nextInt(choices.size()));
         List<Item> initial = new ArrayList<>(room.items());
         initial.add(COOKIE);
