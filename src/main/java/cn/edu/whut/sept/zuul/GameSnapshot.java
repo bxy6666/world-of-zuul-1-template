@@ -16,25 +16,28 @@ import java.util.Set;
  * @param visited 个人已探索场景
  * @param inventory 仅本人可见的物品清单
  * @param history 最早至最近的可返回地点
+ * @param saves 本人进度摘要与显示偏好，连接被拒时为空
  * @param finished 会话是否已结束
  */
 public record GameSnapshot(String player, String roomId, String roomTitle, List<String> directions,
         Map<String, String> positions, String message, boolean finished, Set<String> visited, InventoryView inventory,
-        List<String> history) {
+        List<String> history, SaveView saves) {
     /**
      * 从引擎已确认的状态构造视图。
      *
      * @param player 本人
      * @param positions 各玩家位置
      * @param message 本人操作结果
+     * @param saves 从同一局读取的存档摘要
      * @param finished 是否结束
      * @return 界面可以安全读取的状态
      */
-    static GameSnapshot from(Player player, Map<String, String> positions, String message, boolean finished) {
+    static GameSnapshot from(Player player, Map<String, String> positions, String message,
+            boolean finished, SaveView saves) {
         Room room = player.room();
         return new GameSnapshot(player.name(), room.id(), room.title(), List.copyOf(room.directions()),
                 positions, message, finished, player.journey().visited(), InventoryView.of(player),
-                player.history().stream().map(Room::id).toList());
+                player.history().stream().map(Room::id).toList(), saves);
     }
 
     /**
@@ -49,6 +52,7 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
      * @param visited 已访问场景
      * @param inventory 已提交的物品状态
      * @param history 保留重复到访的地点顺序
+     * @param saves 本人存档菜单
      * @param finished 结束标记
      */
     public GameSnapshot {
