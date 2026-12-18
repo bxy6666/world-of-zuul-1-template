@@ -57,6 +57,18 @@ public record Journey(Set<String> visited, long steps, long millis, Score ending
     }
 
     /**
+     * 汇总原路返回经过的全部地点。
+     *
+     * @param path 本次返回经过的历史记录
+     * @return 更新后的足迹
+     */
+    Journey retrace(List<Room> path) {
+        Set<String> ids = new HashSet<>(visited);
+        path.forEach(room -> ids.add(room.id()));
+        return new Journey(ids, steps + path.size(), millis, ending);
+    }
+
+    /**
      * 以当前房间为起点列出本张连通地图的地点及出口，不泄露谜底。
      *
      * @param player 当前玩家

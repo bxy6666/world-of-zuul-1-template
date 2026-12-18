@@ -110,13 +110,14 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
     }
 
     /**
-     * 弹出最近一次成功移动的出发点。
+     * 返回经过校验的目的地。
      *
-     * @return 历史为空时返回原玩家
+     * @param count 返回步数
+     * @return 已更新位置、历史与累计步数的玩家
      */
-    Player back() {
-        int top = history.size() - 1;
-        return top < 0 ? this : new Player(name, history.get(top), history.subList(0, top), inventory,
-                journey.visit(history.get(top), history.get(top)), story);
+    Player back(int count) {
+        int target = history.size() - count;
+        return new Player(name, history.get(target), history.subList(0, target), inventory,
+                journey.retrace(history.subList(target, history.size())), story);
     }
 }
