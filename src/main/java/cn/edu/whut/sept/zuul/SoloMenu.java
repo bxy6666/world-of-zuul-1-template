@@ -118,12 +118,16 @@ final class SoloMenu extends JFrame {
         resume.setEnabled(saved);
         emphasize(start, !saved);
         emphasize(resume, saved);
+        // 让回车、焦点和高亮按钮指向同一操作，已有进度时优先续玩。
         JButton preferred = saved ? resume : start;
         getRootPane().setDefaultButton(preferred);
         preferred.requestFocusInWindow();
     }
 
-    /** 让用户修复路径或文件权限后重新检查。 */
+    /**
+     * 让用户修复路径或文件权限后重新检查。
+     * 读取失败与不存在存档是两类结果，前者不能开放覆盖入口。
+     */
     void failed() {
         retry = true;
         start.setText("重新读取");

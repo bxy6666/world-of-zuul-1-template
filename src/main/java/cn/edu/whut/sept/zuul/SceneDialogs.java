@@ -39,6 +39,7 @@ final class SceneDialogs {
         choices.setPreferredSize(new Dimension(320, 42));
         choices.setOpaque(false);
         choices.add(button("取消", false, dialog::dispose));
+        // 只有确认按钮能写入标记。关闭标题栏或取消都保持旧档不变。
         JButton confirm = button("确认新游戏", true, () -> {
             dialog.getRootPane().putClientProperty("confirmed", Boolean.TRUE);
             dialog.dispose();
@@ -63,9 +64,11 @@ final class SceneDialogs {
         JLabel digits = label("—   —   —   —", 27, GOLD);
         digits.setHorizontalAlignment(SwingConstants.CENTER);
         panel.add(digits, BorderLayout.NORTH);
+        // 用字符保留前导零，四位数字交由命令处理器核对，界面不内置正确密码。
         StringBuilder code = new StringBuilder(4);
         JButton confirm = button("确认", true, () -> {
             dialog.dispose();
+            // 对话框打开期间联机窗口仍可能断开，此时不再发送命令。
             if (source.isEnabled()) {
                 send.accept("unlock " + code);
             }

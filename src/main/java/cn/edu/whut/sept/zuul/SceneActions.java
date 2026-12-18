@@ -11,7 +11,13 @@ import java.util.function.Consumer;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-/** 根据已提交的快照选择下一步操作，地点和道具的实际校验由命令处理器负责。 */
+/**
+ * 将当前地点可用的场景操作映射为命令，不在窗口中修改任务。
+ *
+ * <p>例如在酒吧点击刷卡时，只向统一入口发送 {@code unlock warehouse}。
+ * 仅当 {@link GameSnapshot#flags()} 包含开门记录，界面才显示进入仓库的操作。
+ * 因此缺少门禁卡、保存失败或读回早期进度时，门禁与引擎判定保持一致。</p>
+ */
 final class SceneActions extends JPanel {
     /** Swing 序列化标识。 */
     private static final long serialVersionUID = 1L;
@@ -32,6 +38,11 @@ final class SceneActions extends JPanel {
         setPreferredSize(new Dimension(300, 40));
     }
 
+    /**
+     * Swing 容器不会把禁用状态自动传递给子按钮。断开连接后也要拦住快捷操作。
+     *
+     * @param active 窗口是否还接收命令
+     */
     @Override
     public void setEnabled(boolean active) {
         super.setEnabled(active);
@@ -52,6 +63,7 @@ final class SceneActions extends JPanel {
         }
         GameSnapshot before = previous;
         previous = state;
+        // 联机同伴移动时，反序列化可能产生内容相同的新对象。按值比较可保留键盘焦点。
         if (before != null && before.roomId().equals(state.roomId())
                 && before.flags().equals(state.flags()) && Objects.equals(before.ending(), state.ending())
                 && Objects.equals(before.inventory(), state.inventory())) {
@@ -66,6 +78,7 @@ final class SceneActions extends JPanel {
         repaint();
         if (before != null && before.ending() == null && state.ending() != null
                 && "control".equals(before.roomId()) && "control".equals(state.roomId())) {
+            // 先完成地图和探索记录的本次刷新，再打开模态结算框。恢复通关档时不重复弹出。
             SwingUtilities.invokeLater(() -> {
                 if (isShowing() && previous.ending() != null && isEnabled()) {
                     SceneDialogs.ending(this, state.ending());

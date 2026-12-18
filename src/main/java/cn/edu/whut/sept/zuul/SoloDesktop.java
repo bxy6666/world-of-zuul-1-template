@@ -7,7 +7,16 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.swing.SwingUtilities;
 
-/** 单人桌面会话。菜单和地图只负责显示，游戏命令在同一后台线程内依次执行。 */
+/**
+ * 单人桌面会话。菜单和地图只负责显示，游戏命令在同一后台线程内依次执行。
+ *
+ * <p>界面发出与控制台相同的命令，交由 {@link GameEngine#execute(String)} 完成分派。
+ * 后台线程在 SQLite 写入返回后从引擎读取快照。若写入失败，画面保留原进度并显示失败原因。
+ * 窗口只接收只读快照，不能直接修改玩家、背包或任务。</p>
+ *
+ * <p>会话先由菜单持有。成功进入校园后，清理线程的责任随之交给游戏窗口。
+ * 任一时刻只有当前窗口会在关闭时调用 {@link ExecutorService#shutdown()}。</p>
+ */
 final class SoloDesktop {
     /** 玩家名对应数据库中的独立进度。 */
     private final String name;
@@ -25,6 +34,7 @@ final class SoloDesktop {
      *
      * @param name 玩家名称
      * @param database 本地数据库
+     * @throws IllegalArgumentException 玩家名为空、全为空白或含有控制字符
      */
     static void open(String name, Path database) {
         if (name == null || name.isBlank() || name.chars().anyMatch(Character::isISOControl)) {
@@ -46,6 +56,7 @@ final class SoloDesktop {
         menu.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosed(java.awt.event.WindowEvent event) {
+                // 尚未完成交接时关掉菜单，迟到的查询结果不能再启动游戏窗口。
                 if (window == null) {
                     worker.shutdown();
                 }
@@ -62,6 +73,7 @@ final class SoloDesktop {
             try {
                 PositionStore store = new PositionStore(database);
                 CampusMap map = CampusMap.standard();
+                // 查询房间标识不会生成玩家，也不会把损坏的存档误判成首次启动。
                 String room = store.load(name).map(id -> map.room(id).title()).orElse("");
                 SwingUtilities.invokeLater(() -> menu.ready(room));
             } catch (SQLException | IllegalArgumentException failure) {
@@ -101,6 +113,7 @@ final class SoloDesktop {
         if (!menu.isDisplayable()) {
             return;
         }
+        // 先设定新窗口再释放菜单，防止菜单的关闭事件提前终止命令队列。
         window = new CampusWindow(name, null,
                 command -> worker.execute(() -> execute(engine, command)), worker::shutdown);
         window.display(initial);
@@ -116,6 +129,7 @@ final class SoloDesktop {
      * @param command 英文命令
      */
     private void execute(GameEngine engine, String command) {
+        // 即使玩家连续点击，下一条命令也只能看见上一条已经确认的状态。
         CommandResult result = engine.execute(command);
         window.display(snapshot(engine, result.message(), result.finished()));
         if (result.finished()) {
