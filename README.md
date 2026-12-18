@@ -12,25 +12,25 @@
 
 ```powershell
 .\scripts\verify.ps1
-java -jar target/zuul-0.5.0.jar
+java -jar target/zuul-0.8.0-dev.1.jar
 ```
 
 如果系统默认只有 JRE，可给脚本传入 `-JdkHome`，或在本地 `.jdk-home.local` 文件中写一行 JDK 根路径。脚本结束时会恢复原来的环境变量。Linux 和 macOS 运行 `./mvnw -B -ntp clean verify` 后可用同一条 Java 命令启动。
 
-要体验桌面原型，在构建后执行 `java -jar target/zuul-0.5.0.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 data/demo.db。
+要体验桌面原型，在构建后执行 `java -jar target/zuul-0.8.0-dev.1.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 data/demo.db。
 
 如果只想打开一个游戏窗口，在项目根目录打开两个终端。第一条命令启动本机服务，第二条在另一个终端启动玩家窗口。用同一玩家名重新加入即可续玩。
 
 ```powershell
-java -jar target/zuul-0.5.0.jar --server 4242 data/night.db
-java -jar target/zuul-0.5.0.jar --desktop Lin 4242
+java -jar target/zuul-0.8.0-dev.1.jar --server 4242 data/night.db
+java -jar target/zuul-0.8.0-dev.1.jar --desktop Lin 4242
 ```
 
 [早期双窗口原型](docs/testing/DAY02.md) · [架构与移动时序](docs/design/REFACTOR.md) · [第二日过程记录](docs/psp/DAY02.md)
 
 控制台游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
-要在下一次启动时恢复进度，使用 `java -jar target/zuul-0.5.0.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在移动、物品或任务状态改变时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
+要在下一次启动时恢复进度，使用 `java -jar target/zuul-0.8.0-dev.1.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在移动、物品或任务状态改变时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
 
 ## 停电之夜
 
@@ -51,7 +51,7 @@ java -jar target/zuul-0.5.0.jar --desktop Lin 4242
 
 | 场景 | 操作 | 观察结果 |
 | --- | --- | --- |
-| 在正门找物品 | `look`，然后 `take campus map` 和 `drop campus map` | 物品名可以带空格。地图从地面移入背包，再放回地面。 |
+| 在正门找物品 | `look`，用 `look campus map` 查看单件详情，然后 `take campus map` 和 `drop campus map` | 桌面可点“背包”选中物品预览重量、拾取、使用或放下。物品名可以带空格。地图从地面移入背包，再放回地面。 |
 | 在实验室检查负重 | 从正门空背包起步，依次输入 `take lamp`、`go south`、`take battery`、`take wire`、`items` | 手电与电池合计 10,000 克。再拿跳线超出 1 克，物品留在实验室。 |
 | 传送后原路返回 | 接着输入 `back`、`go west`、`go north`、`back`、`back` | 从酒吧北侧进入传送室，随机抵达正门、教室、实验室或办公室。两次返回依次抵达酒吧与正门。 |
 | 提升负重 | `drop all` 腾出空间，在五个普通房间用 `look` 找到饼干，执行 `take cookie`、`eat cookie`、`items` | 每局只有一块饼干。食用后负重上限为 15,000 克，重新打开存档仍生效。 |
