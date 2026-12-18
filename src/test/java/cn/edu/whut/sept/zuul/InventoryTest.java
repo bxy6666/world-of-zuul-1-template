@@ -163,6 +163,29 @@ class InventoryTest {
     }
 
     @Test
+    void refusesToOverwritePartialModernProgressAsLegacy(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("partial.db");
+        PositionStore store = new PositionStore(file);
+        CampusMap map = CampusMap.standard();
+        PuzzleTest.play(store.resume("Lin", map), "go south;talk");
+        try (var db = DriverManager.getConnection("jdbc:sqlite:" + file);
+                var sql = db.createStatement()) {
+            sql.executeUpdate("UPDATE player_positions SET progress=json_remove(progress, '$.inventory')");
+            String damaged;
+            try (var rows = sql.executeQuery("SELECT progress FROM player_positions")) {
+                assertTrue(rows.next());
+                damaged = rows.getString(1);
+                assertTrue(damaged.contains("INVESTIGATED"));
+            }
+            assertThrows(IllegalArgumentException.class, () -> store.resume("Lin", map));
+            try (var rows = sql.executeQuery("SELECT progress FROM player_positions")) {
+                assertTrue(rows.next());
+                assertEquals(damaged, rows.getString(1));
+            }
+        }
+    }
+
+    @Test
     void rejectsImpossibleWeightsAndDuplicatedCookie() {
         Item heavy = new Item("crate", "箱子", Integer.MAX_VALUE);
         assertEquals(4294967294L, Inventory.weight(List.of(heavy, heavy)));

@@ -316,6 +316,10 @@ public final class PositionStore {
             if (data == null || data.history() == null) {
                 throw new IllegalArgumentException("存档缺少返回路径");
             }
+            // 只有早期的纯路径档允许重建物品。已有剧情或旅程时重建会覆盖任务和结算。
+            if (data.inventory() == null && (data.story() != null || data.journey() != null)) {
+                throw new IllegalArgumentException("已有任务或旅程的存档缺少物品");
+            }
             return data;
         } catch (RuntimeException ex) {
             throw new IllegalArgumentException("存档格式无效", ex);
