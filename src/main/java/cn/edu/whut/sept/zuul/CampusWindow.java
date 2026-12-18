@@ -56,6 +56,8 @@ public final class CampusWindow extends JFrame {
     private final LinkedHashMap<String, JButton> buttons = new LinkedHashMap<>();
     /** 当前可见的物品窗口。 */
     private transient InventoryDialog inventory;
+    /** 当前可见的存档管理窗口。 */
+    private transient SaveDialog saves;
     /** 最近收到的完整游戏画面。 */
     private transient GameSnapshot current;
     /** 结束后忽略迟到的网络消息。 */
@@ -240,6 +242,10 @@ public final class CampusWindow extends JFrame {
         button.addActionListener(event -> {
             if (command.isEmpty()) {
                 submitInput();
+            } else if ("save".equals(command)) {
+                saves = new SaveDialog(this, current, this::submit);
+                saves.setVisible(true);
+                saves = null;
             } else if ("map".equals(command)) {
                 RouteDialog.open(this, current.history(), steps -> submit("back " + steps));
             } else if ("items".equals(command)) {
@@ -276,10 +282,38 @@ public final class CampusWindow extends JFrame {
                     javax.swing.JOptionPane.OK_CANCEL_OPTION) != javax.swing.JOptionPane.OK_OPTION) {
                 return;
             }
+            int target = saveTarget(command);
+            if (target > 0) {
+                if (!current.saves().error().isEmpty()) {
+                    append(current.saves().error());
+                    return;
+                }
+                SaveView.Slot slot = current.saves().slots().get(target - 1);
+                if (slot.occupied() && !SaveDialog.overwrite(saves == null ? this : saves, slot)) {
+                    return;
+                }
+            }
             append("› " + command);
             send.accept(command);
             input.requestFocusInWindow();
         }
+    }
+
+    /**
+     * 找到桌面输入将覆盖的手动档位。非法参数交回命令处理器提示用法。
+     *
+     * @param line 输入命令
+     * @return 目标编号，无写入操作时为零
+     */
+    static int saveTarget(String line) {
+        String[] words = line.strip().split("\\p{javaWhitespace}+");
+        if (!words[0].equals("save")) {
+            return 0;
+        }
+        if (words.length == 1) {
+            return 1;
+        }
+        return words.length == 2 && words[1].matches("[123]") ? Integer.parseInt(words[1]) : 0;
     }
 
     /**
@@ -323,6 +357,17 @@ public final class CampusWindow extends JFrame {
             return;
         }
         current = view;
+        if (view.saves() != null && view.saves().error().isEmpty()) {
+            history.setFont(font(view.saves().fontSize()));
+            input.setFont(history.getFont());
+        }
+        if (saves != null) {
+            if (view.finished()) {
+                saves.dispose();
+            } else {
+                saves.refresh(view.saves(), view.message());
+            }
+        }
         if (inventory != null) {
             if (view.finished()) {
                 inventory.dispose();
@@ -364,6 +409,9 @@ public final class CampusWindow extends JFrame {
             ended = true;
             if (inventory != null) {
                 inventory.dispose();
+            }
+            if (saves != null) {
+                saves.dispose();
             }
             identity.setText("连接已断开");
             identity.setForeground(AMBER);
