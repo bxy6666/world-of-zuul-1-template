@@ -25,6 +25,7 @@ class SaveSchemaTest {
         game.execute("back");
         var migrated = new PositionStore(path).resume("Lin", CampusMap.standard());
         assertEquals("lab", migrated.state().room().id());
+        assertEquals("早期存档", migrated.saves().slots().get(0).time());
         Player saved = migrated.execute("load").player();
         assertEquals("office", saved.room().id());
         assertEquals("keycard", saved.inventory().bag().get(0).name());

@@ -122,6 +122,19 @@ public final class GameEngine {
     }
 
     /**
+     * 查询存档菜单。数据库暂不可读时明确显示错误。
+     *
+     * @return 本人的存档视图
+     */
+    public SaveView saves() {
+        try {
+            return slot.view();
+        } catch (IOException failure) {
+            return SaveView.of(14, java.util.Map.of(), "暂时无法读取存档，请稍后重试。");
+        }
+    }
+
+    /**
      * 执行一条命令。结束后的调用不会重开游戏或移动玩家。
      *
      * @param line 一行输入
@@ -179,7 +192,7 @@ public final class GameEngine {
      * 存档操作仅在写入成功后替换当前状态。手动存档独立于最新自动进度。
      *
      * @param action 存取或查看进度
-     * @param number 已校验的手动档编号
+     * @param number 已校验的手动档编号或字号
      * @param now 当前时钟
      * @return 玩家可见反馈
      * @throws IOException 存取失败
@@ -187,6 +200,10 @@ public final class GameEngine {
     private CommandResult session(SessionAction action, int number, long now) throws IOException {
         Player current = state.player();
         switch (action) {
+            case FONT -> {
+                slot.setFontSize(number);
+                return CommandResult.reply(current, "字号已调至 " + number + "。");
+            }
             case STATS -> {
                 Score ending = current.journey().ending();
                 String summary = ending == null ? "当前进度\n" + Score.of(current, timed(current, now).journey().millis()).summary()

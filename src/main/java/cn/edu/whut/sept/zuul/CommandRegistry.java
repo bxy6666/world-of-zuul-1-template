@@ -44,6 +44,7 @@ public final class CommandRegistry {
         registry.register("save", SessionAction.SAVE);
         registry.register("load", SessionAction.LOAD);
         registry.register("stats", SessionAction.STATS);
+        registry.register("font", SessionAction.FONT);
         return registry;
     }
 

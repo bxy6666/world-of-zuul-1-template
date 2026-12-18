@@ -26,6 +26,22 @@ interface ManualSlot {
     Optional<Player> read(int slot) throws IOException;
 
     /**
+     * 获取该玩家的存档摘要与字号。
+     *
+     * @return 供界面展示的视图
+     * @throws IOException 无法读取
+     */
+    SaveView view() throws IOException;
+
+    /**
+     * 修改本地玩家设置。
+     *
+     * @param size 已验证的字号
+     * @throws IOException 设置写入失败
+     */
+    void setFontSize(int size) throws IOException;
+
+    /**
      * 说明手动进度的保留范围。
      *
      * @return 面向玩家的提示
@@ -37,6 +53,11 @@ interface ManualSlot {
         /** 当前会话各手动档的独立进度。 */
         private final Map<Integer, Player> saved = new HashMap<>();
 
+        /** 各手动档的保存时间。 */
+        private final Map<Integer, SaveView.Slot> entries = new HashMap<>();
+        /** 仅当前会话有效的字号。 */
+        private int size = 14;
+
         /** 创建空的临时存档。 */
         Temporary() {
         }
@@ -44,11 +65,22 @@ interface ManualSlot {
         @Override
         public void write(int slot, Player player) {
             saved.put(slot, player);
+            entries.put(slot, SaveView.Slot.of(slot, player, System.currentTimeMillis()));
         }
 
         @Override
         public Optional<Player> read(int slot) {
             return Optional.ofNullable(saved.get(slot));
+        }
+
+        @Override
+        public SaveView view() {
+            return SaveView.of(size, entries, "");
+        }
+
+        @Override
+        public void setFontSize(int value) {
+            size = value;
         }
 
         @Override

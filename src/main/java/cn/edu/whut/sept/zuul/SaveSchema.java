@@ -56,6 +56,12 @@ final class SaveSchema {
                         """);
                 sql.executeUpdate("DROP TABLE legacy_manual_saves");
             }
+            sql.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS player_settings (
+                        player TEXT PRIMARY KEY NOT NULL,
+                        font_size INTEGER NOT NULL CHECK(font_size IN (14, 16, 18))
+                    )
+                    """);
             connection.commit();
         } catch (SQLException failure) {
             connection.rollback();

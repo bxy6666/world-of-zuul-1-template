@@ -9,7 +9,9 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 
@@ -126,6 +128,31 @@ public final class PositionStore {
             }
 
             @Override
+            public SaveView view() throws IOException {
+                try {
+                    return summaries(player, map);
+                } catch (SQLException ex) {
+                    throw new IOException("存档列表不可用", ex);
+                }
+            }
+
+            @Override
+            public void setFontSize(int size) throws IOException {
+                String sql = """
+                        INSERT INTO player_settings(player, font_size) VALUES (?, ?)
+                        ON CONFLICT(player) DO UPDATE SET font_size = excluded.font_size
+                        """;
+                try (var connection = DriverManager.getConnection(jdbcUrl);
+                        var statement = connection.prepareStatement(sql)) {
+                    statement.setString(1, player);
+                    statement.setInt(2, size);
+                    statement.executeUpdate();
+                } catch (SQLException ex) {
+                    throw new IOException("无法保存字号", ex);
+                }
+            }
+
+            @Override
             public String scope() {
                 return "可跨次启动读取";
             }
@@ -182,14 +209,7 @@ public final class PositionStore {
                         Progress data = decode(raw);
                         history = data.history().stream().map(map::room).toList();
                         if (data.inventory() != null) {
-                            data.inventory().validate(map);
-                            Journey journey = data.journey() == null ? Journey.from(room, history) : data.journey();
-                            journey.visited().forEach(map::room);
-                            Story story = data.story() == null ? new Story() : data.story();
-                            if (story.done().contains(Story.Flag.RESTORED) != (journey.ending() != null)) {
-                                throw new IllegalArgumentException("任务和结算不一致");
-                            }
-                            return Optional.of(new Player(player, room, history, data.inventory(), journey, story));
+                            return Optional.of(unpack(player, map, room, history, data));
                         }
                     }
                     if (slot != 0) {
@@ -204,6 +224,78 @@ public final class PositionStore {
         Player initial = new Player(player, room, history, Inventory.spawn(map, new Random()));
         saveProgress(initial);
         return Optional.of(initial);
+    }
+
+    /**
+     * 还原玩家，校验地图、主线及首次通关成绩。
+     *
+     * @param player 玩家名
+     * @param map 本局地图
+     * @param room 位置
+     * @param history 经过地图解析的返回路径
+     * @param data 存档内容
+     * @return 已校验的游戏状态
+     */
+    private static Player unpack(String player, CampusMap map, Room room, List<Room> history, Progress data) {
+        if (data.inventory() == null) {
+            throw new IllegalArgumentException("存档缺少物品");
+        }
+        data.inventory().validate(map);
+        Journey journey = data.journey() == null ? Journey.from(room, history) : data.journey();
+        journey.visited().forEach(map::room);
+        Story story = data.story() == null ? new Story() : data.story();
+        if (story.done().contains(Story.Flag.RESTORED) != (journey.ending() != null)) {
+            throw new IllegalArgumentException("任务和结算不一致");
+        }
+        return new Player(player, room, history, data.inventory(), journey, story);
+    }
+
+    /**
+     * 同时读取四个槽位和显示设置。
+     *
+     * @param player 本地玩家名
+     * @param map 当前地图
+     * @return 按槽位排列的存档摘要
+     * @throws SQLException 查询失败
+     */
+    private SaveView summaries(String player, CampusMap map) throws SQLException {
+        String sql = """
+                SELECT 0, room_id, progress, saved_at, COALESCE(font_size, 14)
+                FROM player_positions LEFT JOIN player_settings USING(player) WHERE player = ?
+                UNION ALL
+                SELECT slot, room_id, progress, saved_at, NULL FROM manual_saves WHERE player = ?
+                """;
+        Map<Integer, SaveView.Slot> entries = new HashMap<>();
+        String error = "";
+        int size = 14;
+        try (var connection = DriverManager.getConnection(jdbcUrl);
+                var statement = connection.prepareStatement(sql)) {
+            statement.setString(1, player);
+            statement.setString(2, player);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    int number = rows.getInt(1);
+                    if (number == 0) {
+                        size = rows.getInt(5);
+                    }
+                    try {
+                        Room room = map.room(rows.getString(2));
+                        Progress data = decode(rows.getString(3));
+                        List<Room> history = data.history().stream().map(map::room).toList();
+                        Player saved = unpack(player, map, room, history, data);
+                        long time = rows.getLong(4);
+                        entries.put(number, SaveView.Slot.of(number, saved, rows.wasNull() ? null : time));
+                    } catch (IllegalArgumentException damaged) {
+                        entries.put(number, new SaveView.Slot(number, true, "无法读取", "请检查存档", ""));
+                        error = "部分存档无法读取，原数据已保留。";
+                    }
+                }
+            }
+        }
+        if (!entries.containsKey(0)) {
+            error = "找不到自动存档，请重新打开游戏。";
+        }
+        return SaveView.of(size, entries, error);
     }
 
     /**
