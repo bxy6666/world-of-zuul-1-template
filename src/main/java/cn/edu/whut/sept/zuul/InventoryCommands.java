@@ -39,7 +39,7 @@ final class InventoryCommands {
         if (item == null) {
             return CommandResult.reply(player, "房间里没有 " + name + "。");
         }
-        long extra = Inventory.weight(inventory.bag()) + item.grams() - inventory.capacity();
+        long extra = inventory.preview(item).excess();
         if (extra > 0) {
             return CommandResult.reply(player, "超出负重上限 " + extra + " g，未拾取 " + item.name() + "。");
         }

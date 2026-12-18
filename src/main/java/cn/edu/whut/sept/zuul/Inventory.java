@@ -92,6 +92,33 @@ public record Inventory(List<Item> bag, Map<String, List<Item>> floors, boolean 
     }
 
     /**
+     * 预览携带这件地面物品之后的重量。
+     *
+     * @param item 待拾取的物品
+     * @return 负重预览
+     */
+    Pickup preview(Item item) {
+        return new Pickup(weight(bag) + item.grams(), capacity());
+    }
+
+    /**
+     * 负重变化。
+     *
+     * @param after 拾取后的总重量
+     * @param limit 玩家负重上限
+     */
+    record Pickup(long after, int limit) {
+        /**
+         * 计算超出负重的部分。
+         *
+         * @return 超额克数
+         */
+        long excess() {
+            return Math.max(0, after - limit);
+        }
+    }
+
+    /**
      * 查询玩家当前的负重上限。
      *
      * @return 最大可携带克数
