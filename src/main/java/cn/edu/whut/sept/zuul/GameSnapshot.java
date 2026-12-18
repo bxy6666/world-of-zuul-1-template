@@ -16,12 +16,14 @@ import java.util.Set;
  * @param visited 个人已探索场景
  * @param inventory 仅本人可见的物品清单
  * @param history 最早至最近的可返回地点
+ * @param flags 已完成的剧情节点
+ * @param ending 首次通关时冻结的成绩，未通关为空
  * @param saves 本人进度摘要与显示偏好，连接被拒时为空
  * @param finished 会话是否已结束
  */
 public record GameSnapshot(String player, String roomId, String roomTitle, List<String> directions,
         Map<String, String> positions, String message, boolean finished, Set<String> visited, InventoryView inventory,
-        List<String> history, SaveView saves) {
+        List<String> history, SaveView saves, Set<Story.Flag> flags, Score ending) {
     /**
      * 从引擎已确认的状态构造视图。
      *
@@ -37,7 +39,8 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
         Room room = player.room();
         return new GameSnapshot(player.name(), room.id(), room.title(), List.copyOf(room.directions()),
                 positions, message, finished, player.journey().visited(), InventoryView.of(player),
-                player.history().stream().map(Room::id).toList(), saves);
+                player.history().stream().map(Room::id).toList(), saves, player.story().done(),
+                player.journey().ending());
     }
 
     /**
@@ -52,6 +55,8 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
      * @param visited 已访问场景
      * @param inventory 已提交的物品状态
      * @param history 保留重复到访的地点顺序
+     * @param flags 当前存档的剧情进度
+     * @param ending 首次通关快照
      * @param saves 本人存档菜单
      * @param finished 结束标记
      */
@@ -60,5 +65,6 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
         positions = Map.copyOf(positions);
         visited = Set.copyOf(visited);
         history = List.copyOf(history);
+        flags = Set.copyOf(flags);
     }
 }

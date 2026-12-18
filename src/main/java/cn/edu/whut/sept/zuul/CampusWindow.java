@@ -54,6 +54,8 @@ public final class CampusWindow extends JFrame {
     private final JTextField input = new JTextField();
     /** 命令对应的操作按钮，用于按状态统一启用或禁用。 */
     private final LinkedHashMap<String, JButton> buttons = new LinkedHashMap<>();
+    /** 场景快捷操作共用文本命令的提交入口。 */
+    private final SceneActions scene = new SceneActions(this::submit);
     /** 当前可见的物品窗口。 */
     private transient InventoryDialog inventory;
     /** 当前可见的存档管理窗口。 */
@@ -142,7 +144,10 @@ public final class CampusWindow extends JFrame {
         utility.add(action("存档", "save"));
         utility.add(action("成绩", "stats"));
         top.add(utility, BorderLayout.SOUTH);
-        side.add(top, BorderLayout.NORTH);
+        JPanel actions = transparent(new BorderLayout(0, 8));
+        actions.add(top, BorderLayout.NORTH);
+        actions.add(scene, BorderLayout.SOUTH);
+        side.add(actions, BorderLayout.NORTH);
 
         JPanel log = transparent(new BorderLayout(0, 6));
         JLabel caption = label("探索记录", 13, AMBER);
@@ -338,6 +343,7 @@ public final class CampusWindow extends JFrame {
      * @param active 是否接受输入
      */
     private void setActive(boolean active) {
+        scene.setEnabled(active);
         map.setEnabled(active);
         input.setEnabled(active);
         buttons.values().forEach(button -> button.setEnabled(active));
@@ -388,6 +394,7 @@ public final class CampusWindow extends JFrame {
         append(view.message());
         ended = view.finished();
         setActive(!ended);
+        scene.refresh(view);
         buttons.forEach((key, button) -> {
             if (key.startsWith("go ")) {
                 button.setEnabled(!ended && view.directions().contains(key.substring(3)));

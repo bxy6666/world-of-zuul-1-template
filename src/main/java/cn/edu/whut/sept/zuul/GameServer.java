@@ -160,7 +160,7 @@ public final class GameServer implements AutoCloseable {
             }
         }
         GameSnapshot rejection = new GameSnapshot("", "", "无法加入", List.of(), Map.of(), problem, true, Set.of(), null,
-                List.of(), null);
+                List.of(), null, Set.of(), null);
         socket.getOutputStream().write((JSON.toJson(rejection) + "\n").getBytes(UTF_8));
         return null;
     }
