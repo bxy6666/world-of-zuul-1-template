@@ -2,7 +2,7 @@
 
 本项目从五房间文字游戏起步。夜里校园停电了。你要在十二个场景中调查故障，找到物资恢复供电，再从实验笔记和馆藏记录中拼出密码，让校园系统重新上线。v0.8.0 支持从新游戏到通关全程用鼠标操作。你可以在地图上沿来路返回，查看拾取后的负重，也可以把维修前后的进度分别保存在两个槽位。
 
-[实践报告](REPORT.md) · [原版 UML](docs/design/ORIGINAL.md) · [截图索引](docs/screenshots/README.md) · [七天计划](docs/DEVELOPMENT_PLAN.md) · [PSP 记录](docs/psp/README.md) · [GitHub Actions](https://github.com/bxy6666/world-of-zuul-1-template/actions)
+[合并记录](#第五日合并记录) · [实践报告](REPORT.md) · [原版 UML](docs/design/ORIGINAL.md) · [截图索引](docs/screenshots/README.md) · [七天计划](docs/DEVELOPMENT_PLAN.md) · [PSP 记录](docs/psp/README.md) · [GitHub Actions](https://github.com/bxy6666/world-of-zuul-1-template/actions)
 
 ![校园夜景与实时位置](docs/screenshots/V20-01-campus.png)
 
@@ -63,6 +63,19 @@ java -jar target/zuul-0.8.0.jar --desktop Lin 4242
 | 提升负重 | `drop all` 腾出空间，在五个普通房间用 `look` 找到饼干，执行 `take cookie`、`eat cookie`、`items` | 每局只有一块饼干。食用后负重上限为 15,000 克，重新打开存档仍生效。 |
 
 [负重边界](docs/screenshots/V12-01-capacity.png) · [传送与返回](docs/screenshots/V12-02-travel.png) · [饼干效果](docs/screenshots/V12-03-cookie.png)
+
+## 第五日合并记录
+
+[全部分支合并与推送检查](docs/MERGES.md) · [查看 GitHub 已合并 PR](https://github.com/bxy6666/world-of-zuul-1-template/pulls?q=is%3Apr+is%3Amerged)
+
+点 **Merge** 一列的提交号，可以直接在 GitHub 核对两条父提交。点分项数量查看该分支每次提交的变更。
+
+| 任务 | 源分支 | 分项提交 | PR | Merge | 主线 CI | 标签 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [V20](https://github.com/bxy6666/world-of-zuul-1-template/issues/47) | [feature/v20-solo-desktop](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v20-solo-desktop) | [10 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/48/commits) | [#48](https://github.com/bxy6666/world-of-zuul-1-template/pull/48) | [e6c3762](https://github.com/bxy6666/world-of-zuul-1-template/commit/e6c3762cd459b21ab167f8a1539e7ad744005ef5) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50207460914) | [v0.8.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0) |
+| [V19](https://github.com/bxy6666/world-of-zuul-1-template/issues/43) | [feature/v19-save-slots](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v19-save-slots) | [8 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/45/commits) | [#45](https://github.com/bxy6666/world-of-zuul-1-template/pull/45) | [0510466](https://github.com/bxy6666/world-of-zuul-1-template/commit/0510466904a2636c1254a6244bc502e3f785ede8) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50205470973) | [v0.8.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0-dev.3) |
+| [V18](https://github.com/bxy6666/world-of-zuul-1-template/issues/41) | [feature/v18-return-route](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v18-return-route) | [4 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/42/commits) | [#42](https://github.com/bxy6666/world-of-zuul-1-template/pull/42) | [5146d06](https://github.com/bxy6666/world-of-zuul-1-template/commit/5146d06398e5aeb81ed3765e21dd6b3850a46185) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50204685962) | [v0.8.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0-dev.2) |
+| [V17](https://github.com/bxy6666/world-of-zuul-1-template/issues/39) | [feature/v17-inventory](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v17-inventory) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/40/commits) | [#40](https://github.com/bxy6666/world-of-zuul-1-template/pull/40) | [170f3e7](https://github.com/bxy6666/world-of-zuul-1-template/commit/170f3e7382a3c8647a88c3b70a0d84957ae5dd80) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50204214403) | [v0.8.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0-dev.1) |
 
 ## 版本演进
 
