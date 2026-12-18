@@ -136,7 +136,7 @@ public final class CampusWindow extends JFrame {
         utility.add(action("任务", "quest"));
         utility.add(action("对话", "talk"));
         utility.add(action("提示", "hint"));
-        utility.add(action("地图", "map"));
+        utility.add(action("路线", "map"));
         utility.add(action("存档", "save"));
         utility.add(action("成绩", "stats"));
         top.add(utility, BorderLayout.SOUTH);
@@ -240,6 +240,8 @@ public final class CampusWindow extends JFrame {
         button.addActionListener(event -> {
             if (command.isEmpty()) {
                 submitInput();
+            } else if ("map".equals(command)) {
+                RouteDialog.open(this, current.history(), steps -> submit("back " + steps));
             } else if ("items".equals(command)) {
                 inventory = new InventoryDialog(this, this::submit);
                 inventory.refresh(current);
@@ -302,6 +304,7 @@ public final class CampusWindow extends JFrame {
      * @param active 是否接受输入
      */
     private void setActive(boolean active) {
+        map.setEnabled(active);
         input.setEnabled(active);
         buttons.values().forEach(button -> button.setEnabled(active));
     }
@@ -328,6 +331,7 @@ public final class CampusWindow extends JFrame {
             }
         }
         map.display(view);
+        map.route(view.history(), steps -> submit("back " + steps));
         location.setText(view.roomTitle());
         boolean portal = "pub".equals(view.roomId()) && view.directions().contains("north");
         JButton north = buttons.get("go north");

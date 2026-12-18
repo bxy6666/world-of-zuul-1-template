@@ -2,6 +2,7 @@ package cn.edu.whut.sept.zuul;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GradientPaint;
@@ -10,14 +11,17 @@ import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.awt.geom.Path2D;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 /**
@@ -62,10 +66,19 @@ final class CampusPanel extends JPanel {
             new Site("lab", "计算机实验室", 300, 552),
             new Site("office", "管理办公室", 500, 552),
             new Site("power", "配电室", 700, 552));
+    /** 地名与画面共用同一份地标数据。 */
+    private static final Map<String, Site> INDEX = SITES.stream().collect(Collectors.toMap(Site::id, site -> site));
     /** 探访过的地名用亮色区分，未访问的地名保留低饱和度底色。 */
     private static final Color VISITED = new Color(0xf1f6ff);
     /** 还未抵达的地点。 */
     private static final Color UNSEEN = new Color(0x9cb6cc);
+
+    /** 本人最近收到的返回栈，末尾是上一站。 */
+    private List<String> history = List.of();
+    /** 提交经玩家确认的回退步数。 */
+    private transient IntConsumer onBack;
+    /** 悬停中的回退步数，零表示不预览。 */
+    private int hover;
 
     /** 当前场景与玩家位置。 */
     private transient GameSnapshot state;
@@ -85,6 +98,78 @@ final class CampusPanel extends JPanel {
     CampusPanel() {
         setBackground(INK);
         setToolTipText("校园地图");
+        MouseAdapter mouse = new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent event) {
+                preview(stepsAt(siteAt(event)));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) {
+                preview(0);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                int steps = stepsAt(siteAt(event));
+                if (steps > 0 && SwingUtilities.isLeftMouseButton(event) && event.getClickCount() == 1) {
+                    RouteDialog.open(SwingUtilities.getWindowAncestor(CampusPanel.this), history, steps, onBack);
+                }
+            }
+        };
+        addMouseListener(mouse);
+        addMouseMotionListener(mouse);
+    }
+
+    /**
+     * 更新可供选择的返回路径。
+     *
+     * @param path 从旧到新的房间标识
+     * @param action 确认步数后调用
+     */
+    void route(List<String> path, IntConsumer action) {
+        history = List.copyOf(path);
+        onBack = action;
+        preview(0);
+    }
+
+    /**
+     * 按地图标识取出中文地名。
+     *
+     * @param id 场景标识
+     * @return 未知地点保留原标识
+     */
+    static String siteTitle(String id) {
+        Site site = INDEX.get(id);
+        return site == null ? id : site.title();
+    }
+
+    /**
+     * 计算地图上的最近返回步数。
+     *
+     * @param site 指针下的地标
+     * @return 零表示不能返回该点
+     */
+    private int stepsAt(Site site) {
+        if (site == null || !isEnabled() || onBack == null) {
+            return 0;
+        }
+        // 地图默认选择最近的一次到访，列表仍保留所有同名地点供玩家改选。
+        int index = history.lastIndexOf(site.id());
+        return index < 0 ? 0 : history.size() - index;
+    }
+
+    /**
+     * 高亮可返回的建筑和对应路线。
+     *
+     * @param count 回退步数
+     */
+    private void preview(int count) {
+        if (hover != count) {
+            hover = count;
+            setCursor(Cursor.getPredefinedCursor(count > 0 ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+            repaint();
+        }
     }
 
     /**
@@ -136,21 +221,43 @@ final class CampusPanel extends JPanel {
                 .sorted().collect(Collectors.joining("、"));
     }
 
-    @Override
-    public String getToolTipText(MouseEvent event) {
+    /**
+     * 定位鼠标下的地标。
+     *
+     * @param event 组件坐标下的鼠标事件
+     * @return 命中地标或空值
+     */
+    private Site siteAt(MouseEvent event) {
         double factor = scale();
+        if (factor <= 0) {
+            return null;
+        }
+        // 将 prepare 中的居中平移和缩放逆向还原，窗口留白不属于地标热区。
         double x = (event.getX() - getWidth() / 2.0) / factor + WIDTH / 2.0;
         double y = (event.getY() - getHeight() / 2.0) / factor + HEIGHT / 2.0;
         for (Site site : SITES) {
-            if (Math.abs(x - site.x()) < 92 && y > site.y() - 107 && y < site.y() + 79) {
-                String peers = companions(site);
-                String status = state != null && site.id().equals(state.roomId())
-                        ? " · 我在此处" : visited(site) ? " · 已探访" : " · 未探访";
-                String note = site.id().equals("portal") ? " · 从酒吧向北进入，随机传送" : "";
-                return site.title() + status + note + (peers.isEmpty() ? "" : " · 同伴 " + peers);
+            if (Math.abs(x - site.x()) < 92 && y > site.y() - 116 && y < site.y() + 65) {
+                return site;
             }
         }
         return null;
+    }
+
+    @Override
+    public String getToolTipText(MouseEvent event) {
+        Site site = siteAt(event);
+        if (site == null) {
+            return null;
+        }
+        String peers = companions(site);
+        String status = state != null && site.id().equals(state.roomId())
+                ? " · 我在此处" : visited(site) ? " · 已探访" : " · 未探访";
+        int count = stepsAt(site);
+        String note = site.id().equals("portal") ? " · 从酒吧向北进入，随机传送" : "";
+        if (count > 0) {
+            note = " · 可返回 " + count + " 步，点击选择路线";
+        }
+        return site.title() + status + note + (peers.isEmpty() ? "" : " · 同伴 " + peers);
     }
 
     @Override
@@ -329,6 +436,16 @@ final class CampusPanel extends JPanel {
         int size = Math.min(24, Math.max(16, (int) (11 / factor)));
         g.setFont(new Font("Microsoft YaHei", Font.PLAIN, size));
         int y = 637;
+        if (hover > 0) {
+            Site target = INDEX.get(history.get(history.size() - hover));
+            g.setStroke(new BasicStroke(2.5f));
+            g.setColor(PEER);
+            g.drawRoundRect(target.x() - 90, target.y() - 119, 180, 179, 23, 23);
+            g.setFont(g.getFont().deriveFont(Font.BOLD));
+            String value = "返回 " + hover + " 步    " + RouteDialog.summary(history, hover);
+            g.drawString(value, 40, y);
+            return;
+        }
         String[] names = {"我的位置", "同行玩家", "已探访", "未探访"};
         Color[] colors = {SELF, PEER, VISITED, UNSEEN};
         for (int i = 0; i < names.length; i++) {
