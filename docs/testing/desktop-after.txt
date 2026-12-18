@@ -1,0 +1,14 @@
+go west
+load 1
+go west
+go west
+go north
+go east
+go north
+go east
+unlock 0000
+unlock 3142
+go south
+use console
+stats
+quit
