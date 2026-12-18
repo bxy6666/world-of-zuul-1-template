@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** 启动控制台、独立本机服务、桌面客户端或双窗口演示。 */
+/** 启动控制台、单人桌面、本机服务、联机客户端或双窗口演示。 */
 public final class Main {
     /** 入口类无需实例。 */
     private Main() {
@@ -23,6 +23,10 @@ public final class Main {
     public static void main(String[] args) throws IOException, SQLException {
         if (args.length == 0) {
             console(new GameEngine());
+        } else if (args.length == 1 && args[0].equals("--solo")) {
+            SoloDesktop.open("小林", Path.of("data", "campus.db"));
+        } else if (args.length == 3 && args[0].equals("--solo")) {
+            SoloDesktop.open(args[1], Path.of(args[2]));
         } else if (args.length == 3 && args[0].equals("--save")) {
             console(new PositionStore(Path.of(args[2])).resume(args[1], CampusMap.standard()));
         } else if (args.length == 3 && args[0].equals("--server")) {
@@ -35,7 +39,7 @@ public final class Main {
         } else if (args.length == 1 && args[0].equals("--demo")) {
             startDemo();
         } else {
-            throw new IllegalArgumentException("Usage: java -jar zuul.jar [--save PLAYER DATABASE"
+            throw new IllegalArgumentException("Usage: java -jar zuul.jar [--solo [PLAYER DATABASE] | --save PLAYER DATABASE"
                     + " | --server PORT DATABASE | --desktop PLAYER PORT | --demo]");
         }
     }

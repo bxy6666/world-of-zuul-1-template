@@ -62,6 +62,8 @@ public final class CampusWindow extends JFrame {
     private transient SaveDialog saves;
     /** 最近收到的完整游戏画面。 */
     private transient GameSnapshot current;
+    /** 区分本机单人会话与连接演示。 */
+    private final boolean solo;
     /** 结束后忽略迟到的网络消息。 */
     private boolean ended;
 
@@ -69,12 +71,13 @@ public final class CampusWindow extends JFrame {
      * 创建桌面客户端，连接由调用方持有，窗口可见性由启动器控制。
      *
      * @param name 玩家显示名称
-     * @param endpoint 当前连接地址
+     * @param endpoint 当前连接地址，单人模式传入 null
      * @param send 将用户命令交给后台连接的非阻塞回调
      * @param onClose 窗口释放后调用一次的清理操作
      */
     public CampusWindow(String name, String endpoint, Consumer<String> send, Runnable onClose) {
         super("校园迷踪  ·  " + name + "  —  World of Zuul");
+        this.solo = endpoint == null;
         this.send = send;
         this.onClose = onClose;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -86,7 +89,7 @@ public final class CampusWindow extends JFrame {
             }
         });
         add(map, BorderLayout.CENTER);
-        add(controls(endpoint), BorderLayout.EAST);
+        add(controls(solo ? "进度自动保存到本机" : endpoint), BorderLayout.EAST);
         setActive(false);
         setMinimumSize(new Dimension(750, 620));
         setSize(1020, 686);
@@ -389,7 +392,7 @@ public final class CampusWindow extends JFrame {
         north.setText(portal ? "传送 ↑" : "北 ↑");
         north.getAccessibleContext().setAccessibleDescription(
                 portal ? "从酒吧向北进入传送室，随机抵达其他地点" : "向北移动");
-        identity.setText(view.player() + "  ·  " + (view.finished() ? "已退出" : "在线"));
+        identity.setText(view.player() + "  ·  " + (view.finished() ? "已退出" : solo ? "单人游戏" : "在线"));
         identity.setForeground(view.finished() ? SUBTLE : AMBER);
         append(view.message());
         ended = view.finished();
