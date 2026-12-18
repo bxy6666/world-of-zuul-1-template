@@ -19,7 +19,10 @@ import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 
-/** 预览最近到最早的访问记录，确认后发送一条返回命令。 */
+/**
+ * 预览最近到最早的访问记录。调用方在 Swing 事件派发线程传入服务端确认的路径。
+ * 选择列表项只更改摘要，只有明确确认后才请求引擎执行一次原路回退。
+ */
 final class RouteDialog {
     /** 仅供静态调用。 */
     private RouteDialog() {
@@ -93,6 +96,7 @@ final class RouteDialog {
             confirm.setBackground(amber);
             confirm.setForeground(background);
             controls.add(confirm, BorderLayout.EAST);
+            // 行号从零开始，命令步数从一开始。取消选择时不能发出 back 0。
             stops.addListSelectionListener(event -> {
                 int count = stops.getSelectedIndex() + 1;
                 confirm.setEnabled(count > 0);

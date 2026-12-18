@@ -110,12 +110,15 @@ public record Player(String name, Room room, List<Room> history, Inventory inven
     }
 
     /**
-     * 返回经过校验的目的地。
+     * 使用已通过 {@link BackCommand} 校验的连续路径构造新快照。
+     * 只移动玩家，不撤销背包、物品或任务进度。
      *
-     * @param count 返回步数
-     * @return 已更新位置、历史与累计步数的玩家
+     * @param count 从栈顶依次回退的步数，取值为 1 到历史长度
+     * @return 一次性更新位置、返回栈和足迹后的玩家
+     * @throws IndexOutOfBoundsException 步数未落在有效区间内
      */
     Player back(int count) {
+        // 左侧区间留作下次回退，右侧区间累计步数；整段只创建一份待提交快照。
         int target = history.size() - count;
         return new Player(name, history.get(target), history.subList(0, target), inventory,
                 journey.retrace(history.subList(target, history.size())), story);

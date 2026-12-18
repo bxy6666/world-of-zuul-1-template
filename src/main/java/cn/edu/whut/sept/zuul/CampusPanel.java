@@ -154,6 +154,7 @@ final class CampusPanel extends JPanel {
         if (site == null || !isEnabled() || onBack == null) {
             return 0;
         }
+        // 地图默认选择最近的一次到访，列表仍保留所有同名地点供玩家改选。
         int index = history.lastIndexOf(site.id());
         return index < 0 ? 0 : history.size() - index;
     }
@@ -231,6 +232,7 @@ final class CampusPanel extends JPanel {
         if (factor <= 0) {
             return null;
         }
+        // 将 prepare 中的居中平移和缩放逆向还原，窗口留白不属于地标热区。
         double x = (event.getX() - getWidth() / 2.0) / factor + WIDTH / 2.0;
         double y = (event.getY() - getHeight() / 2.0) / factor + HEIGHT / 2.0;
         for (Site site : SITES) {
