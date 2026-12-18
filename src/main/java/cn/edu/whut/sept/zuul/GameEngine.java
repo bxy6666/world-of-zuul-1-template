@@ -189,7 +189,8 @@ public final class GameEngine {
     }
 
     /**
-     * 存档操作仅在写入成功后替换当前状态。手动存档独立于最新自动进度。
+     * 处理存取、字号和结算命令。手动存档独立于最新自动进度，
+     * 保存字号不推进任务、不改变玩家，也不重设计时起点。
      *
      * @param action 存取或查看进度
      * @param number 已校验的手动档编号或字号
@@ -221,6 +222,7 @@ public final class GameEngine {
                     return CommandResult.reply(current, "槽位 " + number + " 还没有手动存档。输入 save " + number + " 保存。");
                 }
                 Player next = loaded.get();
+                // 先更新自动档，确保写入失败后界面与下一次启动仍显示同一份旧进度。
                 checkpoint.save(next);
                 state = new GameState(next, false);
                 tick = now;

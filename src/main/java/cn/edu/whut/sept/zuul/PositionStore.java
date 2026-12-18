@@ -16,7 +16,9 @@ import java.util.Optional;
 import java.util.Random;
 
 /**
- * 将每名玩家的位置、历史和物品进度保存到 SQLite。
+ * 将每名玩家的位置、历史、物品进度和显示偏好保存到 SQLite。
+ * 每位玩家有一个自动档和三个手动档，所有槽位引用同一份独立的字号设置。
+ * {@link #resume} 延续自动进度，{@link #newGame} 重置自动档并保留手动档。
  * 每次操作独立打开和关闭连接，调用者无需关闭此对象。
  * 房间标识由地图定义，读取方负责检查房间在当前地图中是否存在。
  */
@@ -79,11 +81,13 @@ public final class PositionStore {
     }
 
     /**
-     * 开启新冒险，只替换该玩家的自动进度。
+     * 开启新冒险，只替换该玩家的自动进度。调用方应先确认覆盖意图。
+     * 只有初始位置和新一局的随机物品共同保存成功，才向界面返回新的会话。
      *
      * @param player 玩家名
      * @param map 新游戏使用的地图
      * @return 从起点开始的游戏
+     * @throws IllegalArgumentException 玩家名为空
      * @throws SQLException 初始进度写入失败
      */
     public GameEngine newGame(String player, CampusMap map) throws SQLException {
@@ -251,7 +255,8 @@ public final class PositionStore {
     }
 
     /**
-     * 同时读取四个槽位和显示设置。
+     * 在同一次查询中读取四个槽位和显示设置。完整性检查与真正读档时相同，
+     * 但不初始化缺失进度，也不改变当前游戏。某一档损坏时，仍展示其他档的摘要。
      *
      * @param player 本地玩家名
      * @param map 当前地图
@@ -286,6 +291,7 @@ public final class PositionStore {
                         long time = rows.getLong(4);
                         entries.put(number, SaveView.Slot.of(number, saved, rows.wasNull() ? null : time));
                     } catch (IllegalArgumentException damaged) {
+                        // 保留占用标记，避免界面把损坏的旧记录当成可以直接覆盖的空档。
                         entries.put(number, new SaveView.Slot(number, true, "无法读取", "请检查存档", ""));
                         error = "部分存档无法读取，原数据已保留。";
                     }
@@ -331,7 +337,8 @@ public final class PositionStore {
     }
 
     /**
-     * 单条语句提交新位置和进度，保证失败时两者均不变。
+     * 单条语句提交新位置、进度和保存时刻，保证失败时三者均不变。
+     * 数据库中统一写入自 Unix 纪元起的毫秒值，显示时由 {@link SaveView} 转换为本地时间。
      *
      * @param player 玩家名
      * @param roomId 当前房间

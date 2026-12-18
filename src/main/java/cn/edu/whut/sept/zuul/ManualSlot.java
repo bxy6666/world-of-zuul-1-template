@@ -5,7 +5,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** 与自动进度相互独立的手动存档。 */
+/**
+ * 绑定同一玩家的手动存档和显示偏好。槽位编号从 1 到 3，
+ * 省略编号时由引擎使用一号槽，从而保留早期 {@code save} 和 {@code load} 的行为。
+ * 临时游戏只使用内存，持久化会话由 {@link PositionStore} 提供实现。
+ */
 interface ManualSlot {
     /**
      * 记录手动快照。
