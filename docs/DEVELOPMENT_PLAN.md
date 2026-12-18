@@ -66,13 +66,13 @@
 
 分支后缀使用小写英文和短横线。每个可独立验证的模块、组件、优化或修复各自提交并立即推送。提交标题采用 `类型(模块): 修改内容`，如 `refactor(inventory): 统一拾取与预览的负重判定`。独立测试和注释各自提交，紧密相关的复现用例可随修复提交。
 
-每个小版本用一个 PR 汇总。标题写明版本和可观察的变化，例如 `[V17] 拾取前显示负重并提示超额克数`。选择合并提交保留分支历史，合并标题沿用 PR 标题并附编号。在 GitHub 的 [PR 列表](https://github.com/bxy6666/world-of-zuul-1-template/pulls?q=is%3Apr+is%3Amerged)查看每项任务的变更与测试，在[版本演进](../README.md#版本演进)定位验收版本。
+每个小版本用一个 PR 汇总。标题写明版本和可观察的变化，例如 `[V17] 拾取前显示负重并提示超额克数`。在个人仓库选择 **Create a merge commit**，提交首行使用 `Merge pull request #编号 from bxy6666/源分支`。将版本、功能和验收结果写在合并正文。这样从 Commits 页可以直接辨认合并和源分支。在 GitHub 的 [PR 列表](https://github.com/bxy6666/world-of-zuul-1-template/pulls?q=is%3Apr+is%3Amerged)查看每项任务的变更与测试，在[版本演进](../README.md#版本演进)定位验收版本。
 
 在完整克隆中同步后，可分别浏览主分支上的交付节点和各工作分支的合并路径。最后一行统计有文件改动的非合并提交。
 
 ```powershell
 git fetch origin master --tags
-git log --first-parent --oneline --decorate 9c68839..origin/master
+git log --first-parent --merges --format="%h %p %s" 9c68839..origin/master
 git log --graph --oneline --decorate 9c68839..origin/master
 git rev-list --count --no-merges 9c68839..origin/master -- .
 ```
@@ -82,7 +82,7 @@ git rev-list --count --no-merges 9c68839..origin/master -- .
 1. 在个人仓库里程碑下建立 Issue，记录 V 编号、对应的 P 检查点、预估工作量和验收场景。基于同步后的 master 开短分支。
 2. 按上表拆分任务，逐项运行对应检查，核对暂存差异并推送。仅为有实际改动的任务建立分支。
 3. 每个小版本单独提交 PR 到个人仓库 master，关联 Issue，按任务列出提交、验证方法与结果，附关键截图或测试记录。自审代码与文档，处理失败检查。
-4. 保留中间提交。记录 PR 合并提交的 SHA，复核该提交并运行适用检查。为通过验收的 SHA 创建附注标签并单独推送，确认远端标签指向同一 SHA。
+4. 保留中间提交。合并后检查 GitHub 的 Commits 列表和提交详情。核对两个父提交分别为合并前的 master 和通过验收的分支末次提交，再核对主分支 CI。为通过验收的 SHA 创建附注标签并单独推送，确认远端标签指向同一 SHA。
 5. 及时记录实际发生的缺陷、已核实的个人投入和验证结果，课程报告在最终阶段统一编写。保留实机原图，正文拼图不叠加标题、版号或图注。
 
 ## 复验安排
