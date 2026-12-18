@@ -9,7 +9,6 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -58,30 +57,8 @@ public final class PositionStore {
             throw new SQLException("无法创建存档目录", exception);
         }
         jdbcUrl = "jdbc:sqlite:" + database.toUri().toASCIIString();
-        try (Connection connection = DriverManager.getConnection(jdbcUrl);
-                Statement statement = connection.createStatement()) {
-            statement.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS player_positions (
-                        player TEXT PRIMARY KEY NOT NULL,
-                        room_id TEXT NOT NULL,
-                        progress TEXT
-                    )
-                    """);
-            statement.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS manual_saves (
-                        player TEXT PRIMARY KEY NOT NULL,
-                        room_id TEXT NOT NULL,
-                        progress TEXT NOT NULL
-                    )
-                    """);
-            // v0.2.0 的存档只有房间标识。原地增加可空字段，保留旧行。
-            try (ResultSet columns = statement.executeQuery(
-                    "SELECT count(*) FROM pragma_table_info('player_positions') WHERE name = 'progress'")) {
-                if (columns.next() && columns.getInt(1) > 0) {
-                    return;
-                }
-            }
-            statement.executeUpdate("ALTER TABLE player_positions ADD COLUMN progress TEXT");
+        try (Connection connection = DriverManager.getConnection(jdbcUrl)) {
+            SaveSchema.install(connection);
         }
     }
 
@@ -96,7 +73,7 @@ public final class PositionStore {
      */
     public GameEngine resume(String player, CampusMap map) throws SQLException {
         requireId(player, "玩家");
-        Player restored = restore(player, map, false).orElseThrow();
+        Player restored = restore(player, map, 0).orElseThrow();
         return new GameEngine(restored, CommandRegistry.standard(), next -> {
             try {
                 saveProgress(next);
@@ -107,7 +84,7 @@ public final class PositionStore {
             @Override
             public void write(Player next) throws IOException {
                 try {
-                    PositionStore.this.write(player, next.room().id(), encode(next), true);
+                    PositionStore.this.write(player, next.room().id(), encode(next), 1);
                 } catch (SQLException ex) {
                     throw new IOException("无法保存手动进度", ex);
                 }
@@ -116,7 +93,7 @@ public final class PositionStore {
             @Override
             public Optional<Player> read() throws IOException {
                 try {
-                    return restore(player, map, true);
+                    return restore(player, map, 1);
                 } catch (SQLException | IllegalArgumentException ex) {
                     throw new IOException("无法读取手动进度", ex);
                 }
@@ -148,7 +125,7 @@ public final class PositionStore {
      * @throws SQLException 提交失败
      */
     private void saveProgress(Player player) throws SQLException {
-        write(player.name(), player.room().id(), encode(player), false);
+        write(player.name(), player.room().id(), encode(player), 0);
     }
 
     /**
@@ -156,18 +133,21 @@ public final class PositionStore {
      *
      * @param player 玩家名
      * @param map 当前地图
-     * @param manual 是否读取手动存档
+     * @param slot 0 表示自动档，1 至 3 表示手动档
      * @return 已验证的玩家，手动档尚不存在时返回空
      * @throws SQLException 查询失败
      */
-    private Optional<Player> restore(String player, CampusMap map, boolean manual) throws SQLException {
-        String sql = manual ? "SELECT room_id, progress FROM manual_saves WHERE player = ?"
+    private Optional<Player> restore(String player, CampusMap map, int slot) throws SQLException {
+        String sql = slot != 0 ? "SELECT room_id, progress FROM manual_saves WHERE player = ? AND slot = ?"
                 : "SELECT room_id, progress FROM player_positions WHERE player = ?";
         Room room = map.start();
         List<Room> history = List.of();
         try (Connection connection = DriverManager.getConnection(jdbcUrl);
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, player);
+            if (slot != 0) {
+                statement.setInt(2, slot);
+            }
             try (ResultSet result = statement.executeQuery()) {
                 if (result.next()) {
                     room = map.room(result.getString(1));
@@ -186,10 +166,10 @@ public final class PositionStore {
                             return Optional.of(new Player(player, room, history, data.inventory(), journey, story));
                         }
                     }
-                    if (manual) {
+                    if (slot != 0) {
                         throw new IllegalArgumentException("手动存档不完整");
                     }
-                } else if (manual) {
+                } else if (slot != 0) {
                     return Optional.empty();
                 }
             }
@@ -229,7 +209,7 @@ public final class PositionStore {
     public void save(String player, String roomId) throws SQLException {
         requireId(player, "玩家");
         requireId(roomId, "房间");
-        write(player, roomId, null, false);
+        write(player, roomId, null, 0);
     }
 
     /**
@@ -237,20 +217,29 @@ public final class PositionStore {
      *
      * @param player 玩家名
      * @param roomId 当前房间
-     * @param manual 是否写入手动档
+     * @param slot 0 表示自动档，1 至 3 表示手动档
      * @param data 进度 JSON 或空值
      * @throws SQLException 写入失败
      */
-    private void write(String player, String roomId, String data, boolean manual) throws SQLException {
-        String sql = """
-                INSERT INTO %s(player, room_id, progress) VALUES (?, ?, ?)
-                ON CONFLICT(player) DO UPDATE SET room_id = excluded.room_id, progress = excluded.progress
-                """.formatted(manual ? "manual_saves" : "player_positions");
+    private void write(String player, String roomId, String data, int slot) throws SQLException {
+        String sql = slot == 0 ? """
+                INSERT INTO player_positions(player, room_id, progress, saved_at) VALUES (?, ?, ?, ?)
+                ON CONFLICT(player) DO UPDATE SET room_id = excluded.room_id,
+                    progress = excluded.progress, saved_at = excluded.saved_at
+                """ : """
+                INSERT INTO manual_saves(player, room_id, progress, saved_at, slot) VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(player, slot) DO UPDATE SET room_id = excluded.room_id,
+                    progress = excluded.progress, saved_at = excluded.saved_at
+                """;
         try (Connection connection = DriverManager.getConnection(jdbcUrl);
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, player);
             statement.setString(2, roomId);
             statement.setString(3, data);
+            statement.setLong(4, System.currentTimeMillis());
+            if (slot != 0) {
+                statement.setInt(5, slot);
+            }
             statement.executeUpdate();
         }
     }
