@@ -98,6 +98,15 @@ class SceneActionsTest {
     }
 
     @Test
+    void desktopUsesChineseLocationAndPreservesMultiStepFeedback() {
+        CommandResult first = game.execute("go south");
+        assertEquals("到达 计算机实验室 · 已保存", GameSnapshot.arrival(first));
+        assertTrue(first.message().contains("computing lab"));
+        game.execute("go east");
+        assertEquals("已返回 2 步 · 校园正门 · 已保存", GameSnapshot.arrival(game.execute("back 2")));
+    }
+
+    @Test
     void staleRefreshDoesNotStealFocusOrReenableClosedControls() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var sent = new ArrayList<String>();

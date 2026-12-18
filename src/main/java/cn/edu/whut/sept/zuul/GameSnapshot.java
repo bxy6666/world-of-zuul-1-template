@@ -44,6 +44,19 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
     }
 
     /**
+     * 缩短桌面移动反馈，保留传送、回退步数和读档说明。控制台仍显示原始英文房间描述。
+     *
+     * @param result 引擎成功提交、位置发生变化的命令结果
+     * @return 目的地或首行事件说明，附上保存状态
+     */
+    static String arrival(CommandResult result) {
+        String destination = result.room().title();
+        String notice = result.message().equals(result.room().getLongDescription())
+                ? "到达 " + destination : result.message().lines().findFirst().orElse(destination);
+        return notice + " · 已保存";
+    }
+
+    /**
      * 生成不会随后续移动改变的视图。
      *
      * @param player 本人名称

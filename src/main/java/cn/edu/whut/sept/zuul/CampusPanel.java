@@ -446,12 +446,15 @@ final class CampusPanel extends JPanel {
             g.drawString(value, 40, y);
             return;
         }
-        String[] names = {"我的位置", "同行玩家", "已探访", "未探访"};
-        Color[] colors = {SELF, PEER, VISITED, UNSEEN};
+        boolean peers = state != null && state.positions().size() > 1;
+        String[] names = peers ? new String[] {"我的位置", "同行玩家", "已探访", "未探访"}
+                : new String[] {"我的位置", "已探访", "未探访"};
+        Color[] colors = peers ? new Color[] {SELF, PEER, VISITED, UNSEEN}
+                : new Color[] {SELF, VISITED, UNSEEN};
         for (int i = 0; i < names.length; i++) {
-            int x = 42 + 149 * i;
+            int x = 42 + (peers ? 149 : 180) * i;
             g.setColor(colors[i]);
-            if (i == 3) {
+            if (i == names.length - 1) {
                 g.setStroke(new BasicStroke(2));
                 g.drawOval(x, y - 11, 10, 10);
             } else {

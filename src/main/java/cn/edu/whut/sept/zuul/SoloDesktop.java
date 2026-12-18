@@ -130,8 +130,10 @@ final class SoloDesktop {
      */
     private void execute(GameEngine engine, String command) {
         // 即使玩家连续点击，下一条命令也只能看见上一条已经确认的状态。
+        Room before = engine.state().room();
         CommandResult result = engine.execute(command);
-        window.display(snapshot(engine, result.message(), result.finished()));
+        String message = before == result.room() ? result.message() : GameSnapshot.arrival(result);
+        window.display(snapshot(engine, message, result.finished()));
         if (result.finished()) {
             SwingUtilities.invokeLater(window::dispose);
         }
