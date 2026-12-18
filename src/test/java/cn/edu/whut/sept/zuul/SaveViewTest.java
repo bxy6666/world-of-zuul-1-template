@@ -74,6 +74,10 @@ class SaveViewTest {
         }
         SaveView view = engine.saves();
         assertFalse(view.error().isEmpty());
+        assertTrue(view.available(), "单个手动档损坏时仍可设置字号");
+        assertTrue(view.usable(1), "仍能向空槽写入");
+        assertTrue(view.usable(2), "仍能载入正常槽位");
+        assertFalse(view.usable(3), "问题档不可当成空档覆盖");
         assertTrue(view.slots().get(2).occupied());
         assertEquals("无法读取", view.slots().get(2).room());
         assertEquals("计算机实验室", view.slots().get(1).room());
@@ -93,6 +97,8 @@ class SaveViewTest {
             assertEquals(18, engine.saves().fontSize());
             sql.executeUpdate("DROP TABLE player_settings");
             assertFalse(engine.saves().error().isEmpty());
+            assertFalse(engine.saves().available());
+            assertFalse(engine.saves().usable(1));
             assertSame(initial, engine.state().player());
         }
     }

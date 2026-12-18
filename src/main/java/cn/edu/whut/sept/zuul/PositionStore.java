@@ -292,7 +292,7 @@ public final class PositionStore {
                         entries.put(number, SaveView.Slot.of(number, saved, rows.wasNull() ? null : time));
                     } catch (IllegalArgumentException damaged) {
                         // 保留占用标记，避免界面把损坏的旧记录当成可以直接覆盖的空档。
-                        entries.put(number, new SaveView.Slot(number, true, "无法读取", "请检查存档", ""));
+                        entries.put(number, new SaveView.Slot(number, true, false, "无法读取", "请检查存档", ""));
                         error = "部分存档无法读取，原数据已保留。";
                     }
                 }

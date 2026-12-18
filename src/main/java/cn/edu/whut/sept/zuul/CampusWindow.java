@@ -284,7 +284,7 @@ public final class CampusWindow extends JFrame {
             }
             int target = saveTarget(command);
             if (target > 0) {
-                if (!current.saves().error().isEmpty()) {
+                if (!current.saves().usable(target)) {
                     append(current.saves().error());
                     return;
                 }
@@ -357,7 +357,7 @@ public final class CampusWindow extends JFrame {
             return;
         }
         current = view;
-        if (view.saves() != null && view.saves().error().isEmpty()) {
+        if (view.saves() != null && view.saves().available()) {
             history.setFont(font(view.saves().fontSize()));
             input.setFont(history.getFont());
         }

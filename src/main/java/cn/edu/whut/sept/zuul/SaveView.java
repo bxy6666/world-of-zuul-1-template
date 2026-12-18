@@ -35,11 +35,12 @@ public record SaveView(int fontSize, Slot auto, List<Slot> slots, String error) 
      *
      * @param number 0 为自动档，1 至 3 为手动档
      * @param occupied 是否已使用
+     * @param valid 槽位数据是否有效，损坏的存档仍应保留占用状态
      * @param room 中文地点
      * @param task 此档的任务目标
      * @param time 保存时间说明
      */
-    public record Slot(int number, boolean occupied, String room, String task, String time) {
+    public record Slot(int number, boolean occupied, boolean valid, String room, String task, String time) {
         /**
          * 从已验证的存档提取信息。
          *
@@ -51,8 +52,27 @@ public record SaveView(int fontSize, Slot auto, List<Slot> slots, String error) 
         static Slot of(int number, Player player, Long timestamp) {
             String time = timestamp == null ? "早期存档"
                     : TIME.format(Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()));
-            return new Slot(number, true, player.room().title(), player.story().objective(), time);
+            return new Slot(number, true, true, player.room().title(), player.story().objective(), time);
         }
+    }
+
+    /**
+     * 判断能否使用存档面板。自动档可读时，单个手动档损坏只会影响该槽位。
+     *
+     * @return 可否访问正常进度及显示设置
+     */
+    boolean available() {
+        return error.isEmpty() || auto.occupied() && auto.valid();
+    }
+
+    /**
+     * 判断是否可以对某个手动档进行操作。
+     *
+     * @param number 槽位编号 1 到 3
+     * @return 摘要查询成功且目标槽位未损坏时为真
+     */
+    boolean usable(int number) {
+        return available() && slots.get(number - 1).valid();
     }
 
     /**
@@ -65,7 +85,7 @@ public record SaveView(int fontSize, Slot auto, List<Slot> slots, String error) 
      */
     static SaveView of(int size, Map<Integer, Slot> entries, String error) {
         List<Slot> rows = java.util.stream.IntStream.rangeClosed(0, 3)
-                .mapToObj(i -> entries.getOrDefault(i, new Slot(i, false, "", "", ""))).toList();
+                .mapToObj(i -> entries.getOrDefault(i, new Slot(i, false, true, "", "", ""))).toList();
         return new SaveView(size, rows.get(0), rows.subList(1, 4), error);
     }
 }

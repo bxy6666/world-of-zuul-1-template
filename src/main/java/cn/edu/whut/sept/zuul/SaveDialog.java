@@ -70,10 +70,10 @@ final class SaveDialog extends JDialog {
      * @param message 最新命令反馈
      */
     void refresh(SaveView view, String message) {
-        boolean ready = view.error().isEmpty();
+        boolean ready = view.available();
         rows.removeAll();
         rows.add(row(view.auto(), ready));
-        view.slots().forEach(slot -> rows.add(row(slot, ready)));
+        view.slots().forEach(slot -> rows.add(row(slot, view.usable(slot.number()))));
         JPanel fonts = CampusWindow.transparent(new GridLayout(1, 3, 7, 0));
         for (int size : List.of(14, 16, 18)) {
             JButton option = choice(String.valueOf(size), "font", size);
@@ -89,8 +89,8 @@ final class SaveDialog extends JDialog {
             controls.remove(layout.getLayoutComponent(BorderLayout.CENTER));
         }
         controls.add(fonts, BorderLayout.CENTER);
-        status.setText(ready ? message.lines().findFirst().orElse("") : view.error());
-        status.setForeground(ready ? CampusWindow.SUBTLE : CampusWindow.AMBER);
+        status.setText(view.error().isEmpty() ? message.lines().findFirst().orElse("") : view.error());
+        status.setForeground(view.error().isEmpty() ? CampusWindow.SUBTLE : CampusWindow.AMBER);
         getContentPane().revalidate();
         getContentPane().repaint();
     }
