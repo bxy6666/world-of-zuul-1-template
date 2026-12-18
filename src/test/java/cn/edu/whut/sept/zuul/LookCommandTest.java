@@ -21,7 +21,39 @@ class LookCommandTest {
         assertTrue(text.contains("lamp (600 g) · 巡夜手电"));
         assertTrue(text.contains("campus map (100 g) · 校园导览图"));
         assertEquals(before, game.state());
-        assertEquals("Use: look", game.execute("look lamp").message());
+        assertTrue(game.execute("look lamp").message().contains("拾取后 600 / 10000 g"));
+    }
+
+    @Test
+    void detailFollowsTheItemAndPreservesUnknownQueries() {
+        GameEngine game = new GameEngine();
+        assertTrue(game.execute("look CAMPUS  map").message().startsWith("地面"));
+        game.execute("take campus map");
+        assertTrue(game.execute("look campus map").message().startsWith("背包"));
+        Player before = game.state().player();
+        assertTrue(game.execute("look fuse").message().contains("没有"));
+        assertEquals(before, game.state().player());
+        game.execute("drop campus map");
+        assertTrue(game.execute("look campus map").message().startsWith("地面"));
+    }
+
+    @Test
+    void showsExactOverageAndOnlyMisplacedQuestItems() {
+        GameEngine game = new GameEngine();
+        game.execute("take lamp");
+        game.execute("go south");
+        game.execute("take battery");
+        assertTrue(game.execute("look wire").message().contains("超出 1 g"));
+        game.execute("drop battery");
+        game.execute("go east");
+        game.execute("take keycard");
+        game.execute("back");
+        game.execute("drop keycard");
+        assertTrue(InventoryView.of(game.state().player()).misplaced().isEmpty());
+        game.execute("back");
+        assertEquals("keycard", InventoryView.of(game.state().player()).misplaced().get(0).name());
+        game.execute("recover keycard");
+        assertTrue(InventoryView.of(game.state().player()).misplaced().isEmpty());
     }
 
     @Test

@@ -98,7 +98,19 @@ public record Inventory(List<Item> bag, Map<String, List<Item>> floors, boolean 
      * @return 负重预览
      */
     Pickup preview(Item item) {
-        return new Pickup(weight(bag) + item.grams(), capacity());
+        return preview(bag, capacity(), item);
+    }
+
+    /**
+     * 根据快照预估背包负重。
+     *
+     * @param bag 当前随身物品
+     * @param capacity 当前负重上限
+     * @param item 待拾物品
+     * @return 拾取后的负重
+     */
+    static Pickup preview(List<Item> bag, int capacity, Item item) {
+        return new Pickup(weight(bag) + item.grams(), capacity);
     }
 
     /**
