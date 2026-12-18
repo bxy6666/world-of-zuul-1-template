@@ -39,7 +39,8 @@ final class InventoryCommands {
         if (item == null) {
             return CommandResult.reply(player, "房间里没有 " + name + "。");
         }
-        long extra = Inventory.weight(inventory.bag()) + item.grams() - inventory.capacity();
+        // 桌面预览可能早于本次操作，按当前玩家的最新背包再次核对，再同时更新两份清单。
+        long extra = inventory.preview(item).excess();
         if (extra > 0) {
             return CommandResult.reply(player, "超出负重上限 " + extra + " g，未拾取 " + item.name() + "。");
         }

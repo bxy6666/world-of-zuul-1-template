@@ -92,6 +92,46 @@ public record Inventory(List<Item> bag, Map<String, List<Item>> floors, boolean 
     }
 
     /**
+     * 预览携带这件地面物品之后的重量。不会移动物品，也不会触发自动存档。
+     *
+     * @param item 待拾取的物品
+     * @return 负重预览
+     */
+    Pickup preview(Item item) {
+        return preview(bag, capacity(), item);
+    }
+
+    /**
+     * 根据同一帧背包清单预估负重。桌面预览和引擎接收命令时都调用此方法。
+     *
+     * @param bag 当前随身物品
+     * @param capacity 当前负重上限（克）
+     * @param item 待拾物品
+     * @return 拾取后的负重
+     */
+    static Pickup preview(List<Item> bag, int capacity, Item item) {
+        // 先按 long 求和，再加上物品克数，避免极重物品溢出后误判为可拾取。
+        return new Pickup(weight(bag) + item.grams(), capacity);
+    }
+
+    /**
+     * 负重变化。
+     *
+     * @param after 拾取后的总重量
+     * @param limit 玩家负重上限
+     */
+    record Pickup(long after, int limit) {
+        /**
+         * 计算超出负重的部分。
+         *
+         * @return 超额克数，恰好装满或仍有余量时均为零
+         */
+        long excess() {
+            return Math.max(0, after - limit);
+        }
+    }
+
+    /**
      * 查询玩家当前的负重上限。
      *
      * @return 最大可携带克数

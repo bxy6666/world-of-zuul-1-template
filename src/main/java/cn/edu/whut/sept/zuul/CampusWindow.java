@@ -29,15 +29,15 @@ public final class CampusWindow extends JFrame {
     /** Swing 组件的序列化版本。 */
     private static final long serialVersionUID = 1L;
     /** 操作区的深色背景。 */
-    private static final Color PANEL = new Color(0x101c2d);
+    static final Color PANEL = new Color(0x101c2d);
     /** 主要文字颜色。 */
-    private static final Color TEXT = new Color(0xe7eff8);
+    static final Color TEXT = new Color(0xe7eff8);
     /** 次级文字颜色。 */
-    private static final Color SUBTLE = new Color(0x9cb3c9);
+    static final Color SUBTLE = new Color(0x9cb3c9);
     /** 玩家标识与提交按钮的强调色。 */
-    private static final Color AMBER = new Color(0xffcf80);
+    static final Color AMBER = new Color(0xffcf80);
     /** 可交互控件的背景。 */
-    private static final Color CONTROL = new Color(0x243b54);
+    static final Color CONTROL = new Color(0x243b54);
     /** 非阻塞命令发送回调。 */
     private final transient Consumer<String> send;
     /** 断开连接及释放外部资源的回调。 */
@@ -54,6 +54,10 @@ public final class CampusWindow extends JFrame {
     private final JTextField input = new JTextField();
     /** 命令对应的操作按钮，用于按状态统一启用或禁用。 */
     private final LinkedHashMap<String, JButton> buttons = new LinkedHashMap<>();
+    /** 当前可见的物品窗口。 */
+    private transient InventoryDialog inventory;
+    /** 最近收到的完整游戏画面。 */
+    private transient GameSnapshot current;
     /** 结束后忽略迟到的网络消息。 */
     private boolean ended;
 
@@ -128,7 +132,7 @@ public final class CampusWindow extends JFrame {
         JPanel utility = transparent(new GridLayout(3, 3, 5, 4));
         utility.add(action("观察 look", "look"));
         utility.add(action("返回 back", "back"));
-        utility.add(action("物品 items", "items"));
+        utility.add(action("背包", "items"));
         utility.add(action("任务", "quest"));
         utility.add(action("对话", "talk"));
         utility.add(action("提示", "hint"));
@@ -154,11 +158,6 @@ public final class CampusWindow extends JFrame {
         side.add(log, BorderLayout.CENTER);
 
         JPanel command = transparent(new BorderLayout(5, 6));
-        JPanel examples = transparent(new GridLayout(1, 3, 5, 0));
-        examples.add(example("take 物品", "take ", "拾取物品"));
-        examples.add(example("drop 物品", "drop ", "丢弃物品，输入 all 可全部丢弃"));
-        examples.add(example("eat cookie", "eat cookie", "吃掉魔法饼干以增加负重上限"));
-        command.add(examples, BorderLayout.NORTH);
         input.setToolTipText("输入命令，按回车发送");
         input.getAccessibleContext().setAccessibleName("游戏命令");
         input.setFont(font(14));
@@ -180,7 +179,7 @@ public final class CampusWindow extends JFrame {
      * @param size 字号
      * @return 指定字号的字体
      */
-    private static Font font(int size) {
+    static Font font(int size) {
         return new Font("Microsoft YaHei", Font.PLAIN, size);
     }
 
@@ -190,7 +189,7 @@ public final class CampusWindow extends JFrame {
      * @param layout 布局管理器
      * @return 继承背景的透明容器
      */
-    private static JPanel transparent(java.awt.LayoutManager layout) {
+    static JPanel transparent(java.awt.LayoutManager layout) {
         JPanel panel = new JPanel(layout);
         panel.setOpaque(false);
         return panel;
@@ -204,7 +203,7 @@ public final class CampusWindow extends JFrame {
      * @param color 文字颜色
      * @return 样式化标签
      */
-    private static JLabel label(String text, int size, Color color) {
+    static JLabel label(String text, int size, Color color) {
         JLabel label = new JLabel(text);
         label.putClientProperty("html.disable", Boolean.TRUE);
         label.setForeground(color);
@@ -241,38 +240,16 @@ public final class CampusWindow extends JFrame {
         button.addActionListener(event -> {
             if (command.isEmpty()) {
                 submitInput();
+            } else if ("items".equals(command)) {
+                inventory = new InventoryDialog(this, this::submit);
+                inventory.refresh(current);
+                inventory.setVisible(true);
+                inventory = null;
             } else {
                 submit(command);
             }
         });
         buttons.put(command, button);
-        return button;
-    }
-
-    /**
-     * 单击示例时仅填入命令，允许玩家补全物品名称，确认后再发送。
-     *
-     * @param title 显示的命令示例
-     * @param text 写入输入框的内容，必要时保留末尾空格
-     * @param hint 物品操作说明
-     * @return 跟随输入框启用状态的快捷输入按钮
-     */
-    private JButton example(String title, String text, String hint) {
-        JButton button = new JButton(title);
-        button.setFont(font(13));
-        button.setForeground(SUBTLE);
-        button.setContentAreaFilled(false);
-        button.setBorder(new EmptyBorder(3, 1, 3, 1));
-        button.setToolTipText(hint + "，点击填入命令后按回车发送");
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.getModel().addChangeListener(event ->
-                button.setForeground(button.getModel().isRollover() ? AMBER : SUBTLE));
-        input.addPropertyChangeListener("enabled", event -> button.setEnabled(input.isEnabled()));
-        button.addActionListener(event -> {
-            input.setText(text);
-            input.setCaretPosition(text.length());
-            input.requestFocusInWindow();
-        });
         return button;
     }
 
@@ -292,6 +269,11 @@ public final class CampusWindow extends JFrame {
      */
     private void submit(String command) {
         if (!ended) {
+            if (command.matches("(?i)drop\\s+all") && javax.swing.JOptionPane.showConfirmDialog(
+                    inventory == null ? this : inventory, "将背包里的全部物品放在这里？", "确认放下",
+                    javax.swing.JOptionPane.OK_CANCEL_OPTION) != javax.swing.JOptionPane.OK_OPTION) {
+                return;
+            }
             append("› " + command);
             send.accept(command);
             input.requestFocusInWindow();
@@ -337,6 +319,14 @@ public final class CampusWindow extends JFrame {
         if (ended) {
             return;
         }
+        current = view;
+        if (inventory != null) {
+            if (view.finished()) {
+                inventory.dispose();
+            } else {
+                inventory.refresh(view);
+            }
+        }
         map.display(view);
         location.setText(view.roomTitle());
         boolean portal = "pub".equals(view.roomId()) && view.directions().contains("north");
@@ -368,6 +358,9 @@ public final class CampusWindow extends JFrame {
         }
         if (!ended) {
             ended = true;
+            if (inventory != null) {
+                inventory.dispose();
+            }
             identity.setText("连接已断开");
             identity.setForeground(AMBER);
             setActive(false);

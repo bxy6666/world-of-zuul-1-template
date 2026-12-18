@@ -9,10 +9,25 @@ final class LookCommand implements GameCommand {
     LookCommand() {
     }
 
+    /**
+     * {@inheritDoc}
+     * 无参数时观察整间房。指定名称时按原顺序还原多词名称，同名时优先展示地面物品，
+     * 使负重预览与下一条 {@code take} 命令的目标一致。
+     */
     @Override
     public CommandResult execute(Player player, Command command) {
         if (!command.arguments().isEmpty()) {
-            return CommandResult.reply(player, "Use: look");
+            String name = String.join(" ", command.arguments());
+            InventoryView view = InventoryView.of(player);
+            for (boolean carried : List.of(false, true)) {
+                for (Item item : carried ? view.carried() : view.ground()) {
+                    if (item.name().equalsIgnoreCase(name)) {
+                        return CommandResult.reply(player, (carried ? "背包 · " : "地面 · ")
+                                + item.details() + "\n" + view.describe(item, carried));
+                    }
+                }
+            }
+            return CommandResult.reply(player, "这里和背包里都没有 " + name + "。");
         }
         Room room = player.room();
         return CommandResult.reply(player, room.title() + "\n" + room.getLongDescription()

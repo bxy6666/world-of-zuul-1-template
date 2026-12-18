@@ -13,6 +13,20 @@ final class PuzzleCommands {
     private static final Map<String, String> ORIGINS = Map.of(
             "keycard", "office", "fuse", "warehouse", "toolkit", "activity", "notebook", "theater");
 
+    /**
+     * 找出被放在其他地点的任务物品。
+     *
+     * @param player 当前玩家
+     * @return 不含原位和脚下物品的清单
+     */
+    static List<Item> misplaced(Player player) {
+        return player.inventory().floors().entrySet().stream()
+                .filter(entry -> !entry.getKey().equals(player.room().id()))
+                .flatMap(entry -> entry.getValue().stream().filter(item -> ORIGINS.containsKey(item.name())
+                        && !entry.getKey().equals(ORIGINS.get(item.name()))))
+                .toList();
+    }
+
     /** 注册静态处理器，无需创建实例。 */
     private PuzzleCommands() {
     }
