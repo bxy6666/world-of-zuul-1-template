@@ -12,6 +12,20 @@ import java.util.List;
  */
 record InventoryView(List<Item> ground, List<Item> carried, int capacity, List<Item> misplaced) {
     /**
+     * 在网络反序列化后也保持清单只读。
+     *
+     * @param ground 地面物品
+     * @param carried 随身物品
+     * @param capacity 负重上限
+     * @param misplaced 可找回的物品
+     */
+    InventoryView {
+        ground = List.copyOf(ground);
+        carried = List.copyOf(carried);
+        misplaced = List.copyOf(misplaced);
+    }
+
+    /**
      * 生成当前玩家的物品视图。
      *
      * @param player 当前玩家

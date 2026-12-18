@@ -14,10 +14,26 @@ import java.util.Set;
  * @param positions 当前在线玩家和位置
  * @param message 本次操作或同伴动态
  * @param visited 个人已探索场景
+ * @param inventory 仅本人可见的物品清单
  * @param finished 会话是否已结束
  */
 public record GameSnapshot(String player, String roomId, String roomTitle, List<String> directions,
-        Map<String, String> positions, String message, boolean finished, Set<String> visited) {
+        Map<String, String> positions, String message, boolean finished, Set<String> visited, InventoryView inventory) {
+    /**
+     * 从引擎已确认的状态构造视图。
+     *
+     * @param player 本人
+     * @param positions 各玩家位置
+     * @param message 本人操作结果
+     * @param finished 是否结束
+     * @return 界面可以安全读取的状态
+     */
+    static GameSnapshot from(Player player, Map<String, String> positions, String message, boolean finished) {
+        Room room = player.room();
+        return new GameSnapshot(player.name(), room.id(), room.title(), List.copyOf(room.directions()),
+                positions, message, finished, player.journey().visited(), InventoryView.of(player));
+    }
+
     /**
      * 生成不会随后续移动改变的视图。
      *
@@ -28,6 +44,7 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
      * @param positions 在线位置
      * @param message 操作反馈
      * @param visited 已访问场景
+     * @param inventory 已提交的物品状态
      * @param finished 结束标记
      */
     public GameSnapshot {

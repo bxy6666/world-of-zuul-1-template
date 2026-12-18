@@ -9,6 +9,17 @@ import org.junit.jupiter.api.Test;
 /** 预览与执行使用相同的重量边界。 */
 class PickupTest {
     @Test
+    void frameContainsOnlyPersonalListsAndRemainsStableAfterTransfer() {
+        GameEngine engine = new GameEngine();
+        GameSnapshot before = GameSnapshot.from(engine.state().player(), Map.of(), "", false);
+        GameSnapshot after = GameSnapshot.from(engine.execute("take lamp").player(), Map.of(), "", false);
+        assertTrue(before.inventory().carried().isEmpty());
+        assertEquals("lamp", after.inventory().carried().get(0).name());
+        assertEquals(before.inventory().ground().size() - 1, after.inventory().ground().size());
+        assertThrows(UnsupportedOperationException.class, () -> after.inventory().carried().clear());
+    }
+
+    @Test
     void fullBagAllowsExactFitThenRejectsOneMoreGram() {
         GameEngine engine = new GameEngine();
         engine.execute("take lamp");
