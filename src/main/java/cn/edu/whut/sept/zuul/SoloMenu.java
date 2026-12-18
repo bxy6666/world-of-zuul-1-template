@@ -116,7 +116,11 @@ final class SoloMenu extends JFrame {
         start.setText("新游戏");
         start.setEnabled(true);
         resume.setEnabled(saved);
-        getRootPane().setDefaultButton(saved ? resume : start);
+        emphasize(start, !saved);
+        emphasize(resume, saved);
+        JButton preferred = saved ? resume : start;
+        getRootPane().setDefaultButton(preferred);
+        preferred.requestFocusInWindow();
     }
 
     /** 让用户修复路径或文件权限后重新检查。 */
@@ -126,6 +130,9 @@ final class SoloMenu extends JFrame {
         start.setEnabled(true);
         resume.setEnabled(false);
         status.setText("无法读取进度，请检查存档文件。");
+        emphasize(start, true);
+        emphasize(resume, false);
         getRootPane().setDefaultButton(start);
+        start.requestFocusInWindow();
     }
 }

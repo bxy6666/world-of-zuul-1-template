@@ -3,6 +3,8 @@ package cn.edu.whut.sept.zuul;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.border.EmptyBorder;
@@ -33,8 +35,9 @@ final class NightControls {
      * @return 文本控件
      */
     static JLabel label(String text, int size, Color color) {
-        JLabel label = new JLabel(text);
+        JLabel label = new JLabel();
         label.putClientProperty("html.disable", Boolean.TRUE);
+        label.setText(text);
         label.setFont(new Font("Microsoft YaHei", Font.PLAIN, size));
         label.setForeground(color);
         return label;
@@ -50,25 +53,56 @@ final class NightControls {
      */
     static JButton button(String title, boolean primary, Runnable action) {
         JButton button = new JButton(title);
-        Color base = primary ? GOLD : SLATE;
-        button.setFont(new Font("Microsoft YaHei", primary ? Font.BOLD : Font.PLAIN, 15));
+        button.setFocusPainted(false);
         button.setContentAreaFilled(false);
         button.setOpaque(true);
-        button.setForeground(primary ? INK : TEXT);
-        button.setBackground(base);
+        emphasize(button, primary);
         button.setBorder(new EmptyBorder(6, 7, 6, 7));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.getModel().addChangeListener(event -> {
-            var model = button.getModel();
-            if (!model.isEnabled() || model.isPressed()) {
-                button.setBackground(base.darker());
-            } else if (model.isRollover() || button.isFocusOwner()) {
-                button.setBackground(primary ? new Color(0xffdfa8) : base.brighter());
-            } else {
-                button.setBackground(base);
+        button.getModel().addChangeListener(event -> tint(button));
+        button.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent event) {
+                tint(button);
+            }
+
+            @Override
+            public void focusLost(FocusEvent event) {
+                tint(button);
             }
         });
         button.addActionListener(event -> action.run());
         return button;
+    }
+
+    /**
+     * 切换优先操作，不替换已经绑定的快捷键和监听器。
+     *
+     * @param button 需要更新的按钮
+     * @param primary 是否应突出显示
+     */
+    static void emphasize(JButton button, boolean primary) {
+        button.putClientProperty("primary", primary);
+        button.setFont(new Font("Microsoft YaHei", primary ? Font.BOLD : Font.PLAIN, 15));
+        button.setForeground(primary ? INK : TEXT);
+        tint(button);
+    }
+
+    /**
+     * 在控件获得键盘焦点、悬停或按下时更新色调。
+     *
+     * @param button 当前按钮
+     */
+    private static void tint(JButton button) {
+        boolean primary = Boolean.TRUE.equals(button.getClientProperty("primary"));
+        Color base = primary ? GOLD : SLATE;
+        var model = button.getModel();
+        if (!model.isEnabled() || model.isPressed()) {
+            button.setBackground(base.darker());
+        } else if (model.isRollover() || button.isFocusOwner()) {
+            button.setBackground(primary ? new Color(0xffdfa8) : base.brighter());
+        } else {
+            button.setBackground(base);
+        }
     }
 }

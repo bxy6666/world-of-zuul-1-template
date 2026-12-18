@@ -53,11 +53,15 @@ final class SceneActions extends JPanel {
         GameSnapshot before = previous;
         previous = state;
         if (before != null && before.roomId().equals(state.roomId())
-                && before.flags().equals(state.flags()) && Objects.equals(before.ending(), state.ending())) {
+                && before.flags().equals(state.flags()) && Objects.equals(before.ending(), state.ending())
+                && Objects.equals(before.inventory(), state.inventory())) {
             return;
         }
         removeAll();
         populate(state);
+        if (!isEnabled()) {
+            setEnabled(false);
+        }
         revalidate();
         repaint();
         if (before != null && before.ending() == null && state.ending() != null
@@ -79,7 +83,7 @@ final class SceneActions extends JPanel {
         var done = state.flags();
         switch (state.roomId()) {
             case "lab" -> command("询问值班员", "talk");
-            case "office" -> command("拾取门禁卡", "take keycard");
+            case "office" -> pickup(state, "门禁卡", "keycard");
             case "pub" -> {
                 if (done.contains(OPENED)) {
                     command("进入地下仓库", "go south");
@@ -87,13 +91,10 @@ final class SceneActions extends JPanel {
                     command("刷卡开仓", "unlock warehouse");
                 }
             }
-            case "warehouse" -> command("拾取保险丝", "take fuse");
-            case "theater" -> {
-                command("拾取笔记", "take notebook");
-                command("阅读笔记", "use notebook");
-            }
+            case "warehouse" -> pickup(state, "保险丝", "fuse");
+            case "theater" -> pickup(state, "笔记", "notebook");
             case "library" -> command("核对馆藏", "talk");
-            case "activity" -> command("拾取工具箱", "take toolkit");
+            case "activity" -> pickup(state, "工具箱", "toolkit");
             case "power" -> {
                 if (done.contains(POWERED)) {
                     command("查看下一步", "quest");
@@ -116,6 +117,27 @@ final class SceneActions extends JPanel {
                 }
             }
             default -> command("查看当前目标", "quest");
+        }
+    }
+
+    /**
+     * 依据物品的已保存位置切换拾取、找回和使用，避免提示玩家重复拾取。
+     *
+     * @param state 引擎确认的物品清单
+     * @param title 展示名
+     * @param item 英文物品名
+     */
+    private void pickup(GameSnapshot state, String title, String item) {
+        InventoryView inventory = state.inventory();
+        if (inventory.ground().stream().anyMatch(value -> item.equals(value.name()))) {
+            command("拾取" + title, "take " + item);
+        } else if (inventory.misplaced().stream().anyMatch(value -> item.equals(value.name()))) {
+            command("找回" + title, "recover " + item);
+        } else if ("notebook".equals(item)
+                && inventory.carried().stream().anyMatch(value -> item.equals(value.name()))) {
+            command("阅读笔记", "use notebook");
+        } else {
+            command("查看下一步", "quest");
         }
     }
 
