@@ -9,6 +9,11 @@ final class LookCommand implements GameCommand {
     LookCommand() {
     }
 
+    /**
+     * {@inheritDoc}
+     * 无参数时观察整间房。指定名称时按原顺序还原多词名称，同名时优先展示地面物品，
+     * 使负重预览与下一条 {@code take} 命令的目标一致。
+     */
     @Override
     public CommandResult execute(Player player, Command command) {
         if (!command.arguments().isEmpty()) {

@@ -161,7 +161,7 @@ final class InventoryDialog extends JDialog {
     }
 
     /**
-     * 以一帧数据重建两列。
+     * 以一帧数据重建两列。重新绑定数据会清除选择，故同时禁用依赖旧选择的按钮。
      *
      * @param frame 服务器或本地确认的状态
      */
@@ -193,6 +193,7 @@ final class InventoryDialog extends JDialog {
         if (item == null) {
             return;
         }
+        // 清除另一列也会发出选择事件。上面的空值检查保护当前选择，避免相互清空。
         other.clearSelection();
         boolean carried = active == bag;
         selection.setText(item.details());
@@ -218,7 +219,7 @@ final class InventoryDialog extends JDialog {
         };
     }
 
-    /** 根据选择列决定转移方向。 */
+    /** 根据选择列决定转移方向。引擎可能因超重拒绝请求，收到确认后才刷新两列。 */
     private void transfer() {
         Item item = ground.getSelectedValue();
         send.accept(item != null ? "take " + item.name() : "drop " + bag.getSelectedValue().name());
