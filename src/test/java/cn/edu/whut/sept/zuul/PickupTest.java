@@ -11,8 +11,8 @@ class PickupTest {
     @Test
     void frameContainsOnlyPersonalListsAndRemainsStableAfterTransfer() {
         GameEngine engine = new GameEngine();
-        GameSnapshot before = GameSnapshot.from(engine.state().player(), Map.of(), "", false);
-        GameSnapshot after = GameSnapshot.from(engine.execute("take lamp").player(), Map.of(), "", false);
+        GameSnapshot before = GameSnapshot.from(engine.state().player(), Map.of(), "", false, engine.saves());
+        GameSnapshot after = GameSnapshot.from(engine.execute("take lamp").player(), Map.of(), "", false, engine.saves());
         assertTrue(before.inventory().carried().isEmpty());
         assertEquals("lamp", after.inventory().carried().get(0).name());
         assertEquals(before.inventory().ground().size() - 1, after.inventory().ground().size());

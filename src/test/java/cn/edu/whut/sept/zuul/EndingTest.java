@@ -117,7 +117,7 @@ class EndingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"stats now", "save 1", "load bad", "use console"})
+    @ValueSource(strings = {"stats now", "save 0", "load bad", "use console"})
     void invalidRequestsCannotEndGameOrChangeState(String line) {
         GameEngine game = new GameEngine();
         Player start = game.state().player();

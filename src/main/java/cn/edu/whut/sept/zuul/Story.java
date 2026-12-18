@@ -67,12 +67,21 @@ public record Story(Set<Flag> done, int hints) {
     }
 
     /**
+     * 返回适合存档菜单和任务提示使用的短标题。
+     *
+     * @return 当前目标
+     */
+    String objective() {
+        return guide().get(0);
+    }
+
+    /**
      * 供初次进入和重连时显示的目标。
      *
      * @return 任务简述与下一步
      */
     String briefing() {
-        return "夜间广播｜" + guide().get(0) + " · quest 查看任务，hint 获取提示";
+        return "夜间广播｜" + objective() + " · quest 查看任务，hint 获取提示";
     }
 
     /**
@@ -132,7 +141,7 @@ public record Story(Set<Flag> done, int hints) {
             return CommandResult.reply(player, "Use: quest");
         }
         Story story = player.story();
-        String text = "停电之夜 · " + story.guide().get(0) + "\n" + story.guide().get(1);
+        String text = "停电之夜 · " + story.objective() + "\n" + story.guide().get(1);
         if (story.done.contains(Flag.NOTE)) {
             text += "\n笔记 · 晨班 42，夜班 31。";
         }

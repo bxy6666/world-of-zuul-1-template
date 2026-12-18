@@ -122,6 +122,19 @@ public final class GameEngine {
     }
 
     /**
+     * 查询存档菜单。数据库暂不可读时明确显示错误。
+     *
+     * @return 本人的存档视图
+     */
+    public SaveView saves() {
+        try {
+            return slot.view();
+        } catch (IOException failure) {
+            return SaveView.of(14, java.util.Map.of(), "暂时无法读取存档，请稍后重试。");
+        }
+    }
+
+    /**
      * 执行一条命令。结束后的调用不会重开游戏或移动玩家。
      *
      * @param line 一行输入
@@ -131,11 +144,13 @@ public final class GameEngine {
         if (state.finished()) {
             return new CommandResult(state.player(), "", true);
         }
-        CommandResult result = commands.dispatch(state.player(), parser.parse(line));
+        Command command = parser.parse(line);
+        CommandResult result = commands.dispatch(state.player(), command);
         long now = clock.getAsLong();
         try {
             if (result.action() != null) {
-                return session(result.action(), now);
+                int number = command.arguments().isEmpty() ? 1 : Integer.parseInt(command.arguments().get(0));
+                return session(result.action(), number, now);
             }
             if (result.player() != state.player()) {
                 Player next = timed(result.player(), now);
@@ -174,16 +189,22 @@ public final class GameEngine {
     }
 
     /**
-     * 存档操作仅在写入成功后替换当前状态。手动存档独立于最新自动进度。
+     * 处理存取、字号和结算命令。手动存档独立于最新自动进度，
+     * 保存字号不推进任务、不改变玩家，也不重设计时起点。
      *
      * @param action 存取或查看进度
+     * @param number 已校验的手动档编号或字号
      * @param now 当前时钟
      * @return 玩家可见反馈
      * @throws IOException 存取失败
      */
-    private CommandResult session(SessionAction action, long now) throws IOException {
+    private CommandResult session(SessionAction action, int number, long now) throws IOException {
         Player current = state.player();
         switch (action) {
+            case FONT -> {
+                slot.setFontSize(number);
+                return CommandResult.reply(current, "字号已调至 " + number + "。");
+            }
             case STATS -> {
                 Score ending = current.journey().ending();
                 String summary = ending == null ? "当前进度\n" + Score.of(current, timed(current, now).journey().millis()).summary()
@@ -191,19 +212,21 @@ public final class GameEngine {
                 return CommandResult.reply(current, summary);
             }
             case SAVE -> {
-                slot.write(timed(current, now));
-                return CommandResult.reply(current, "手动存档已保存 · " + current.room().title() + "（" + slot.scope() + "）");
+                slot.write(number, timed(current, now));
+                return CommandResult.reply(current, "手动存档已保存 · " + current.room().title()
+                        + "（槽位 " + number + "，" + slot.scope() + "）");
             }
             case LOAD -> {
-                Optional<Player> loaded = slot.read();
+                Optional<Player> loaded = slot.read(number);
                 if (loaded.isEmpty()) {
-                    return CommandResult.reply(current, "还没有手动存档。输入 save 保存。");
+                    return CommandResult.reply(current, "槽位 " + number + " 还没有手动存档。输入 save " + number + " 保存。");
                 }
                 Player next = loaded.get();
+                // 先更新自动档，确保写入失败后界面与下一次启动仍显示同一份旧进度。
                 checkpoint.save(next);
                 state = new GameState(next, false);
                 tick = now;
-                return CommandResult.reply(next, "已读取手动存档 · " + next.room().title());
+                return CommandResult.reply(next, "已读取手动存档 · " + next.room().title() + "（槽位 " + number + "）");
             }
             default -> throw new IllegalStateException("未知会话操作");
         }
