@@ -73,7 +73,33 @@ public final class PositionStore {
      */
     public GameEngine resume(String player, CampusMap map) throws SQLException {
         requireId(player, "玩家");
-        Player restored = restore(player, map, 0).orElseThrow();
+        return session(restore(player, map, 0).orElseThrow(), map);
+    }
+
+    /**
+     * 开启新冒险，只替换该玩家的自动进度。
+     *
+     * @param player 玩家名
+     * @param map 新游戏使用的地图
+     * @return 从起点开始的游戏
+     * @throws SQLException 初始进度写入失败
+     */
+    public GameEngine newGame(String player, CampusMap map) throws SQLException {
+        requireId(player, "玩家");
+        Player start = new Player(player, map.start(), List.of(), Inventory.spawn(map, new Random()));
+        saveProgress(start);
+        return session(start, map);
+    }
+
+    /**
+     * 绑定本局玩家的进度和存档。
+     *
+     * @param restored 当前进度
+     * @param map 本局地图
+     * @return 可存取进度的会话
+     */
+    private GameEngine session(Player restored, CampusMap map) {
+        String player = restored.name();
         return new GameEngine(restored, CommandRegistry.standard(), next -> {
             try {
                 saveProgress(next);
@@ -82,18 +108,18 @@ public final class PositionStore {
             }
         }, new ManualSlot() {
             @Override
-            public void write(Player next) throws IOException {
+            public void write(int slot, Player next) throws IOException {
                 try {
-                    PositionStore.this.write(player, next.room().id(), encode(next), 1);
+                    PositionStore.this.write(player, next.room().id(), encode(next), slot);
                 } catch (SQLException ex) {
                     throw new IOException("无法保存手动进度", ex);
                 }
             }
 
             @Override
-            public Optional<Player> read() throws IOException {
+            public Optional<Player> read(int slot) throws IOException {
                 try {
-                    return restore(player, map, 1);
+                    return restore(player, map, slot);
                 } catch (SQLException | IllegalArgumentException ex) {
                     throw new IOException("无法读取手动进度", ex);
                 }

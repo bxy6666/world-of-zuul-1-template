@@ -11,8 +11,12 @@ public enum SessionAction implements GameCommand {
 
     @Override
     public CommandResult execute(Player player, Command command) {
-        return command.arguments().isEmpty()
-                ? new CommandResult(player, "", false, this)
-                : CommandResult.reply(player, "Use: " + command.word());
+        var args = command.arguments();
+        boolean valid = args.isEmpty() || this != STATS && args.size() == 1 && args.get(0).matches("[123]");
+        if (!valid) {
+            String suffix = this == STATS ? "" : " [1-3]";
+            return CommandResult.reply(player, "Use: " + command.word() + suffix);
+        }
+        return new CommandResult(player, "", false, this);
     }
 }

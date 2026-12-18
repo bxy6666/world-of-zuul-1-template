@@ -131,11 +131,13 @@ public final class GameEngine {
         if (state.finished()) {
             return new CommandResult(state.player(), "", true);
         }
-        CommandResult result = commands.dispatch(state.player(), parser.parse(line));
+        Command command = parser.parse(line);
+        CommandResult result = commands.dispatch(state.player(), command);
         long now = clock.getAsLong();
         try {
             if (result.action() != null) {
-                return session(result.action(), now);
+                int number = command.arguments().isEmpty() ? 1 : Integer.parseInt(command.arguments().get(0));
+                return session(result.action(), number, now);
             }
             if (result.player() != state.player()) {
                 Player next = timed(result.player(), now);
@@ -177,11 +179,12 @@ public final class GameEngine {
      * 存档操作仅在写入成功后替换当前状态。手动存档独立于最新自动进度。
      *
      * @param action 存取或查看进度
+     * @param number 已校验的手动档编号
      * @param now 当前时钟
      * @return 玩家可见反馈
      * @throws IOException 存取失败
      */
-    private CommandResult session(SessionAction action, long now) throws IOException {
+    private CommandResult session(SessionAction action, int number, long now) throws IOException {
         Player current = state.player();
         switch (action) {
             case STATS -> {
@@ -191,19 +194,20 @@ public final class GameEngine {
                 return CommandResult.reply(current, summary);
             }
             case SAVE -> {
-                slot.write(timed(current, now));
-                return CommandResult.reply(current, "手动存档已保存 · " + current.room().title() + "（" + slot.scope() + "）");
+                slot.write(number, timed(current, now));
+                return CommandResult.reply(current, "手动存档已保存 · " + current.room().title()
+                        + "（槽位 " + number + "，" + slot.scope() + "）");
             }
             case LOAD -> {
-                Optional<Player> loaded = slot.read();
+                Optional<Player> loaded = slot.read(number);
                 if (loaded.isEmpty()) {
-                    return CommandResult.reply(current, "还没有手动存档。输入 save 保存。");
+                    return CommandResult.reply(current, "槽位 " + number + " 还没有手动存档。输入 save " + number + " 保存。");
                 }
                 Player next = loaded.get();
                 checkpoint.save(next);
                 state = new GameState(next, false);
                 tick = now;
-                return CommandResult.reply(next, "已读取手动存档 · " + next.room().title());
+                return CommandResult.reply(next, "已读取手动存档 · " + next.room().title() + "（槽位 " + number + "）");
             }
             default -> throw new IllegalStateException("未知会话操作");
         }
