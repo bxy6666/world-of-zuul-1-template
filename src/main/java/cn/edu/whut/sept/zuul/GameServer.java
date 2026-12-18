@@ -160,7 +160,7 @@ public final class GameServer implements AutoCloseable {
             }
         }
         GameSnapshot rejection = new GameSnapshot("", "", "无法加入", List.of(), Map.of(), problem, true, Set.of(), null,
-                List.of(), null);
+                List.of(), null, Set.of(), null);
         socket.getOutputStream().write((JSON.toJson(rejection) + "\n").getBytes(UTF_8));
         return null;
     }
@@ -182,10 +182,7 @@ public final class GameServer implements AutoCloseable {
             return false;
         }
         if (before != result.room()) {
-            String destination = result.room().title();
-            String notice = result.message().equals(result.room().getLongDescription())
-                    ? "到达 " + destination : result.message().lines().findFirst().orElse(destination);
-            broadcast(peer, notice + " · 已保存", peer.name + " 到达 " + destination);
+            broadcast(peer, GameSnapshot.arrival(result), peer.name + " 到达 " + result.room().title());
         } else {
             peer.send(result.message(), false);
         }

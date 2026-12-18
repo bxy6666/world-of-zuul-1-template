@@ -66,3 +66,21 @@ V11 在本机 Java 17 启动打包产物时发现默认随机算法不可用。�
 Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓库和活动中心取件。重启服务器后在配电室续玩，26 步通关。两进程控制台用例跳过了首次试修，读取手动存档后以 24 步通关。两条路线均访问 11 处地点，另有测试覆盖经过传送室的 12 处全探索路线。游戏内计时来自自动操作，不计入个人开发工时。
 
 [验收输入](../testing/night-before.txt) · [重启后输入](../testing/night-after.txt) · [操作截图](../screenshots/README.md) · [版本与合并记录](../../README.md#版本演进)
+
+## 2026-12-18 开发记录
+
+| 版本 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | PR |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| V17 / P17 | 100 | 503 / 49 | 143 | [a3d1dbb](https://github.com/bxy6666/world-of-zuul-1-template/commit/a3d1dbb) | [ab19f4f](https://github.com/bxy6666/world-of-zuul-1-template/commit/ab19f4f) | [#40](https://github.com/bxy6666/world-of-zuul-1-template/pull/40) |
+| V18 / P18 | 85 | 536 / 27 | 159 | [e7ad9a6](https://github.com/bxy6666/world-of-zuul-1-template/commit/e7ad9a6) | [1513bbd](https://github.com/bxy6666/world-of-zuul-1-template/commit/1513bbd) | [#42](https://github.com/bxy6666/world-of-zuul-1-template/pull/42) |
+| V19 / P19 | 125 | 947 / 86 | 183 | [a8f3d6f](https://github.com/bxy6666/world-of-zuul-1-template/commit/a8f3d6f) | [c79c1a5](https://github.com/bxy6666/world-of-zuul-1-template/commit/c79c1a5) | [#45](https://github.com/bxy6666/world-of-zuul-1-template/pull/45) |
+| V20 / P20 | 130 | 1086 / 17 | 194 | [b3eed3c](https://github.com/bxy6666/world-of-zuul-1-template/commit/b3eed3c) | [dd10db6](https://github.com/bxy6666/world-of-zuul-1-template/commit/dd10db6) | [#48](https://github.com/bxy6666/world-of-zuul-1-template/pull/48) |
+
+代码变化取各版本相对前一稳定点的 `git diff --shortstat`，范围为 src。四版均通过严格 Javadoc 检查。使用 Codex 辅助编码、测试、审查、截图与提交。估算来自各版 Issue，个人实际投入与修复用时未记录。程序运行计时只反映自动化路线。
+
+| 缺陷 | 发现阶段与原因 | 修复与复验 |
+| --- | --- | --- |
+| [#44](https://github.com/bxy6666/world-of-zuul-1-template/issues/44) | V19 桌面评审发现单槽异常被用作全局禁用条件 | [47cbf0a](https://github.com/bxy6666/world-of-zuul-1-template/commit/47cbf0a) 区分数据库不可用与单档损坏。令三号档引用无效房间，另两档仍可用，改为 16 号字并读回一号档成功。 |
+| [#46](https://github.com/bxy6666/world-of-zuul-1-template/issues/46) | V20 恢复验收发现缺少背包的新版进度被当作纯历史旧档 | [2a9f0ca](https://github.com/bxy6666/world-of-zuul-1-template/commit/2a9f0ca) 保留已有剧情和旅程的异常数据。先复现原断言失败，再核对拒绝恢复后原 JSON 逐字未变，纯历史档仍可升级。 |
+
+[双端操作与结果](../testing/DAY05.md) · [关键截图](../screenshots/README.md) · [版本和任务](../../README.md#版本演进)

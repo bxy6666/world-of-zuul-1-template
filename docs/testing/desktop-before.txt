@@ -1,0 +1,34 @@
+go west
+unlock warehouse
+go east
+go south
+talk
+go east
+take keycard
+go east
+repair
+go west
+go west
+go north
+go west
+unlock warehouse
+go south
+take fuse
+go north
+go east
+go east
+take notebook
+use notebook
+go north
+talk
+go west
+take toolkit
+go east
+go south
+go west
+go south
+go east
+go east
+repair
+save 1
+quit

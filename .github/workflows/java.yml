@@ -63,6 +63,26 @@ jobs:
           grep -F '密码错误' target/night-after.log
           grep -F '首次通关结算' target/night-after.log
           grep -F '守夜人' target/night-after.log
+      - name: Compare Swing and console results across save and restart
+        run: |
+          jar=$(find target -maxdepth 1 -name 'zuul-*.jar' -print -quit)
+          mkdir -p target/desktop-probe
+          javac --release 17 -encoding UTF-8 -cp "$jar" -d target/desktop-probe scripts/desktop/SoloProbe.java
+          timeout 90 xvfb-run -a java -Dfile.encoding=UTF-8 -cp "$jar:target/desktop-probe" \
+            cn.edu.whut.sept.zuul.SoloProbe target/desktop-images target/desktop-db > target/desktop-ui.log
+          for part in before after; do
+            timeout 20 java -jar "$jar" --save Lin target/desktop-cli.db \
+              < "docs/testing/desktop-$part.txt" > "target/desktop-$part.log"
+          done
+          grep -F '还缺少工具箱' target/desktop-before.log
+          grep -F '校园恢复供电' target/desktop-before.log
+          grep -F 'PASS unreadable database retry' target/desktop-ui.log
+          for log in target/desktop-ui.log target/desktop-after.log; do
+            grep -F '已读取手动存档 · 配电室' "$log"
+            grep -F '密码错误' "$log"
+            grep -F '探索 11/12（91.7%） · 28 步' "$log"
+            grep -F '成就 · 点亮校园、档案解谜者、守夜人' "$log"
+          done
       - name: Retain test results and generated documentation
         if: always()
         uses: actions/upload-artifact@v7
@@ -73,4 +93,5 @@ jobs:
             target/apidocs/
             target/console.txt
             target/night-*.log
+            target/desktop-*.log
           retention-days: 30
