@@ -2,10 +2,12 @@ package cn.edu.whut.sept.zuul;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,31 @@ class ConsoleRestartTest {
         assertEquals(18, restored.saves().fontSize());
         assertEquals("outside", restored.execute("load 1").room().id());
         assertTrue(restored.state().player().inventory().bag().isEmpty());
+    }
+
+    @Test
+    void unreadableSlotSurvivesConsoleSaveAndOtherSlotsStillWork(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("damaged.db");
+        run(file, "go south", "save 2", "back", "quit");
+        String url = "jdbc:sqlite:" + file.toUri().toASCIIString();
+        try (var db = DriverManager.getConnection(url); var sql = db.createStatement()) {
+            assertEquals(1, sql.executeUpdate("UPDATE manual_saves SET progress = '{', saved_at = 17 WHERE slot = 2"));
+        }
+
+        String output = run(file, "save 2", "go east", "save 3", "back", "load 3", "quit");
+        assertTrue(output.contains("存档读写失败，进度未变"), output);
+        assertTrue(output.contains("已读取手动存档 · 阶梯教室（槽位 3）"), output);
+        try (var db = DriverManager.getConnection(url); var sql = db.createStatement();
+                var row = sql.executeQuery("SELECT room_id, progress, saved_at FROM manual_saves WHERE slot = 2")) {
+            assertTrue(row.next());
+            assertEquals("lab", row.getString(1), "无法读取时应保留原始位置与载荷");
+            assertEquals("{", row.getString(2));
+            assertEquals(17L, row.getLong(3));
+        }
+        GameEngine restored = new PositionStore(file).resume("Lin", CampusMap.standard());
+        assertEquals("theater", restored.state().room().id());
+        assertFalse(restored.saves().usable(2));
+        assertTrue(restored.saves().usable(3));
     }
 
     /**
