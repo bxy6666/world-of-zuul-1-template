@@ -27,6 +27,25 @@ class JourneyTest {
         assertSame(map.room("library"), map.room("theater").getExit("north"));
     }
 
+    /** 单向路尽头没有出口，仍应显示整张地图，不能把已访问地点数当作总数。 */
+    @Test
+    void allRoomsCountEvenFromAOneWayDeadEnd() {
+        CampusMap map = CampusMap.parse(new java.io.StringReader("""
+                {"start":"gate","rooms":[
+                  {"id":"gate","title":"入口","description":"gate","exits":{"east":"end","west":"hill"}},
+                  {"id":"end","title":"尽头","description":"end","exits":{}},
+                  {"id":"hill","title":"山坡","description":"hill","exits":{}}
+                ]}
+                """));
+        GameEngine game = new GameEngine(map, new java.util.Random(21));
+        game.execute("go east");
+        String result = game.execute("map").message();
+        assertTrue(result.contains("探索 2/3 · 1 步"), result);
+        assertTrue(result.contains("未访问 山坡"));
+        assertTrue(result.contains("已访问 入口"));
+        assertTrue(result.contains("当前位置 尽头"));
+    }
+
     @Test
     void visitsAreUniqueAndReturnIsOneStep() {
         GameEngine engine = new GameEngine();
