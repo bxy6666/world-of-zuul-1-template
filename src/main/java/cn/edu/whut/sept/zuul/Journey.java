@@ -72,7 +72,7 @@ public record Journey(Set<String> visited, long steps, long millis, Score ending
     }
 
     /**
-     * 以当前房间为起点列出本张连通地图的地点及出口，不泄露谜底。
+     * 列出整张地图的地点和当前位置的出口，不泄露谜底。
      *
      * @param player 当前玩家
      * @param input 不带参数的地图命令
@@ -82,17 +82,7 @@ public record Journey(Set<String> visited, long steps, long millis, Score ending
         if (!input.arguments().isEmpty()) {
             return CommandResult.reply(player, "Use: map");
         }
-        List<Room> rooms = new java.util.ArrayList<>();
-        rooms.add(player.room());
-        for (int i = 0; i < rooms.size(); i++) {
-            Room room = rooms.get(i);
-            for (String direction : room.directions()) {
-                Room next = room.getExit(direction);
-                if (!rooms.contains(next)) {
-                    rooms.add(next);
-                }
-            }
-        }
+        List<Room> rooms = player.room().campus();
         Journey trail = player.journey();
         StringBuilder text = new StringBuilder("探索 ").append(trail.visited.size()).append("/")
                 .append(rooms.size()).append(" · ").append(trail.steps).append(" 步");

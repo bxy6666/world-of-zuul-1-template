@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.LinkedHashMap;
@@ -14,8 +15,8 @@ public class Room {
     private final String id;
     /** 界面显示的名称。 */
     private final String title;
-    /** 校验后的地图禁止修改出口。 */
-    private boolean sealed;
+    /** 建图完成后，各房间共享同一份只读场景目录。 */
+    private List<Room> campus;
     /** 非空时本房间是中转站，仅能落到已经校验的普通房间。 */
     private List<Room> destinations = List.of();
 
@@ -25,7 +26,7 @@ public class Room {
      * @param targets 校验过的候选房间
      */
     void setDestinations(List<Room> targets) {
-        if (sealed) {
+        if (campus != null) {
             throw new IllegalStateException("地图已锁定");
         }
         destinations = List.copyOf(targets);
@@ -55,7 +56,7 @@ public class Room {
 
     /** 将当前场景标为初始可生成物品的公共区域。 */
     void allowCookie() {
-        if (sealed) {
+        if (campus != null) {
             throw new IllegalStateException("地图已锁定");
         }
         cookieSpawn = true;
@@ -79,7 +80,7 @@ public class Room {
      * @param item 待放入的物品
      */
     void place(Item item) {
-        if (sealed) {
+        if (campus != null) {
             throw new IllegalStateException("初始物品已经锁定");
         }
         contents.add(java.util.Objects.requireNonNull(item));
@@ -148,9 +149,40 @@ public class Room {
         return Collections.unmodifiableSet(exits.keySet());
     }
 
-    /** 确认所有出口已配置，防止后续修改破坏可达性。 */
-    void seal() {
-        sealed = true;
+    /**
+     * 列出离开此场景可能抵达的所有房间。
+     *
+     * <p>传送室没有普通出口。校验地图必须枚举全部候选，不能调用
+     * {@link #arrive(RandomGenerator)} 抽样，否则同一份地图会随随机种子改变校验结果。</p>
+     *
+     * @return 普通出口或传送候选，调用者不能改变连接
+     */
+    Collection<Room> neighbors() {
+        return isPortal() ? destinations : Collections.unmodifiableCollection(exits.values());
+    }
+
+    /**
+     * 固定地图结构和共享目录。
+     *
+     * @param rooms 已完成可达性验证的全部场景
+     */
+    void seal(List<Room> rooms) {
+        if (campus != null) {
+            throw new IllegalStateException("地图已锁定");
+        }
+        campus = List.copyOf(rooms);
+    }
+
+    /**
+     * 读取探索统计的场景范围。
+     *
+     * <p>单向路尽头也沿用建图时的目录，避免走过的场景从分母消失。
+     * 手工创建的样例房间可继续配置出口，查询时按现有连接遍历。</p>
+     *
+     * @return 当前地图的全部场景
+     */
+    List<Room> campus() {
+        return campus != null ? campus : CampusMap.reachableFrom(this);
     }
 
     /**
@@ -160,7 +192,7 @@ public class Room {
      * @param neighbor 从当前房间沿该方向前往的房间
      */
     public void setExit(String direction, Room neighbor) {
-        if (sealed) {
+        if (campus != null) {
             throw new IllegalStateException("地图已完成校验，无法修改出口");
         }
         exits.put(direction, neighbor);
