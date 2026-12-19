@@ -52,11 +52,12 @@ public final class PositionStore {
             throw new IllegalArgumentException("请指定数据库文件路径");
         }
         Path database = file.toAbsolutePath().normalize();
-        if (Files.isDirectory(database)) {
+        Path directory = database.getParent();
+        if (directory == null || Files.isDirectory(database)) {
             throw new SQLException("数据库路径不能是目录");
         }
         try {
-            Files.createDirectories(database.getParent());
+            Files.createDirectories(directory);
         } catch (IOException exception) {
             throw new SQLException("无法创建存档目录", exception);
         }
