@@ -89,6 +89,17 @@ jobs:
             grep -F '探索 11/12（91.7%） · 28 步' "$log"
             grep -F '成就 · 点亮校园、档案解谜者、守夜人' "$log"
           done
+      - name: Verify the extracted candidate in two JVMs
+        run: python3 scripts/candidate.py
+      - name: Keep the verified candidate and checksum
+        uses: actions/upload-artifact@v7
+        with:
+          name: zuul-candidate
+          if-no-files-found: error
+          path: |
+            target/zuul-*-candidate.zip
+            target/zuul-*-candidate.zip.sha256
+          retention-days: 30
       - name: Retain test results and generated documentation
         if: always()
         uses: actions/upload-artifact@v7
@@ -105,4 +116,5 @@ jobs:
             target/night-*.log
             target/desktop-*.log
             target/desktop-images/
+            target/candidate-*.log
           retention-days: 30
