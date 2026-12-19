@@ -116,8 +116,8 @@ public final class PositionStore {
             @Override
             public void write(int slot, Player next) throws IOException {
                 try {
-                    PositionStore.this.write(player, next.room().id(), encode(next), slot);
-                } catch (SQLException ex) {
+                    writeManual(slot, next, map);
+                } catch (SQLException | IllegalArgumentException ex) {
                     throw new IOException("无法保存手动进度", ex);
                 }
             }
@@ -182,7 +182,7 @@ public final class PositionStore {
      * @throws SQLException 提交失败
      */
     private void saveProgress(Player player) throws SQLException {
-        write(player.name(), player.room().id(), encode(player), 0);
+        writeAuto(player.name(), player.room().id(), encode(player));
     }
 
     /**
@@ -195,12 +195,28 @@ public final class PositionStore {
      * @throws SQLException 查询失败
      */
     private Optional<Player> restore(String player, CampusMap map, int slot) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(jdbcUrl)) {
+            return restore(connection, player, map, slot);
+        }
+    }
+
+    /**
+     * 使用调用者的连接读取存档。
+     *
+     * @param connection 当前数据库连接
+     * @param player 玩家名
+     * @param map 当前地图
+     * @param slot 自动档为 0，手动档为 1 至 3
+     * @return 完整进度或未占用的手动档
+     * @throws SQLException 查询失败
+     */
+    private Optional<Player> restore(Connection connection, String player, CampusMap map, int slot)
+            throws SQLException {
         String sql = slot != 0 ? "SELECT room_id, progress FROM manual_saves WHERE player = ? AND slot = ?"
                 : "SELECT room_id, progress FROM player_positions WHERE player = ?";
         Room room = map.start();
         List<Room> history = List.of();
-        try (Connection connection = DriverManager.getConnection(jdbcUrl);
-                PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, player);
             if (slot != 0) {
                 statement.setInt(2, slot);
@@ -337,7 +353,43 @@ public final class PositionStore {
     public void save(String player, String roomId) throws SQLException {
         requireId(player, "玩家");
         requireId(roomId, "房间");
-        write(player, roomId, null, 0);
+        writeAuto(player, roomId, null);
+    }
+
+    /**
+     * 仅在目标为空或能正常恢复时覆盖手动档。
+     *
+     * @param slot 手动档编号
+     * @param next 待写入的玩家进度
+     * @param map 当前地图
+     * @throws SQLException 事务失败
+     */
+    private void writeManual(int slot, Player next, CampusMap map) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(jdbcUrl)) {
+            connection.setAutoCommit(false);
+            try {
+                restore(connection, next.name(), map, slot);
+                write(connection, next.name(), next.room().id(), encode(next), slot);
+                connection.commit();
+            } catch (SQLException | RuntimeException failure) {
+                connection.rollback();
+                throw failure;
+            }
+        }
+    }
+
+    /**
+     * 写入一份自动存档或兼容早期的纯位置记录。
+     *
+     * @param player 玩家名
+     * @param roomId 当前位置
+     * @param data 完整进度，纯位置模式下为空
+     * @throws SQLException 写入失败
+     */
+    private void writeAuto(String player, String roomId, String data) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(jdbcUrl)) {
+            write(connection, player, roomId, data, 0);
+        }
     }
 
     /**
@@ -346,11 +398,13 @@ public final class PositionStore {
      *
      * @param player 玩家名
      * @param roomId 当前房间
+     * @param connection 调用方管理的连接
      * @param slot 0 表示自动档，1 至 3 表示手动档
      * @param data 进度 JSON 或空值
      * @throws SQLException 写入失败
      */
-    private void write(String player, String roomId, String data, int slot) throws SQLException {
+    private static void write(Connection connection, String player, String roomId, String data, int slot)
+            throws SQLException {
         String sql = slot == 0 ? """
                 INSERT INTO player_positions(player, room_id, progress, saved_at) VALUES (?, ?, ?, ?)
                 ON CONFLICT(player) DO UPDATE SET room_id = excluded.room_id,
@@ -360,8 +414,7 @@ public final class PositionStore {
                 ON CONFLICT(player, slot) DO UPDATE SET room_id = excluded.room_id,
                     progress = excluded.progress, saved_at = excluded.saved_at
                 """;
-        try (Connection connection = DriverManager.getConnection(jdbcUrl);
-                PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, player);
             statement.setString(2, roomId);
             statement.setString(3, data);
