@@ -44,6 +44,12 @@ class JourneyTest {
         assertTrue(result.contains("未访问 山坡"));
         assertTrue(result.contains("已访问 入口"));
         assertTrue(result.contains("当前位置 尽头"));
+        assertTrue(game.execute("stats").message().contains("探索 2/3（66.7%）"));
+        game.execute("back");
+        game.execute("go west");
+        String completed = game.execute("stats").message();
+        assertTrue(completed.contains("探索 3/3（100.0%）"), completed);
+        assertTrue(completed.contains("校园全览"), completed);
     }
 
     @Test

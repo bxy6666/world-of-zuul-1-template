@@ -44,6 +44,16 @@ class EndingTest {
         assertEquals("power", new PositionStore(db).resume("小林", CampusMap.standard()).state().room().id());
     }
 
+    /** 旧存档没有地图总数字段，首次成绩仍按当时的十二个校园场景显示。 */
+    @Test
+    void readsTheOriginalTwelveRoomEndingWithoutTotal() {
+        Score legacy = new com.google.gson.Gson().fromJson("""
+                {"explored":11,"steps":28,"millis":7000,"awards":["守夜人"]}
+                """, Score.class);
+        assertEquals(12, legacy.total());
+        assertEquals("探索 11/12（91.7%） · 28 步\n耗时 0 分 07 秒\n成就 · 守夜人", legacy.summary());
+    }
+
     @Test
     void optionalPortalCanCompleteTheMap() {
         GameEngine game = new GameEngine();

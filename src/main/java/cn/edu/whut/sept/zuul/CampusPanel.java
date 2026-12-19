@@ -73,6 +73,11 @@ final class CampusPanel extends JPanel {
     /** 还未抵达的地点。 */
     private static final Color UNSEEN = new Color(0x9cb6cc);
 
+    /** 仅用于复现校园底图，和前往传送室时使用的会话随机源相互独立。 */
+    private static final long LANDSCAPE_SEED = 730L;
+    /** 画布的随机序列仅由 Swing 事件线程在重建缓存时使用。 */
+    private final Random landscapeRandom = new Random(LANDSCAPE_SEED);
+
     /** 本人最近收到的返回栈，末尾是上一站。 */
     private List<String> history = List.of();
     /** 提交经玩家确认的回退步数。 */
@@ -319,11 +324,12 @@ final class CampusPanel extends JPanel {
         int height = (int) (getHeight() / factor) + 1;
         g.setPaint(new GradientPaint(0, -20, new Color(0x08152e), 0, 130, new Color(0x456786)));
         g.fillRect(-edge, -height, edge * 3, height * 2);
-        Random random = new Random(730);
+        // 重建缓存前回到同一序列。窗口由大变小再恢复时，星星和树林仍在原处。
+        landscapeRandom.setSeed(LANDSCAPE_SEED);
         for (int i = 0; i < 210; i++) {
-            g.setColor(new Color(228, 241, 255, 50 + random.nextInt(160)));
-            int size = 1 + random.nextInt(2);
-            g.fillOval(random.nextInt(1200) - 200, random.nextInt(235) - 120, size, size);
+            g.setColor(new Color(228, 241, 255, 50 + landscapeRandom.nextInt(160)));
+            int size = 1 + landscapeRandom.nextInt(2);
+            g.fillOval(landscapeRandom.nextInt(1200) - 200, landscapeRandom.nextInt(235) - 120, size, size);
         }
         glow(g, 713, 36, 78, new Color(0xbedcfb), 100);
         g.setColor(new Color(0xffedc7));
@@ -335,7 +341,7 @@ final class CampusPanel extends JPanel {
             ridge.addPoint(-edge, 160);
             for (int x = -edge; x <= edge * 2 + 40; x += 37) {
                 int y = 95 + layer * 16 + (int) (Math.sin(x * 0.02 + layer) * 14);
-                ridge.addPoint(x, y - random.nextInt(20));
+                ridge.addPoint(x, y - landscapeRandom.nextInt(20));
             }
             ridge.addPoint(edge * 2, 160);
             g.setColor(new Color(new int[] {0x324c6d, 0x213b56, 0x112d41}[layer]));
@@ -344,20 +350,20 @@ final class CampusPanel extends JPanel {
         g.setPaint(new GradientPaint(0, 134, new Color(0x16394b), 0, 650, new Color(0x081b2b)));
         g.fillRect(-edge, 136, edge * 3, height * 2);
         for (int i = 0; i < 2800; i++) {
-            int x = random.nextInt(1400) - 300;
-            int y = random.nextInt(680) + 136;
-            g.setColor(new Color(100, 171, 158, random.nextInt(62)));
-            g.drawLine(x, y, x + random.nextInt(5) + 1, y - 1);
+            int x = landscapeRandom.nextInt(1400) - 300;
+            int y = landscapeRandom.nextInt(680) + 136;
+            g.setColor(new Color(100, 171, 158, landscapeRandom.nextInt(62)));
+            g.drawLine(x, y, x + landscapeRandom.nextInt(5) + 1, y - 1);
         }
         for (int x = -200; x <= 1000; x += 14) {
-            pine(g, x, 141 + random.nextInt(24), 23 + random.nextInt(39));
+            pine(g, x, 141 + landscapeRandom.nextInt(24), 23 + landscapeRandom.nextInt(39));
         }
         for (int[] grove : new int[][] {{0, 150}, {191, 134}, {390, 130}, {575, 142}, {775, 144},
                 {42, 309}, {178, 300}, {368, 320}, {639, 286}, {751, 300}, {-12, 415}, {402, 433},
                 {600, 393}, {735, 423}, {192, 512}, {364, 528}, {594, 506}, {769, 524}, {12, 579},
                 {191, 576}, {572, 572}, {759, 570}}) {
             for (int i = 0; i < 9; i++) {
-                pine(g, grove[0] + random.nextInt(64) - 24, grove[1] + i * 4, 30 + random.nextInt(39));
+                pine(g, grove[0] + landscapeRandom.nextInt(64) - 24, grove[1] + i * 4, 30 + landscapeRandom.nextInt(39));
             }
         }
         drawRoads(g);
