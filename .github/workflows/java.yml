@@ -95,6 +95,8 @@ jobs:
             target/surefire-reports/
             target/site/jacoco/
             target/coverage.txt
+            target/checkstyle-result.xml
+            target/spotbugsXml.xml
             target/apidocs/
             target/console.txt
             target/night-*.log
