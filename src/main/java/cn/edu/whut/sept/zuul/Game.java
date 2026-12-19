@@ -34,6 +34,9 @@ public final class Game {
     /**
      * 在主动退出或输入结束时停止循环。
      *
+     * <p>控制台只负责读写。包括地图、结算和存档在内的命令均交由
+     * {@link GameEngine#execute(String)} 分派，输入结束时不额外提交退出命令。</p>
+     *
      * @throws IOException 读取输入失败
      */
     public void play() throws IOException {
