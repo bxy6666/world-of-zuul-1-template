@@ -84,3 +84,26 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 | [#46](https://github.com/bxy6666/world-of-zuul-1-template/issues/46) | V20 恢复验收发现缺少背包的新版进度被当作纯历史旧档 | [2a9f0ca](https://github.com/bxy6666/world-of-zuul-1-template/commit/2a9f0ca) 保留已有剧情和旅程的异常数据。先复现原断言失败，再核对拒绝恢复后原 JSON 逐字未变，纯历史档仍可升级。 |
 
 [双端操作与结果](../testing/DAY05.md) · [关键截图](../screenshots/README.md) · [版本和任务](../../README.md#版本演进)
+
+## 2026-12-19 开发记录
+
+| 版本 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | PR |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| V21 / P21 | 85 | 267 / 37 | 205 | [e9d428f](https://github.com/bxy6666/world-of-zuul-1-template/commit/e9d428f) | [22eb668](https://github.com/bxy6666/world-of-zuul-1-template/commit/22eb668) | [#53](https://github.com/bxy6666/world-of-zuul-1-template/pull/53) |
+| V22 / P22 | 100 | 210 / 9 | 208 | [44cfecb](https://github.com/bxy6666/world-of-zuul-1-template/commit/44cfecb) | [17e693c](https://github.com/bxy6666/world-of-zuul-1-template/commit/17e693c) | [#56](https://github.com/bxy6666/world-of-zuul-1-template/pull/56) |
+| V23 / P23 | 130 | 125 / 21 | 211 | [cf99b8b](https://github.com/bxy6666/world-of-zuul-1-template/commit/cf99b8b) | [6bba945](https://github.com/bxy6666/world-of-zuul-1-template/commit/6bba945) | [#59](https://github.com/bxy6666/world-of-zuul-1-template/pull/59) |
+| V24 / P24 | 110 | 147 / 20 | 224 | [1cb32a9](https://github.com/bxy6666/world-of-zuul-1-template/commit/1cb32a9) | [b080877](https://github.com/bxy6666/world-of-zuul-1-template/commit/b080877) | [#63](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) |
+
+四个任务的估算合计 425 分钟。个人实际投入及修复用时未记录，暂不计算工时偏差。规模取相邻验收点间的 `git diff --numstat`，仅计 src 下的生产代码、测试和资源。V21 的起点是 `9464427`。表内测试数为各版完整套件，较 V20 的 194 项净增 30 项。四版都通过严格 Javadoc 检查，使用 Codex 辅助编码、测试、审查、截图与提交。
+
+| 记录 | 首次发现与原因 | 修改与回归结果 |
+| --- | --- | --- |
+| [#52](https://github.com/bxy6666/world-of-zuul-1-template/issues/52) | V21 地图边界测试中，10 项有 2 项断言失败、2 项错误。可达性遍历遗漏传送落点，探索分母随当前位置缩小。 | [007ce8a](https://github.com/bxy6666/world-of-zuul-1-template/commit/007ce8a)、[e9d428f](https://github.com/bxy6666/world-of-zuul-1-template/commit/e9d428f) 遍历传送候选并保留起始地图总数。单向路尽头的 2/1 改为 2/3，反向孤岛仍会被识别。 |
+| [#55](https://github.com/bxy6666/world-of-zuul-1-template/issues/55) | V22 跨进程测试中，损坏的二号档被再次保存，原位置 lab 变成 outside。 | [44cfecb](https://github.com/bxy6666/world-of-zuul-1-template/commit/44cfecb) 把检查和覆盖放在同一事务。复验二号档原文、位置和时间戳不变，三号档仍可写入。 |
+| [#58](https://github.com/bxy6666/world-of-zuul-1-template/issues/58) | V23 首次 Max/High 检查报告 1 条夜景重绘告警。每帧重建随机源，工具告警本身不足以证明画面有误。 | [cf99b8b](https://github.com/bxy6666/world-of-zuul-1-template/commit/cf99b8b) 复用生成器并在重绘时重置种子，缩放后还原画面的像素测试通过。高优先级告警降至 0。 |
+| [#61](https://github.com/bxy6666/world-of-zuul-1-template/issues/61) | V24 实机撤销选中后，门禁卡的单件操作仍然有效。 | [b0b0087](https://github.com/bxy6666/world-of-zuul-1-template/commit/b0b0087) 两列都无选择时清除详情并禁用单件操作，同时检查跨列切换。 |
+| [#62](https://github.com/bxy6666/world-of-zuul-1-template/issues/62) | V24 桌面与命令解析器对全角空格的判定不同，清空背包时没有弹出确认。 | [1cb32a9](https://github.com/bxy6666/world-of-zuul-1-template/commit/1cb32a9) 统一分词。输入 `drop　ALL` 后取消，物品与重量保持不变。 |
+
+前两次回归发现的问题都涉及重建状态。后续测试需同时核对操作结果和应当保留的数据，例如地图分母、未选存档的时间戳与取消操作前的背包内容。
+
+[实测与复验](../testing/DAY06.md) · [操作截图](../screenshots/README.md) · [分项提交及验证](../MERGES.md)
