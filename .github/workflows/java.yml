@@ -80,6 +80,9 @@ jobs:
           grep -F '还缺少工具箱' target/desktop-before.log
           grep -F '校园恢复供电' target/desktop-before.log
           grep -F 'PASS unreadable database retry' target/desktop-ui.log
+          grep -F 'PASS ground and bag' target/desktop-ui.log
+          grep -F 'PASS drop U+3000' target/desktop-ui.log
+          grep -F 'PASS minimum window' target/desktop-ui.log
           for log in target/desktop-ui.log target/desktop-after.log; do
             grep -F '已读取手动存档 · 配电室' "$log"
             grep -F '密码错误' "$log"
@@ -101,4 +104,5 @@ jobs:
             target/console.txt
             target/night-*.log
             target/desktop-*.log
+            target/desktop-images/
           retention-days: 30

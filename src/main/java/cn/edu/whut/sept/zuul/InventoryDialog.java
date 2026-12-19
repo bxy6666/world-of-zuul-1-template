@@ -193,6 +193,9 @@ final class InventoryDialog extends JDialog {
     /**
      * 选中一列后清除另一列的高亮。
      *
+     * <p>切换列表和主动取消都会产生空选择事件。前者应保留另一列的详情，
+     * 后者才将两个依赖物品的按钮一起禁用。</p>
+     *
      * @param active 本次选中的列表
      * @param other 另一列
      */
