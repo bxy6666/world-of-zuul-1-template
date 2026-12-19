@@ -203,6 +203,9 @@ public final class PositionStore {
     /**
      * 使用调用者的连接读取存档。
      *
+     * <p>空手动档返回空结果。已有手动档必须能完整恢复，不能使用自动档的
+     * 旧版迁移逻辑重新生成物品。保存前的检查和真正读档走同一条路径。</p>
+     *
      * @param connection 当前数据库连接
      * @param player 玩家名
      * @param map 当前地图
@@ -359,6 +362,9 @@ public final class PositionStore {
     /**
      * 仅在目标为空或能正常恢复时覆盖手动档。
      *
+     * <p>桌面摘要可能过期，控制台也能直接发送保存命令。这里在同一事务
+     * 内读取目标槽位并写入，不依赖窗口状态，也不会因旁边的坏档拒绝保存。</p>
+     *
      * @param slot 手动档编号
      * @param next 待写入的玩家进度
      * @param map 当前地图
@@ -368,6 +374,7 @@ public final class PositionStore {
         try (Connection connection = DriverManager.getConnection(jdbcUrl)) {
             connection.setAutoCommit(false);
             try {
+                // 读取仅用于验证旧数据。实际写入的始终是调用者刚确认的玩家快照。
                 restore(connection, next.name(), map, slot);
                 write(connection, next.name(), next.room().id(), encode(next), slot);
                 connection.commit();

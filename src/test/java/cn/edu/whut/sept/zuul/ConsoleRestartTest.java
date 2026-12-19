@@ -15,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** 通过真正的控制台入口重启游戏，避免同一进程的缓存掩盖落盘问题。 */
 class ConsoleRestartTest {
+    /** 在含中文和空格的路径上验证完整退出后重新启动的读取结果。 */
     @Test
     void overwritingOneSlotKeepsAutoAndSiblingDistinctAcrossProcesses(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("校园 进度.db");
@@ -40,6 +41,7 @@ class ConsoleRestartTest {
         assertTrue(restored.state().player().inventory().bag().isEmpty());
     }
 
+    /** 损坏二号档后尝试覆盖，再写入三号档并检查原始内容及时间戳。 */
     @Test
     void unreadableSlotSurvivesConsoleSaveAndOtherSlotsStillWork(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("damaged.db");
