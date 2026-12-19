@@ -6,7 +6,10 @@ import java.util.regex.Pattern;
 
 /** 纯文本解析器，不持有输入流，保留大小写和全部参数。 */
 public final class Parser {
-    /** 与命令注册时的空白判定一致。 */
+    /**
+     * 按 {@link Character#isWhitespace(int)} 识别空白。
+     * 与 {@link String#strip()} 共用判定规则，避免同一个字符在行首和词间表现不同。
+     */
     private static final Pattern SPACE = Pattern.compile("\\p{javaWhitespace}+");
     /** 当前引擎使用的注册表。 */
     private final CommandRegistry commands;
@@ -22,6 +25,9 @@ public final class Parser {
 
     /**
      * 拆分一行输入。多余的参数由每个命令自行校验。
+     *
+     * <p>保留参数的原始大小写。无论从控制台还是桌面输入，命令词都先经过
+     * {@link CommandRegistry#isCommand(String)}，未注册的词不会发给业务处理器。</p>
      *
      * @param line 输入行，null 视作空行
      * @return 首词及全部参数
