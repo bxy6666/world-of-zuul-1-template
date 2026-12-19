@@ -30,8 +30,19 @@ public final class Parser {
         if (line == null || line.isBlank()) {
             return new Command(null, List.of());
         }
-        String[] words = SPACE.split(line.strip());
+        String[] words = words(line);
         String name = commands.isCommand(words[0]) ? words[0] : null;
         return new Command(name, Arrays.asList(words).subList(1, words.length));
+    }
+
+    /**
+     * 让桌面确认和引擎执行按相同的空白字符划分单词，包括中文输入法的全角空格。
+     * 此处保留大小写，命令词和物品名称分别按各自的规则匹配。
+     *
+     * @param line 非空引用的原始输入
+     * @return 去掉首尾空白后得到的词序列，空白行产生一个空字符串
+     */
+    static String[] words(String line) {
+        return SPACE.split(line.strip());
     }
 }
