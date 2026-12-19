@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -49,8 +49,13 @@ public final class CampusMap {
         if (start == null) {
             throw new IllegalArgumentException("地图起点不存在 " + startId);
         }
-        checkReachability();
-        rooms.values().forEach(Room::seal);
+        List<Room> campus = reachableFrom(start);
+        if (campus.size() != rooms.size()) {
+            Set<Room> missing = new LinkedHashSet<>(rooms.values());
+            missing.removeAll(campus);
+            throw new IllegalArgumentException("从起点无法到达房间 " + missing.iterator().next().id());
+        }
+        campus.forEach(room -> room.seal(campus));
     }
 
     /**
@@ -222,26 +227,25 @@ public final class CampusMap {
         }
     }
 
-    /** 沿有向出口广度优先遍历。按标识判重，使往返路径不会造成死循环。 */
-    private void checkReachability() {
-        Set<String> visited = new HashSet<>();
+    /**
+     * 从指定房间按广度优先顺序遍历普通出口和传送落点。
+     *
+     * @param start 遍历起点
+     * @return 按首次到达顺序排列的只读目录
+     */
+    static List<Room> reachableFrom(Room start) {
+        Set<Room> visited = new LinkedHashSet<>();
         ArrayDeque<Room> pending = new ArrayDeque<>();
-        visited.add(start.id());
+        visited.add(start);
         pending.add(start);
         while (!pending.isEmpty()) {
-            Room current = pending.removeFirst();
-            for (String direction : current.directions()) {
-                Room next = current.getExit(direction);
-                if (visited.add(next.id())) {
+            for (Room next : pending.removeFirst().neighbors()) {
+                if (visited.add(next)) {
                     pending.addLast(next);
                 }
             }
         }
-        for (String id : byId.keySet()) {
-            if (!visited.contains(id)) {
-                throw new IllegalArgumentException("从起点无法到达房间 " + id);
-            }
-        }
+        return List.copyOf(visited);
     }
 
     /**
