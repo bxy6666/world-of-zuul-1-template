@@ -18,10 +18,15 @@ import java.util.function.Predicate;
 import javax.imageio.ImageIO;
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.JViewport;
 import javax.swing.RootPaneContainer;
 import javax.swing.SwingUtilities;
 
-/** 在真实的本地 Swing 会话中只点击按钮，保存时只绘制组件内容。 */
+/** 通过 Swing 的真实按钮、输入框和双列清单操作本地会话。截图只绘制组件内容。 */
 public final class SoloProbe {
     private static final String NAME = "小林";
     private static Path out;
@@ -102,6 +107,8 @@ public final class SoloProbe {
         action("北 ↑", "pub");
         action("东 →", "outside");
         action("东 →", "theater");
+        inventorySelection();
+        cancelDropAll();
         action("拾取笔记", "theater");
         action("阅读笔记", "theater");
         action("北 ↑", "library");
@@ -176,6 +183,7 @@ public final class SoloProbe {
         click(CampusWindow.class, "通关结算");
         click(JDialog.class, "继续探索");
         await(() -> window(JDialog.class) == null, "review ending");
+        setLargeFont(complete);
         close(CampusWindow.class);
         menu(true);
         click(SoloMenu.class, "新游戏");
@@ -185,7 +193,134 @@ public final class SoloProbe {
                 "Fresh start has old state");
         check(restarted.saves().slots().get(0).occupied()
                 && restarted.saves().slots().get(0).room().equals("配电室"), "Reset removed manual progress");
+        verifyCompactView(restarted);
         close(CampusWindow.class);
+    }
+
+    /** 在阶梯教室同时具备地面的笔记和背包中的门禁卡。验证切换列和清除选择时的按钮状态。 */
+    private static void inventorySelection() throws Exception {
+        click(CampusWindow.class, "背包");
+        await(() -> window(InventoryDialog.class) != null, "open inventory");
+        edt(() -> {
+            Window root = window(InventoryDialog.class);
+            // 即使随机饼干与笔记同时出现，也为最长一行留足宽度。
+            root.setSize(860, root.getHeight());
+            root.validate();
+            root.setLocationRelativeTo(null);
+            JList<?> ground = itemList(root, "地面物品");
+            JList<?> bag = itemList(root, "随身背包");
+            selectItem(ground, "notebook");
+            check(button(InventoryDialog.class, "拾取").isEnabled(), "Cannot pick up the selected notebook");
+            ground.clearSelection();
+            checkNoSelection(root);
+            selectItem(ground, "notebook");
+            selectItem(bag, "keycard");
+            check(ground.isSelectionEmpty() && button(InventoryDialog.class, "放下").isEnabled()
+                    && button(InventoryDialog.class, "使用").isEnabled(), "Selection did not switch to keycard");
+            return null;
+        });
+        shot(InventoryDialog.class, "11-keycard-selected");
+        edt(() -> {
+            Window root = window(InventoryDialog.class);
+            itemList(root, "随身背包").clearSelection();
+            checkNoSelection(root);
+            return null;
+        });
+        shot(InventoryDialog.class, "12-selection-cleared");
+        click(InventoryDialog.class, "返回地图");
+        await(() -> window(InventoryDialog.class) == null, "close inventory");
+        System.out.println("PASS ground and bag deselection, cross-column selection and disabled actions.");
+    }
+
+    private static JList<?> itemList(Window root, String name) {
+        return (JList<?>) find(root, c -> c instanceof JList<?> && name.equals(c.getName()) && c.isShowing());
+    }
+
+    /** 随机生成的饼干可能改变列表顺序，按物品标识定位。 */
+    private static void selectItem(JList<?> list, String name) {
+        for (int i = 0; i < list.getModel().getSize(); i++) {
+            if (list.getModel().getElementAt(i) instanceof Item item && name.equals(item.name())) {
+                list.setSelectedIndex(i);
+                return;
+            }
+        }
+        throw new AssertionError("Missing item " + name);
+    }
+
+    private static void checkNoSelection(Window root) {
+        JButton pickup = button(InventoryDialog.class, "拾取");
+        JButton use = button(InventoryDialog.class, "使用");
+        check(pickup != null && !pickup.isEnabled() && use != null && !use.isEnabled(),
+                "Transfer and use must be disabled after clearing a selection");
+        check(find(root, c -> c instanceof JLabel label && "选择物品查看详情".equals(label.getText())
+                && label.isShowing()) != null, "Stale item details");
+    }
+
+    /** 中文全角空格与英文大写参数也应触发确认。取消后再请求一帧，核对引擎实际保留的背包。 */
+    private static void cancelDropAll() throws Exception {
+        GameSnapshot before = edt(SoloProbe::view);
+        check(!before.inventory().carried().isEmpty(), "Drop confirmation requires a nonempty bag");
+        edt(() -> {
+            commandField().setText("drop\u3000ALL");
+            return null;
+        });
+        click(CampusWindow.class, "发送");
+        await(() -> window(JDialog.class) instanceof JDialog dialog && "确认放下".equals(dialog.getTitle()),
+                "confirmation for drop with a full-width space");
+        shot(JDialog.class, "13-drop-confirm");
+        click(JDialog.class, "取消");
+        await(() -> window(JDialog.class) == null, "cancel drop");
+        check(edt(SoloProbe::view) == before, "Cancel dispatched a drop");
+        GameSnapshot after = action("任务", "theater");
+        sameProgress(before, after, "Cancel drop all");
+        check(after.message().contains("停电之夜"), "Expected quest response after cancellation");
+        System.out.println("PASS drop U+3000 ALL confirmation and unchanged inventory after cancellation.");
+    }
+
+    private static JTextField commandField() {
+        return (JTextField) find(window(CampusWindow.class), c -> c instanceof JTextField && c.isShowing());
+    }
+
+    /** 在通关后切换字号，下一次从菜单开新游戏时仍应保留设置。 */
+    private static void setLargeFont(GameSnapshot before) throws Exception {
+        click(CampusWindow.class, "存档");
+        click(SaveDialog.class, "18");
+        GameSnapshot changed = next(before, "control");
+        check(changed.saves().fontSize() == 18, "Font size not saved");
+        sameProgress(before, changed, "Font change");
+        click(SaveDialog.class, "返回地图");
+        await(() -> window(SaveDialog.class) == null, "return after font change");
+    }
+
+    /** 缩到窗口允许的最小尺寸，核对持久化字号、中文开场提示，再实际提交任务查询。 */
+    private static void verifyCompactView(GameSnapshot before) throws Exception {
+        check(before.saves().fontSize() == 18, "New game lost the chosen font size");
+        edt(() -> {
+            Window root = window(CampusWindow.class);
+            root.setSize(root.getMinimumSize());
+            root.validate();
+            root.setLocationRelativeTo(null);
+            return null;
+        });
+        shot(CampusWindow.class, "14-minimum-font-18");
+        GameSnapshot reply = action("任务", "outside");
+        sameProgress(before, reply, "Compact view quest");
+        check(reply.message().contains("值班员"), "Missing Chinese feedback at minimum size");
+        edt(() -> {
+            Window root = window(CampusWindow.class);
+            JTextArea log = (JTextArea) find(root, c -> c instanceof JTextArea && c.isShowing());
+            check(root.getSize().equals(root.getMinimumSize()), "Window did not reach minimum size");
+            check(log.getFont().getSize() == 18 && commandField().getFont().getSize() == 18,
+                    "Log and input must both use size 18");
+            check(log.getParent() instanceof JViewport viewport
+                    && viewport.getExtentSize().height >= log.getFontMetrics(log.getFont()).getHeight()
+                    && log.getText().contains(reply.message()), "Feedback area cannot show a full line");
+            check(commandField().getVisibleRect().width > 0 && commandField().getVisibleRect().height > 0
+                    && button(CampusWindow.class, "发送").getVisibleRect().width > 0, "Command controls clipped");
+            System.out.println("PASS minimum window " + root.getWidth() + "x" + root.getHeight()
+                    + ", size 18 input and Chinese feedback.");
+            return null;
+        });
     }
 
     /** 把应用自身的窗口内容区设为固定的逻辑尺寸，截取包含反馈区的大地图。 */
