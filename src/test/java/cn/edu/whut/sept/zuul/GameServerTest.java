@@ -147,6 +147,45 @@ class GameServerTest {
     }
 
     /**
+     * 两个窗口先后发出拾取请求，位置共享，物品和手动进度各自保存。
+     * 先发两条命令再消费回执，避免人为规定服务器处理次序。
+     *
+     * @throws Exception 真实回环连接或存档失败
+     */
+    @Test
+    void overlappingPickupAndSaveStayPrivateAfterReconnect() throws Exception {
+        Map<String, String> both = Map.of("alice", "outside", "bob", "outside");
+        try (GameServer server = startServer(); Client alice = new Client(server.port(), "alice")) {
+            alice.expect("outside", Map.of("alice", "outside"));
+            try (Client bob = new Client(server.port(), "bob")) {
+                alice.expect("outside", both);
+                bob.expect("outside", both);
+                alice.send("take lamp");
+                bob.send("take lamp");
+                for (Client client : List.of(alice, bob)) {
+                    var items = client.expect("outside", both).inventory();
+                    assertEquals(List.of("lamp"), items.carried().stream().map(Item::name).toList());
+                    assertFalse(items.ground().stream().anyMatch(item -> item.name().equals("lamp")));
+                }
+                alice.send("save 2");
+                bob.send("drop lamp");
+                assertTrue(alice.expect("outside", both).saves().slots().get(1).occupied());
+                assertTrue(bob.expect("outside", both).inventory().carried().isEmpty());
+            }
+            alice.expect("outside", Map.of("alice", "outside"));
+            try (Client returned = new Client(server.port(), "bob")) {
+                GameSnapshot owner = alice.expect("outside", both);
+                GameSnapshot guest = returned.expect("outside", both);
+                assertEquals(1, owner.inventory().carried().size());
+                assertTrue(guest.inventory().carried().isEmpty());
+                assertFalse(guest.saves().slots().get(1).occupied());
+                assertEquals(1, guest.inventory().ground().stream()
+                        .filter(item -> item.name().equals("lamp")).count());
+            }
+        }
+    }
+
+    /**
      * 在操作系统分配的端口上启动独立服务器。
      *
      * @return 已启动的服务器，由测试的资源块负责关闭
