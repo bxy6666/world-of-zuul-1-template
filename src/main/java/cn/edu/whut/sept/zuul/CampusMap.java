@@ -55,6 +55,7 @@ public final class CampusMap {
             missing.removeAll(campus);
             throw new IllegalArgumentException("从起点无法到达房间 " + missing.iterator().next().id());
         }
+        // 等所有房间通过验证再锁定，避免把部分地图作为完整目录交给玩家。
         campus.forEach(room -> room.seal(campus));
     }
 
@@ -229,6 +230,9 @@ public final class CampusMap {
 
     /**
      * 从指定房间按广度优先顺序遍历普通出口和传送落点。
+     *
+     * <p>入队时判重，闭环与多条路径汇合都只处理一次。此处仅验证拓扑，
+     * 玩家当前是否有权进入要在执行移动命令时按任务状态判断。</p>
      *
      * @param start 遍历起点
      * @return 按首次到达顺序排列的只读目录
