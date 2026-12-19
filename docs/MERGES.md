@@ -6,12 +6,16 @@
 
 以 [V20 的任务 #47](https://github.com/bxy6666/world-of-zuul-1-template/issues/47) 为例，进入 [PR #48](https://github.com/bxy6666/world-of-zuul-1-template/pull/48) 可见 Merged，点 [Commits](https://github.com/bxy6666/world-of-zuul-1-template/pull/48/commits) 查看全部十次分项提交。打开 [e6c3762](https://github.com/bxy6666/world-of-zuul-1-template/commit/e6c3762cd459b21ab167f8a1539e7ad744005ef5)，页面的 **2 parents** 分别指向合并前的 master 和功能分支最后一次提交。该提交通过了 [Java 17 验证](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50207460914)，标签为 v0.8.0。
 
-## V01–V20 与同期流程调整的合并记录
+## V01–V24 与同期流程调整的合并记录
 
-点版本编号打开任务，点分项数量查阅中间提交。父 1 是合并前的主线，父 2 是源分支最后一次提交。20 个版本各保留一条分支。5 条已合并的流程分支已清理，表中原分支名指向父 2 的代码快照。V01–V03 尚未启用 Actions。
+点版本编号打开任务，点分项数量查阅中间提交。父 1 是合并前的主线，父 2 是源分支最后一次提交。24 个版本各保留一条分支。5 条已合并的流程分支已清理，表中原分支名指向父 2 的代码快照。V01–V03 尚未启用 Actions。
 
 | 任务 | 源分支 | 分项 | PR | 父 1 | 父 2 | Merge | CI | 标签 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [V24](https://github.com/bxy6666/world-of-zuul-1-template/issues/60) | [release/v24-candidate](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v24-candidate) | [10 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/63/commits) | [#63](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) | [095effe](https://github.com/bxy6666/world-of-zuul-1-template/commit/095effef1756e295169119483ddb645a66db1cf9) | [分支末次](https://github.com/bxy6666/world-of-zuul-1-template/pull/63/commits) | **[标签首条](https://github.com/bxy6666/world-of-zuul-1-template/commits/v0.9.0/)** | [构建记录](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) | [v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0) |
+| [V23](https://github.com/bxy6666/world-of-zuul-1-template/issues/57) | [quality/v23-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/quality/v23-verification) | [7 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/59/commits) | [#59](https://github.com/bxy6666/world-of-zuul-1-template/pull/59) | [64d7d1c](https://github.com/bxy6666/world-of-zuul-1-template/commit/64d7d1c0c73e3da750ea5d54d793fa7dd80049ce) | [8302704](https://github.com/bxy6666/world-of-zuul-1-template/commit/8302704b4b297ab96e7e45323491a604c8a54be4) | **[095effe](https://github.com/bxy6666/world-of-zuul-1-template/commit/095effef1756e295169119483ddb645a66db1cf9)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451279873) | [v0.9.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0-dev.3) |
+| [V22](https://github.com/bxy6666/world-of-zuul-1-template/issues/54) | [test/v22-save-restart](https://github.com/bxy6666/world-of-zuul-1-template/tree/test/v22-save-restart) | [4 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/56/commits) | [#56](https://github.com/bxy6666/world-of-zuul-1-template/pull/56) | [408dbcc](https://github.com/bxy6666/world-of-zuul-1-template/commit/408dbcc340d660f2bc627623b86443cd5da032ff) | [17e693c](https://github.com/bxy6666/world-of-zuul-1-template/commit/17e693cb3ae43fac832a3642d57f0c35a4ed69b9) | **[64d7d1c](https://github.com/bxy6666/world-of-zuul-1-template/commit/64d7d1c0c73e3da750ea5d54d793fa7dd80049ce)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50448181501) | [v0.9.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0-dev.2) |
+| [V21](https://github.com/bxy6666/world-of-zuul-1-template/issues/51) | [test/v21-map-boundaries](https://github.com/bxy6666/world-of-zuul-1-template/tree/test/v21-map-boundaries) | [4 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/53/commits) | [#53](https://github.com/bxy6666/world-of-zuul-1-template/pull/53) | [9464427](https://github.com/bxy6666/world-of-zuul-1-template/commit/94644274c278a625ca960cbc41bfc5c5b71967da) | [22eb668](https://github.com/bxy6666/world-of-zuul-1-template/commit/22eb66863512772bc4666290e0c043ea2c799b13) | **[408dbcc](https://github.com/bxy6666/world-of-zuul-1-template/commit/408dbcc340d660f2bc627623b86443cd5da032ff)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50446632999) | [v0.9.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0-dev.1) |
 | 流程 | [docs/merge-history](https://github.com/bxy6666/world-of-zuul-1-template/tree/297561825e981d3a74f511bfe546d383139d3d5f) | [3 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/50/commits) | [#50](https://github.com/bxy6666/world-of-zuul-1-template/pull/50) | [e6c3762](https://github.com/bxy6666/world-of-zuul-1-template/commit/e6c3762cd459b21ab167f8a1539e7ad744005ef5) | [2975618](https://github.com/bxy6666/world-of-zuul-1-template/commit/297561825e981d3a74f511bfe546d383139d3d5f) | **[89aff62](https://github.com/bxy6666/world-of-zuul-1-template/commit/89aff6253188da60417b7b9bafa45732b5057d2e)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50209142178) | — |
 | [V20](https://github.com/bxy6666/world-of-zuul-1-template/issues/47) | [feature/v20-solo-desktop](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v20-solo-desktop) | [10 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/48/commits) | [#48](https://github.com/bxy6666/world-of-zuul-1-template/pull/48) | [0510466](https://github.com/bxy6666/world-of-zuul-1-template/commit/0510466904a2636c1254a6244bc502e3f785ede8) | [517ad5e](https://github.com/bxy6666/world-of-zuul-1-template/commit/517ad5e2328940661eb0879160cf45b5fcd5c5a5) | **[e6c3762](https://github.com/bxy6666/world-of-zuul-1-template/commit/e6c3762cd459b21ab167f8a1539e7ad744005ef5)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50207460914) | [v0.8.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0) |
 | [V19](https://github.com/bxy6666/world-of-zuul-1-template/issues/43) | [feature/v19-save-slots](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v19-save-slots) | [8 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/45/commits) | [#45](https://github.com/bxy6666/world-of-zuul-1-template/pull/45) | [5146d06](https://github.com/bxy6666/world-of-zuul-1-template/commit/5146d06398e5aeb81ed3765e21dd6b3850a46185) | [ab7edeb](https://github.com/bxy6666/world-of-zuul-1-template/commit/ab7edeb592e9ad6931dd3d3de7148ae03e08f17a) | **[0510466](https://github.com/bxy6666/world-of-zuul-1-template/commit/0510466904a2636c1254a6244bc502e3f785ede8)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50205470973) | [v0.8.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0-dev.3) |
@@ -37,6 +41,55 @@
 | [V03](https://github.com/bxy6666/world-of-zuul-1-template/issues/5) | [build/v03-maven-setup](https://github.com/bxy6666/world-of-zuul-1-template/tree/build/v03-maven-setup) | [2 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/6/commits) | [#6](https://github.com/bxy6666/world-of-zuul-1-template/pull/6) | [b85943e](https://github.com/bxy6666/world-of-zuul-1-template/commit/b85943efeabe9b0c327abfebcc5dc51371c4d2dc) | [3814622](https://github.com/bxy6666/world-of-zuul-1-template/commit/38146228856cf92abe55af1554fd3af3084ad810) | **[32d6070](https://github.com/bxy6666/world-of-zuul-1-template/commit/32d6070f1ebd4f1ec27829a870ece793473b8b17)** | 未启用 | [v0.1.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0-dev.3) |
 | [V02](https://github.com/bxy6666/world-of-zuul-1-template/issues/3) | [docs/v02-original-analysis](https://github.com/bxy6666/world-of-zuul-1-template/tree/docs/v02-original-analysis) | [1 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/4/commits) | [#4](https://github.com/bxy6666/world-of-zuul-1-template/pull/4) | [9180a0d](https://github.com/bxy6666/world-of-zuul-1-template/commit/9180a0dd230d82a2d8806b11f2f8ed6cdfdffe8a) | [7674e5e](https://github.com/bxy6666/world-of-zuul-1-template/commit/7674e5ebbdecad1f32057ec81819b3d4586af757) | **[b85943e](https://github.com/bxy6666/world-of-zuul-1-template/commit/b85943efeabe9b0c327abfebcc5dc51371c4d2dc)** | 未启用 | [v0.1.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0-dev.2) |
 | [V01](https://github.com/bxy6666/world-of-zuul-1-template/issues/1) | [docs/v01-project-initialization](https://github.com/bxy6666/world-of-zuul-1-template/tree/docs/v01-project-initialization) | [2 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/2/commits) | [#2](https://github.com/bxy6666/world-of-zuul-1-template/pull/2) | [9c68839](https://github.com/bxy6666/world-of-zuul-1-template/commit/9c688399fe804257567817fe9840b65fcbd81d23) | [b09db1d](https://github.com/bxy6666/world-of-zuul-1-template/commit/b09db1d8d0d4193398b46fae1cd8d10a6d331af3) | **[9180a0d](https://github.com/bxy6666/world-of-zuul-1-template/commit/9180a0dd230d82a2d8806b11f2f8ed6cdfdffe8a)** | 未启用 | [v0.1.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0-dev.1) |
+
+## 第六日的推送与验证
+
+V24 的索引与代码在同一条分支合并。由 [PR #63](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) 查看合并提交、两条父提交和主线构建，或打开 [v0.9.0 的提交记录](https://github.com/bxy6666/world-of-zuul-1-template/commits/v0.9.0/) 核对首条记录。各版测试数为全套结果。[复验方法](testing/DAY06.md)
+
+### V21 · 205 项测试通过 · [PR 检查](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50446546365)
+
+| 提交 | 分项任务 | 推送检查 |
+| --- | --- | --- |
+| [007ce8a](https://github.com/bxy6666/world-of-zuul-1-template/commit/007ce8a36e3ed809e2505d0b98e5399ec960381e) | fix(map): 遍历全部传送落点并保留有向孤岛诊断 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50443447885) |
+| [e9d428f](https://github.com/bxy6666/world-of-zuul-1-template/commit/e9d428ffb6b363f85d37d96dd72f568ba7b49f7c) | fix(journey): 到达单向路尽头后沿用整张地图的探索总数 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50444082842) |
+| [81d73d0](https://github.com/bxy6666/world-of-zuul-1-template/commit/81d73d08f717e4d0407a3b773df190ee85b2bae3) | test(inventory): 覆盖满载增重、同名物品和饼干写入失败后重试 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50444687235) |
+| [22eb668](https://github.com/bxy6666/world-of-zuul-1-template/commit/22eb66863512772bc4666290e0c043ea2c799b13) | docs(map): 标注传送候选、按图计数与运行时门禁的边界 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50445501402) |
+
+### V22 · 208 项测试通过 · [PR 检查](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50448092093)
+
+| 提交 | 分项任务 | 推送检查 |
+| --- | --- | --- |
+| [23abcc1](https://github.com/bxy6666/world-of-zuul-1-template/commit/23abcc12d6974e3b8a43dfe6815ccbc67cfa73a9) | test(storage): 跨 JVM 核对自动档、覆盖存档和独立字号 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50447663632) |
+| [44cfecb](https://github.com/bxy6666/world-of-zuul-1-template/commit/44cfecb116df55bee113e9d46449a42abd90bc3e) | fix(storage): 在同一事务中验证并更新手动档，拒绝覆盖异常进度 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50447963730) |
+| [447b8c8](https://github.com/bxy6666/world-of-zuul-1-template/commit/447b8c84c74c426efcfc6866e2140f9a722715dd) | test(socket): 通过双连接验证并行拾取和重连后的个人存档隔离 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50448003802) |
+| [17e693c](https://github.com/bxy6666/world-of-zuul-1-template/commit/17e693cb3ae43fac832a3642d57f0c35a4ed69b9) | docs(storage): 标注旧档迁移、事务边界和跨进程验证条件 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50448015665) |
+
+### V23 · 211 项测试通过 · [PR 检查](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451140062)
+
+| 提交 | 分项任务 | 推送检查 |
+| --- | --- | --- |
+| [f10aedf](https://github.com/bxy6666/world-of-zuul-1-template/commit/f10aedfcaba692be8e42058d931c51c285119433) | ci(coverage): 按核心、业务和全项目统计 JaCoCo 结果并校验三项门槛 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50448497321) |
+| [cf99b8b](https://github.com/bxy6666/world-of-zuul-1-template/commit/cf99b8b46961da545f3229a7c9929ad76af92cd3) | fix(map): 复用夜景随机源并验证缩放还原像素和地标命中 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50450787418) |
+| [1dd7ce0](https://github.com/bxy6666/world-of-zuul-1-template/commit/1dd7ce05f23986c8d85d6d6b03cbf2127ac45a40) | fix(score): 结算与地图共用探索分母，兼容无总数字段的旧成绩 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50450860780) |
+| [0b7ed0c](https://github.com/bxy6666/world-of-zuul-1-template/commit/0b7ed0c52fc496ff9bf7e4058f3176d5f46ae4bc) | fix(storage): 建目录前排除无父路径的数据库目标 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50450874491) |
+| [0a68ac3](https://github.com/bxy6666/world-of-zuul-1-template/commit/0a68ac3ab81a1f10d198b5ed5a33853dbba496f7) | ci(quality): 检查源码与测试风格，阻断高优先级 SpotBugs 问题 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451054694) |
+| [6bba945](https://github.com/bxy6666/world-of-zuul-1-template/commit/6bba945e5b99810652ac82792ffcf8339f4a7e2f) | docs(java): 补充原版交互分派、旧成绩读取和画布缓存重建注释 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451073577) |
+| [8302704](https://github.com/bxy6666/world-of-zuul-1-template/commit/8302704b4b297ab96e7e45323491a604c8a54be4) | docs(quality): 记录分层覆盖口径和静态分析复验命令 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451133060) |
+
+### V24 · 224 项测试通过 · [PR 检查](https://github.com/bxy6666/world-of-zuul-1-template/pull/63/checks)
+
+| 提交 | 分项任务 | 推送检查 |
+| --- | --- | --- |
+| [b0b0087](https://github.com/bxy6666/world-of-zuul-1-template/commit/b0b00877334747f5067a1a8ac138aef34980ef66) | fix(inventory): 取消选择后复位背包详情并禁用失效操作 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451530336) |
+| [1cb32a9](https://github.com/bxy6666/world-of-zuul-1-template/commit/1cb32a9d604ae0c82d601746255cbc3d49ca64f9) | fix(desktop): 统一输入分词，使用全角空格清空背包也需确认 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451698466) |
+| [b080877](https://github.com/bxy6666/world-of-zuul-1-template/commit/b0808778aa4333255737797eadc142a9a63ea320) | docs(parser): 说明原版命令解析的空白判定和列表事件顺序 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451895558) |
+| [699b42b](https://github.com/bxy6666/world-of-zuul-1-template/commit/699b42bfc7588492174bf18c3bf02519a300bee6) | test(desktop): 复验取消清空、双列切换和 18 号字最小窗口 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451917032) |
+| [fd8e364](https://github.com/bxy6666/world-of-zuul-1-template/commit/fd8e364f8a4c74f5e02d1d6b0d5bcd21d0319dd7) | build(candidate): 打包三个 Windows 入口并从中文目录解压重启通关 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50452033676) |
+| [dab4a10](https://github.com/bxy6666/world-of-zuul-1-template/commit/dab4a1012cf464cbf8ec025fbb5e1961ba61cf83) | ci(candidate): 保存解压验收通过的 ZIP、校验值和两段进程日志 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50452141603) |
+| [b24e1b6](https://github.com/bxy6666/world-of-zuul-1-template/commit/b24e1b670a110b180222cc3fb069ecf7c1622124) | docs(desktop): 对照背包取消前后状态，留存清空确认、大字号与通关实机图 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50452624370) |
+| [1538b5a](https://github.com/bxy6666/world-of-zuul-1-template/commit/1538b5a51b037ea2e37c404629d41607ff6d2fcc) | docs(test): 记录四轮回归、覆盖率口径与候选包复验步骤 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50452727333) |
+| [8f5f9cf](https://github.com/bxy6666/world-of-zuul-1-template/commit/8f5f9cfe6c9d7825b9101e834777243fe4cb0d0c) | docs(psp): 关联四轮设计与标注提交，汇总源码变化和五项问题复验 | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50452910791) |
+| [末次提交](https://github.com/bxy6666/world-of-zuul-1-template/pull/63/commits) | 首页与第六日推送索引 | [PR 检查](https://github.com/bxy6666/world-of-zuul-1-template/pull/63/checks) |
 
 ## 第五日的推送与验证
 
@@ -95,8 +148,8 @@
 ```powershell
 git fetch origin --tags
 git log --first-parent --merges --format="%h %p %s" 9c68839..origin/master
-git log --graph --decorate --oneline 7191aa1..v0.8.0
-git show --no-patch --format="%H %P %s" "v0.8.0^{}"
+git log --graph --decorate --oneline 9464427..v0.9.0
+git show --no-patch --format="%H %P %s" "v0.9.0^{}"
 ```
 
 V17–V20 的合并标题以版本名开头。从 PR #50 起，合并标题统一以 `Merge pull request` 开头。后续记录可以从顶部的主分支提交和所有合并请求查看。
