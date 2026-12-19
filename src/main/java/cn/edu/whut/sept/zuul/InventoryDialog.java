@@ -45,7 +45,7 @@ final class InventoryDialog extends JDialog {
     /** 复用界面的一条命令入口。 */
     private final transient Consumer<String> send;
     /** 最近一次收到的物品视图。 */
-    private InventoryView items;
+    private transient InventoryView items;
 
     /**
      * 打开两份并列清单。
@@ -83,8 +83,9 @@ final class InventoryDialog extends JDialog {
         setContentPane(panel);
         ground.addListSelectionListener(event -> select(ground, bag));
         bag.addListSelectionListener(event -> select(bag, ground));
-        move.addActionListener(event -> transfer());
-        use.addActionListener(event -> send.accept(action(bag.getSelectedValue())));
+        move.addActionListener(event -> sendIfSelected(
+                transferCommand(ground.getSelectedValue(), bag.getSelectedValue())));
+        use.addActionListener(event -> sendIfSelected(action(bag.getSelectedValue())));
         clear.addActionListener(event -> send.accept("drop all"));
         recover.addActionListener(event -> recover());
         close.addActionListener(event -> dispose());
@@ -171,19 +172,29 @@ final class InventoryDialog extends JDialog {
                 + " / " + items.capacity() + " g");
         ground.setListData(items.ground().toArray(Item[]::new));
         bag.setListData(items.carried().toArray(Item[]::new));
-        selection.setText("选择物品查看详情");
-        preview.setText((items.ground().isEmpty() ? "地面没有物品" : "地面合计 " + Inventory.weight(items.ground())
-                + " g") + "    ·    " + (items.carried().isEmpty() ? "背包为空" : "已携带 " + items.carried().size() + " 件"));
+        clearDetails();
         feedback.setText(frame.message().lines().findFirst().orElse(""));
         feedback.setToolTipText(frame.message());
-        move.setEnabled(false);
-        use.setEnabled(false);
         clear.setEnabled(!items.carried().isEmpty());
         recover.setEnabled(!items.misplaced().isEmpty());
     }
 
+    /** 取消选择或收到新快照后，恢复两列总览，防止按钮继续指向上一次选中的物品。 */
+    private void clearDetails() {
+        selection.setText("选择物品查看详情");
+        preview.setText((items.ground().isEmpty() ? "地面没有物品" : "地面合计 " + Inventory.weight(items.ground())
+                + " g") + "    ·    " + (items.carried().isEmpty() ? "背包为空" : "已携带 " + items.carried().size() + " 件"));
+        move.setText("拾取");
+        use.setText("使用");
+        move.setEnabled(false);
+        use.setEnabled(false);
+    }
+
     /**
      * 选中一列后清除另一列的高亮。
+     *
+     * <p>切换列表和主动取消都会产生空选择事件。前者应保留另一列的详情，
+     * 后者才将两个依赖物品的按钮一起禁用。</p>
      *
      * @param active 本次选中的列表
      * @param other 另一列
@@ -191,9 +202,12 @@ final class InventoryDialog extends JDialog {
     private void select(JList<Item> active, JList<Item> other) {
         Item item = active.getSelectedValue();
         if (item == null) {
+            // 切换列表也会触发旧列的取消事件，只有两边都未选中时才恢复总览。
+            if (other.isSelectionEmpty()) {
+                clearDetails();
+            }
             return;
         }
-        // 清除另一列也会发出选择事件。上面的空值检查保护当前选择，避免相互清空。
         other.clearSelection();
         boolean carried = active == bag;
         selection.setText(item.details());
@@ -207,10 +221,13 @@ final class InventoryDialog extends JDialog {
     /**
      * 选中物品对应的使用命令。
      *
-     * @param item 玩家选中的物品
+     * @param item 当前背包选项，取消选择时为空
      * @return 可执行命令，空串表示没有直接操作
      */
-    private static String action(Item item) {
+    static String action(Item item) {
+        if (item == null) {
+            return "";
+        }
         return switch (item.name()) {
             case "cookie" -> "eat cookie";
             case "keycard", "toolkit", "notebook" -> "use " + item.name();
@@ -219,10 +236,29 @@ final class InventoryDialog extends JDialog {
         };
     }
 
-    /** 根据选择列决定转移方向。引擎可能因超重拒绝请求，收到确认后才刷新两列。 */
-    private void transfer() {
-        Item item = ground.getSelectedValue();
-        send.accept(item != null ? "take " + item.name() : "drop " + bag.getSelectedValue().name());
+    /**
+     * 根据点击时的两列选择决定转移方向。只有恰好一列选中物品时才允许转移。
+     *
+     * @param groundItem 地面选项，未选择时为空
+     * @param bagItem 背包选项，未选择时为空
+     * @return 拾取或放下命令，选择无效时返回空串
+     */
+    static String transferCommand(Item groundItem, Item bagItem) {
+        if (groundItem != null && bagItem == null) {
+            return "take " + groundItem.name();
+        }
+        return groundItem == null && bagItem != null ? "drop " + bagItem.name() : "";
+    }
+
+    /**
+     * 按钮事件到达前选择可能已经改变。没有可执行操作时，不提交空命令。
+     *
+     * @param command 按当前选择计算的命令
+     */
+    private void sendIfSelected(String command) {
+        if (!command.isEmpty()) {
+            send.accept(command);
+        }
     }
 
     /** 仅列出可以从别处找回的任务物品。 */

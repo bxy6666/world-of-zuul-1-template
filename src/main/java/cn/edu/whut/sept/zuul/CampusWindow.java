@@ -14,6 +14,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -285,9 +286,7 @@ public final class CampusWindow extends JFrame {
      */
     private void submit(String command) {
         if (!ended) {
-            if (command.matches("(?i)drop\\s+all") && javax.swing.JOptionPane.showConfirmDialog(
-                    inventory == null ? this : inventory, "将背包里的全部物品放在这里？", "确认放下",
-                    javax.swing.JOptionPane.OK_CANCEL_OPTION) != javax.swing.JOptionPane.OK_OPTION) {
+            if (dropsAll(command) && !confirmDropAll()) {
                 return;
             }
             int target = saveTarget(command);
@@ -308,13 +307,36 @@ public final class CampusWindow extends JFrame {
     }
 
     /**
+     * 仅在引擎将清空背包时询问。命令词区分大小写，物品名和保留字 all 不区分大小写。
+     *
+     * @param line 输入框或物品按钮提交的命令
+     * @return 是否将一次放下所有物品
+     */
+    static boolean dropsAll(String line) {
+        String[] words = Parser.words(line);
+        return words.length == 2 && "drop".equals(words[0]) && "all".equalsIgnoreCase(words[1]);
+    }
+
+    /**
+     * 将对话框放在实际操作窗口上。默认选中取消，关闭对话框也不发送命令。
+     *
+     * @return 仅显式点击确认时为真
+     */
+    private boolean confirmDropAll() {
+        String[] choices = {"确认放下", "取消"};
+        return JOptionPane.showOptionDialog(inventory == null ? this : inventory,
+                "将背包里的全部物品放在这里？", "确认放下", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.WARNING_MESSAGE, null, choices, choices[1]) == 0;
+    }
+
+    /**
      * 找到桌面输入将覆盖的手动档位。非法参数交回命令处理器提示用法。
      *
      * @param line 输入命令
      * @return 目标编号，无写入操作时为零
      */
     static int saveTarget(String line) {
-        String[] words = line.strip().split("\\p{javaWhitespace}+");
+        String[] words = Parser.words(line);
         if (!words[0].equals("save")) {
             return 0;
         }
