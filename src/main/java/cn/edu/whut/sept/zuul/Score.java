@@ -15,7 +15,10 @@ import java.util.Locale;
  */
 public record Score(int explored, long steps, long millis, List<String> awards, int total) {
     /**
-     * 固定成就清单。
+     * 固定成就清单和通关时的地图规模。
+     *
+     * <p>早期版本只支持十二场景的校园。反序列化旧成绩时，缺失的整数为零，
+     * 应按旧地图补全，不能套用新游戏的地图规模。</p>
      *
      * @param total 场景总数，早期校园存档无此字段时为零
      * @param explored 探访数

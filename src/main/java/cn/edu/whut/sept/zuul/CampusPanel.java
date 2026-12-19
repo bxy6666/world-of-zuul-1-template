@@ -73,8 +73,10 @@ final class CampusPanel extends JPanel {
     /** 还未抵达的地点。 */
     private static final Color UNSEEN = new Color(0x9cb6cc);
 
-    /** 每块画布的静态景物使用单独的序列，不消费游戏中的传送与物品随机数。 */
-    private final Random landscapeRandom = new Random(730);
+    /** 仅用于复现校园底图，和前往传送室时使用的会话随机源相互独立。 */
+    private static final long LANDSCAPE_SEED = 730L;
+    /** 画布的随机序列仅由 Swing 事件线程在重建缓存时使用。 */
+    private final Random landscapeRandom = new Random(LANDSCAPE_SEED);
 
     /** 本人最近收到的返回栈，末尾是上一站。 */
     private List<String> history = List.of();
@@ -322,7 +324,8 @@ final class CampusPanel extends JPanel {
         int height = (int) (getHeight() / factor) + 1;
         g.setPaint(new GradientPaint(0, -20, new Color(0x08152e), 0, 130, new Color(0x456786)));
         g.fillRect(-edge, -height, edge * 3, height * 2);
-        landscapeRandom.setSeed(730);
+        // 重建缓存前回到同一序列。窗口由大变小再恢复时，星星和树林仍在原处。
+        landscapeRandom.setSeed(LANDSCAPE_SEED);
         for (int i = 0; i < 210; i++) {
             g.setColor(new Color(228, 241, 255, 50 + landscapeRandom.nextInt(160)));
             int size = 1 + landscapeRandom.nextInt(2);

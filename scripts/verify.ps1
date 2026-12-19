@@ -15,6 +15,14 @@ try {
     $env:JAVA_HOME = $JdkHome
     & .\mvnw.cmd -B -ntp clean verify
     if ($LASTEXITCODE -ne 0) { throw 'Maven verification failed.' }
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        & python scripts/coverage.py
+    } elseif (Get-Command python3 -ErrorAction SilentlyContinue) {
+        & python3 scripts/coverage.py
+    } else {
+        throw 'Install Python 3 to verify the JaCoCo coverage thresholds.'
+    }
+    if ($LASTEXITCODE -ne 0) { throw 'Coverage verification failed.' }
     $jar = (Get-ChildItem -Path 'target/zuul-*.jar' -File).FullName
     $options = @('-classpath', $jar, '-quiet', '-private', '-Xdoclint:all', '-Werror', '-encoding', 'UTF-8',
         '-docencoding', 'UTF-8', '-charset', 'UTF-8', '-d', 'target/apidocs',

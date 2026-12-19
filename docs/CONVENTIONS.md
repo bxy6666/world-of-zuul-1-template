@@ -38,3 +38,32 @@ V06 起，`Parser` 接受一行文本，保留全部参数。`go` 要求一个�
 1. 在项目根目录运行 Windows 的 `.\mvnw.cmd clean verify` 或 Linux、macOS 的 `./mvnw clean verify`。
 2. 检查测试汇总和 `target/surefire-reports/` 中的失败详情。修复缺陷时保留能够重现问题的用例。
 3. 使用 `git diff --cached --check` 检查选定修改，确认未混入构建产物、运行中的数据库和本机专属路径。
+
+## 自动质量检查
+
+从仓库根目录运行。Windows 的 `scripts/verify.ps1` 依次执行 Maven、覆盖率门槛和严格 Javadoc。Linux 和 macOS 可用以下命令复验。覆盖率脚本使用 Python 3 标准库。
+
+```sh
+./mvnw -B -ntp clean verify
+python3 scripts/coverage.py
+javadoc -classpath "$(find target -maxdepth 1 -name 'zuul-*.jar' -print -quit)" \
+  -quiet -private -Xdoclint:all -Werror -encoding UTF-8 -docencoding UTF-8 -charset UTF-8 \
+  -d target/apidocs -sourcepath src/main/java -subpackages cn.edu.whut.sept.zuul
+```
+
+| 检查 | 范围和通过条件 | 本地结果 |
+| --- | --- | --- |
+| JUnit | 测试全部通过，覆盖命令、地图、存档、回环连接和离屏绘制 | `target/surefire-reports/` |
+| Checkstyle | 按[项目规则](../config/checkstyle.xml)检查生产与测试源码的命名、导入、花括号、控制流等，违规数为零 | `target/checkstyle-result.xml` |
+| SpotBugs | 以 Max 分析生产类，High 优先级问题为零。该门槛不表示没有中低优先级提示 | `target/spotbugsXml.xml` |
+| JaCoCo | 浏览逐行标记与未走到的分支。由[脚本](../scripts/coverage.py)核对下表的三个门槛 | `target/site/jacoco/index.html` |
+
+| 范围 | 源码口径 | 行覆盖率 | 分支覆盖率 |
+| --- | --- | --- | --- |
+| 核心 | 23 个源文件，包含解析、命令分派、会话引擎、房间、玩家、物品、剧情、任务、结算 | ≥ 90% | ≥ 80% |
+| 业务 | 核心加上 GameSnapshot、InventoryView、ManualSlot、PositionStore、SaveSchema 和 SaveView | ≥ 80% | 展示 |
+| 全项目 | 所有生产代码，包括入口、控制台、Socket 和 Swing | 展示 | 展示 |
+
+以 XML 中每个源文件的行号统计，内部类在同一源码行上只计一次。有可执行指令的行进入分母，至少执行一条指令计作覆盖。分支按已走到的选择数除以全部选择数。门槛使用取整前的计数比较。缺失报告或遗漏可执行源文件会失败。只有抽象方法的 GameCommand 没有可执行行。
+
+常规覆盖率只记录 Surefire 测试虚拟机实际执行的生产代码。外部 Java 进程的结果由断言和系统测试日志单独验证。工作区路径含中文时，代理和数据文件使用相对路径。代理仅复制到 target 供测试使用，不进入游戏包。CI 把各项结果保存在 java-verification 构件中。
