@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 验证连续撤回、传送落点和跨版本存档。 */
 class TravelTest {
+    /** 失败移动和查询不会入栈，连续返回也不能改变先前取得的历史快照。 */
     @Test
     void onlyRealMovesEnterTheStack() {
         GameEngine game = new GameEngine();
@@ -39,6 +40,7 @@ class TravelTest {
         assertEquals(2, saved.history().size());
     }
 
+    /** 回退写档失败时，当前位置和整条历史路线都必须保留。 */
     @Test
     void failedUndoPreservesTheWholeStack() {
         CampusMap map = CampusMap.standard();
@@ -49,6 +51,7 @@ class TravelTest {
         assertSame(player, game.state().player());
     }
 
+    /** 相同种子应重现同一组传送结果，四个普通落点均可到达，回退时跳过传送室。 */
     @Test
     void seededPortalOnlyChoosesOrdinaryDestinationsAndBackSkipsIt() {
         CampusMap map = CampusMap.standard();
@@ -72,6 +75,11 @@ class TravelTest {
         assertSame(map.start(), a.execute("back").room());
     }
 
+    /**
+     * 加载地图时拒绝无效传送配置，包括空列表、循环、未知房间和重复落点。
+     *
+     * @param targets 嵌入地图的候选落点 JSON 片段
+     */
     @ParameterizedTest
     @ValueSource(strings = {"[]", "null", "1", "[\"p\"]", "[\"a\"]", "[\"lost\"]", "[\"b\",\"b\"]"})
     void rejectsPortalLoopsMissingOrAmbiguousTargets(String targets) {
@@ -84,6 +92,12 @@ class TravelTest {
         assertThrows(IllegalArgumentException.class, () -> CampusMap.parse(new StringReader(data)));
     }
 
+    /**
+     * 旧版位置记录从空历史开始，传送落点和回退出栈结果都应在重启后保留。
+     *
+     * @param dir 旧版位置数据库的临时目录
+     * @throws Exception 创建旧表或重开迁移后的数据库失败
+     */
     @Test
     void migratesOldPositionThenRestoresAndPopsPersistedHistory(@TempDir Path dir) throws Exception {
         Path db = dir.resolve("campus.db");

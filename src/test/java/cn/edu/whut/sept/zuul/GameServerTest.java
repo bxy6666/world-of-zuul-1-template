@@ -275,7 +275,11 @@ class GameServerTest {
             return frame;
         }
 
-        /** 关闭底层连接，包括与其关联的输入、输出流。 */
+        /**
+         * 关闭底层连接，包括与其关联的输入、输出流。
+         *
+         * @throws IOException 关闭客户端连接失败
+         */
         @Override
         public void close() throws IOException {
             socket.close();

@@ -12,6 +12,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** 用旧表结构构造实际的迁移和回滚场景。 */
 class SaveSchemaTest {
+    /**
+     * 旧版单槽存档迁入一号档，保留背包和任务，重开数据库不会重复迁移。
+     *
+     * @param dir 旧版存档所在的临时目录
+     * @throws Exception 建立旧表或核对迁移结果失败
+     */
     @Test
     void legacySaveIsRecoveredInFirstSlotAndReopeningIsIdempotent(@TempDir Path dir) throws Exception {
         Path path = dir.resolve("legacy.db");
@@ -34,6 +40,12 @@ class SaveSchemaTest {
         assertEquals("office", new PositionStore(path).resume("Lin", CampusMap.standard()).execute("load").room().id());
     }
 
+    /**
+     * 旧记录的进度为空时迁移失败，原表结构与玩家位置都要保留。
+     *
+     * @param dir 保存不完整旧记录的临时目录
+     * @throws Exception 构造旧表或检查回滚结果失败
+     */
     @Test
     void failedCopyRollsBackTableChangesAndKeepsLegacyRow(@TempDir Path dir) throws Exception {
         Path path = dir.resolve("broken.db");

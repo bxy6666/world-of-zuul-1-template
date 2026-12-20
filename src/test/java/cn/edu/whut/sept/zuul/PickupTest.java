@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /** 预览与执行使用相同的重量边界。 */
 class PickupTest {
+    /** 拾取只改变新快照中的两份物品清单，旧快照保持原样，新清单不能从外部修改。 */
     @Test
     void frameContainsOnlyPersonalListsAndRemainsStableAfterTransfer() {
         GameEngine engine = new GameEngine();
@@ -19,6 +20,7 @@ class PickupTest {
         assertThrows(UnsupportedOperationException.class, () -> after.inventory().carried().clear());
     }
 
+    /** 从恰好装满到超出一克，负重预览与实际拾取结果应一致。 */
     @Test
     void fullBagAllowsExactFitThenRejectsOneMoreGram() {
         GameEngine engine = new GameEngine();
@@ -33,6 +35,7 @@ class PickupTest {
         assertSame(full, engine.execute("take wire").player());
     }
 
+    /** 扩容后按新上限预览，重量相加超过整型上限也要保留准确值，且不改动背包。 */
     @Test
     void previewHandlesLargeItemsAndEnhancedCapacityWithoutMutatingTheBag() {
         Item lamp = new Item("lamp", "手电", 600);

@@ -8,6 +8,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 错误参数在创建窗口或写入数据库之前就应被拒绝。 */
 class SoloDesktopTest {
+    /**
+     * 拒绝空白姓名和含换行符或制表符的姓名。
+     *
+     * @param invalid 不可用于本地玩家身份的输入
+     */
     @ParameterizedTest
     @ValueSource(strings = {"", "  ", "小林\n小周", "小林\t"})
     void invalidNamesCannotOpenLocalSessions(String invalid) {

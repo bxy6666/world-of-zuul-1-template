@@ -23,8 +23,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /** 从独立 JVM 核对命令行的退出状态、输出通道和文件副作用。 */
 class LaunchArgumentsTest {
+    /** 含中文、空格和井号的相对路径，用于检查命令行与数据库路径的传递。 */
     private static final String FILE = "游戏 进度/校园 #1.db";
 
+    /**
+     * 帮助模式列出所有入口后正常退出，不在工作目录创建存档。
+     *
+     * @param dir 存放子进程工作目录和重定向文件的临时目录
+     * @throws Exception 运行子进程或检查目录失败
+     */
     @Test
     void helpExitsNormallyWithoutCreatingAStore(@TempDir Path dir) throws Exception {
         Result result = run(dir, "--help");
@@ -36,6 +43,11 @@ class LaunchArgumentsTest {
         assertEmptyDirectory(dir.resolve("校园 测试"));
     }
 
+    /**
+     * 按命令行规则组织无效参数，包括服务端与客户端不同的端口下限。
+     *
+     * @return 预期诊断片段与对应的参数列表
+     */
     static Stream<Arguments> invalidOptions() {
         return Stream.of(
                 Arguments.of("未知模式", List.of("--unknown")),
@@ -56,6 +68,14 @@ class LaunchArgumentsTest {
                 Arguments.of("1 至 65535", List.of("--desktop", "Lin", "999999999999")));
     }
 
+    /**
+     * 参数错误应以退出码 2 结束，仅在标准错误给出简明用法提示且不写文件。
+     *
+     * @param expected 应在标准错误中出现的诊断片段
+     * @param options 传给游戏入口的无效参数
+     * @param dir 隔离子进程及其输出的临时目录
+     * @throws Exception 启动子进程或检查文件失败
+     */
     @ParameterizedTest
     @MethodSource("invalidOptions")
     void usageErrorsExitBeforeCreatingFiles(String expected, List<String> options, @TempDir Path dir) throws Exception {
@@ -69,6 +89,7 @@ class LaunchArgumentsTest {
         assertEmptyDirectory(dir.resolve("校园 测试"));
     }
 
+    /** 仅解析启动模式和边界参数，同时拒绝路径中的空字符及玩家名中的换行符。 */
     @Test
     void validModesCanBeParsedWithoutStartingAWindowOrServer() {
         assertNotNull(Main.parse());
@@ -84,6 +105,12 @@ class LaunchArgumentsTest {
         assertThrows(IllegalArgumentException.class, () -> Main.parse("--desktop", "Lin\nLi", "4242"));
     }
 
+    /**
+     * 带空格的中文玩家名和路径在子进程落盘后仍能原样用于续玩。
+     *
+     * @param dir 存放工作目录和控制台输入输出的临时目录
+     * @throws Exception 运行子进程或恢复存档失败
+     */
     @Test
     void validSavePreservesSpacesAndUnicode(@TempDir Path dir) throws Exception {
         Result result = run(dir, "--save", "小 林", FILE);
@@ -94,6 +121,12 @@ class LaunchArgumentsTest {
         assertEquals("lab", new PositionStore(file).resume("小 林", CampusMap.standard()).state().room().id());
     }
 
+    /**
+     * 合法参数指向不可写位置时，保留运行阶段的数据库异常。
+     *
+     * @param dir 用来模拟路径冲突的临时目录
+     * @throws Exception 创建测试文件失败
+     */
     @Test
     void storageFailureIsNotReportedAsAUsageError(@TempDir Path dir) throws Exception {
         Path nonDirectory = Files.createFile(dir.resolve("file"));
@@ -101,16 +134,36 @@ class LaunchArgumentsTest {
         assertThrows(SQLException.class, action::run);
     }
 
+    /**
+     * 确认启动过程未留下任何文件或子目录。
+     *
+     * @param path 子进程的工作目录
+     * @throws Exception 无法列出目录内容
+     */
     private static void assertEmptyDirectory(Path path) throws Exception {
         try (Stream<Path> files = Files.list(path)) {
             assertEquals(List.of(), files.toList());
         }
     }
 
+    /**
+     * 将退出状态和两个输出通道分别保存，便于检查诊断信息的去向。
+     *
+     * @param status 子进程退出码
+     * @param output 标准输出文本
+     * @param error 标准错误文本
+     */
     private record Result(int status, String output, String error) {
     }
 
-    /** 输入输出保存在工作目录之外，便于检查错误启动有没有留下空数据库或存档目录。 */
+    /**
+     * 将输入输出保存在工作目录外，便于检查错误启动有没有留下数据库或存档目录。
+     *
+     * @param dir 本次启动使用的临时根目录
+     * @param options 原样传入游戏入口的参数
+     * @return 子进程的退出码、标准输出和标准错误
+     * @throws Exception 准备文件、启动进程、等待退出或读取结果失败
+     */
     private static Result run(Path dir, String... options) throws Exception {
         Path work = Files.createDirectory(dir.resolve("校园 测试"));
         Path input = Files.write(dir.resolve("input.txt"), List.of("go south", "quit"), UTF_8);
