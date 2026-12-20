@@ -124,9 +124,9 @@ public record Story(Set<Flag> done, int hints) {
      * @param commands 本局命令表
      */
     static void register(CommandRegistry commands) {
-        commands.register("quest", Story::quest);
-        commands.register("talk", Story::talk);
-        commands.register("hint", Story::hint);
+        commands.register("quest", Story::quest, "quest · 查看当前任务与线索");
+        commands.register("talk", Story::talk, "talk · 询问当地人物");
+        commands.register("hint", Story::hint, "hint · 重复输入可查看下一步操作");
     }
 
     /**

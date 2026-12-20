@@ -15,10 +15,10 @@ final class InventoryCommands {
      * @param registry 本局命令注册表
      */
     static void register(CommandRegistry registry) {
-        registry.register("take", InventoryCommands::take);
-        registry.register("drop", InventoryCommands::drop);
-        registry.register("items", InventoryCommands::items);
-        registry.register("eat", InventoryCommands::eat);
+        registry.register("take", InventoryCommands::take, "take <物品名> · 例如 take campus map");
+        registry.register("drop", InventoryCommands::drop, "drop <物品名> 或 drop all · 放下单件或全部物品");
+        registry.register("items", InventoryCommands::items, "items · 查看地面、背包和总重量");
+        registry.register("eat", InventoryCommands::eat, "eat cookie · 吃掉背包里的魔法饼干，提升负重");
     }
 
     /**
