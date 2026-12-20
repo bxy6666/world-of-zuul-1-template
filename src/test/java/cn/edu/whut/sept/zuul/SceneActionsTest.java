@@ -10,16 +10,26 @@ import org.junit.jupiter.api.Test;
 
 /** 通过真实引擎快照驱动场景按钮，不需创建顶层窗口，可在无显示器环境复跑。 */
 class SceneActionsTest {
+    /** 每个测试独立使用一局游戏，按钮回调直接交给该局引擎。 */
     private final GameEngine game = new GameEngine();
 
-    /** 界面和联机端使用同一快照工厂。 */
+    /**
+     * 按当前玩家的位置和存档生成按钮所需的界面数据。
+     *
+     * @return 包含当前玩家和结束状态的快照
+     */
     private GameSnapshot snapshot() {
         Player player = game.state().player();
         return GameSnapshot.from(player, Map.of(player.name(), player.room().id()), "",
                 game.state().finished(), game.saves());
     }
 
-    /** 触发当前操作后，只有下一条快照才能改变可用按钮。 */
+    /**
+     * 用最新快照刷新操作区，核对首个按钮的文字和状态后立即触发。
+     *
+     * @param actions 待刷新的场景操作区
+     * @param expected 预期按钮文字
+     */
     private void click(SceneActions actions, String expected) {
         actions.refresh(snapshot());
         JButton button = (JButton) actions.getComponent(0);
@@ -28,6 +38,11 @@ class SceneActionsTest {
         button.doClick(0);
     }
 
+    /**
+     * 不离开阶梯教室，按钮也应随笔记的拾取、阅读与丢弃而变化。
+     *
+     * @throws Exception 事件线程执行操作失败或等待中断
+     */
     @Test
     void sameRoomReactsToPickupReadingAndDropping() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -43,6 +58,11 @@ class SceneActionsTest {
         });
     }
 
+    /**
+     * 找回门禁卡先将其移到当前房间，另行拾取后才会进入背包。
+     *
+     * @throws Exception 事件线程执行操作失败或等待中断
+     */
     @Test
     void misplacedCardReturnsToGroundBeforeItCanBeTaken() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -56,6 +76,11 @@ class SceneActionsTest {
         });
     }
 
+    /**
+     * 没有卡时刷卡失败，成功开仓后才显示进入仓库和拾取保险丝的操作。
+     *
+     * @throws Exception 事件线程执行操作失败或等待中断
+     */
     @Test
     void lockedDoorOnlySwitchesToTravelAfterSuccessfulUnlock() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -74,6 +99,11 @@ class SceneActionsTest {
         });
     }
 
+    /**
+     * 沿维修和授权路线通关，载入通关前的存档后应重新显示恢复系统按钮。
+     *
+     * @throws Exception 事件线程执行操作失败或等待中断
+     */
     @Test
     void repairAndEndingFollowTheEngineThroughManualRollback() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -97,6 +127,7 @@ class SceneActionsTest {
         });
     }
 
+    /** 桌面反馈使用中文地名并保留回退步数，原始移动消息仍可供控制台显示。 */
     @Test
     void desktopUsesChineseLocationAndPreservesMultiStepFeedback() {
         CommandResult first = game.execute("go south");
@@ -106,6 +137,11 @@ class SceneActionsTest {
         assertEquals("已返回 2 步 · 校园正门 · 已保存", GameSnapshot.arrival(game.execute("back 2")));
     }
 
+    /**
+     * 相同快照应复用按钮，禁用期间或退出后刷新不能重新触发命令。
+     *
+     * @throws Exception 事件线程执行操作失败或等待中断
+     */
     @Test
     void staleRefreshDoesNotStealFocusOrReenableClosedControls() throws Exception {
         SwingUtilities.invokeAndWait(() -> {

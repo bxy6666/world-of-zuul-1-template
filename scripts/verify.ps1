@@ -1,3 +1,9 @@
+<#
+.SYNOPSIS
+Build the game and check test results, coverage and source documentation.
+.PARAMETER JdkHome
+Optional JDK root. Otherwise use .jdk-home.local, JAVA_HOME or javac on PATH.
+#>
 param([string]$JdkHome)
 $ErrorActionPreference = 'Stop'
 $originalJavaHome = $env:JAVA_HOME
@@ -23,10 +29,12 @@ try {
         throw 'Install Python 3 to verify the JaCoCo coverage thresholds.'
     }
     if ($LASTEXITCODE -ne 0) { throw 'Coverage verification failed.' }
-    $jar = (Get-ChildItem -Path 'target/zuul-*.jar' -File).FullName
-    $options = @('-classpath', $jar, '-quiet', '-private', '-Xdoclint:all', '-Werror', '-encoding', 'UTF-8',
+    # Test annotations come from Maven's test dependencies and are absent from the game JAR.
+    $classpath = (Get-Content -LiteralPath 'target/javadoc-classpath.txt' -Raw -Encoding UTF8).Trim()
+    $options = @('-classpath', $classpath, '-quiet', '-private', '-Xdoclint:all', '-Werror', '-encoding', 'UTF-8',
         '-docencoding', 'UTF-8', '-charset', 'UTF-8', '-d', 'target/apidocs',
-        '-sourcepath', 'src/main/java', '-subpackages', 'cn.edu.whut.sept.zuul')
+        '-sourcepath', 'src/main/java;src/test/java', '-subpackages', 'cn.edu.whut.sept.zuul',
+        'scripts/desktop/SoloProbe.java')
     & (Join-Path $JdkHome 'bin/javadoc.exe') @options
     if ($LASTEXITCODE -ne 0) { throw 'Javadoc verification failed.' }
     Write-Output 'Javadoc OK: target/apidocs/index.html'

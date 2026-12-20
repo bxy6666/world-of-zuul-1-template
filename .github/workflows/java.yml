@@ -27,11 +27,12 @@ jobs:
       - name: Enforce gameplay and persistence coverage
         run: python3 scripts/coverage.py | tee target/coverage.txt
         shell: bash
-      - name: Validate package, classes and private members
+      - name: Validate Javadoc for the game, JUnit tests and Swing probe
         run: >-
-          javadoc -classpath target/zuul-*.jar -quiet -private -Xdoclint:all -Werror
+          javadoc -classpath "$(cat target/javadoc-classpath.txt)" -quiet -private -Xdoclint:all -Werror
           -encoding UTF-8 -docencoding UTF-8 -charset UTF-8
-          -d target/apidocs -sourcepath src/main/java -subpackages cn.edu.whut.sept.zuul
+          -d target/apidocs -sourcepath src/main/java:src/test/java
+          -subpackages cn.edu.whut.sept.zuul scripts/desktop/SoloProbe.java
       - name: Smoke test the packaged entry point
         run: |
           printf 'help\nquit\n' | timeout 15 java -jar target/zuul-*.jar > target/console.txt

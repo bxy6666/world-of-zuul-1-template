@@ -21,6 +21,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 在真实地图和 SQLite 中检查物品守恒与存档升级。 */
 class InventoryTest {
+    /** 相同种子产生相同的饼干位置，遍历多组种子时落点覆盖原有五间普通房间。 */
     @Test
     void seedReproducesOneCookieInAnOrdinaryRoom() {
         CampusMap map = CampusMap.standard();
@@ -35,6 +36,7 @@ class InventoryTest {
         assertEquals(Set.of("outside", "theater", "pub", "lab", "office"), visited);
     }
 
+    /** 只有背包中的饼干能被消耗，扩容一次后可携带超过原上限的物品。 */
     @Test
     void cookieMustBeCarriedAndIsConsumedOnlyOnce() {
         CampusMap map = CampusMap.standard();
@@ -56,6 +58,7 @@ class InventoryTest {
         assertTrue(game.execute("items").message().contains("背包 10001 / 15000 g"));
     }
 
+    /** 连续拾取 125 件同名物品，再核对单件与全部丢弃后的两侧总重量。 */
     @Test
     void sameItemNameHasNoSlotLimitAndTotalsRemainExact() {
         Room room = new Room("hall");
@@ -76,6 +79,11 @@ class InventoryTest {
         assertTrue(game.execute("items").message().contains("背包 0 / 10000 g"));
     }
 
+    /**
+     * 命令被拒绝时给出提示，地面与背包的物品清单保持不变。
+     *
+     * @param input 缺少目标、目标不存在或参数多余的物品命令
+     */
     @ParameterizedTest
     @ValueSource(strings = {"take", "take ghost", "drop", "drop ghost", "eat", "eat map", "items lamp"})
     void rejectedCommandDoesNotChangeEitherList(String input) {
@@ -86,6 +94,7 @@ class InventoryTest {
         assertFalse(result.message().isBlank());
     }
 
+    /** 拾取后的存档写入失败时，手电仍留在地面，背包不产生副本。 */
     @Test
     void failedSaveDoesNotCreateOrLoseAnItem() {
         CampusMap map = CampusMap.standard();
@@ -96,6 +105,12 @@ class InventoryTest {
         assertTrue(game.state().player().inventory().bag().isEmpty());
     }
 
+    /**
+     * 跨房间转移物品后，重启应恢复地面、背包和返回路线，其他玩家互不影响。
+     *
+     * @param dir 两名玩家共用的临时数据库目录
+     * @throws Exception 创建或恢复玩家进度失败
+     */
     @Test
     void roomChangesBagAndHistorySurviveRestartAndStayPrivate(@TempDir Path dir) throws Exception {
         Path db = dir.resolve("inventory.db");
@@ -120,6 +135,12 @@ class InventoryTest {
         assertFalse(restored.execute("look").message().contains("lamp"));
     }
 
+    /**
+     * 分别在拾取和食用后重启，验证饼干不会重生，扩容效果得以保留。
+     *
+     * @param dir 多次启动共用的临时数据库目录
+     * @throws Exception 保存或恢复背包失败
+     */
     @Test
     void cookieDoesNotRespawnAfterAReopen(@TempDir Path dir) throws Exception {
         Path db = dir.resolve("cookie.db");
@@ -142,6 +163,12 @@ class InventoryTest {
         assertSame(inventory, reopened.execute("eat cookie").player().inventory());
     }
 
+    /**
+     * 仅含合法历史的旧档可升级，格式错误或历史中包含无效房间的存档应被拒绝。
+     *
+     * @param dir 存放旧版和异常存档的临时目录
+     * @throws Exception 写入待测数据或恢复旧档失败
+     */
     @Test
     void upgradesHistoryOnlyAndRefusesInvalidSaves(@TempDir Path dir) throws Exception {
         Path db = dir.resolve("history.db");
@@ -162,6 +189,12 @@ class InventoryTest {
         }
     }
 
+    /**
+     * 已有剧情却缺失背包的进度不能当成旧档升级，恢复失败后原文保持不变。
+     *
+     * @param dir 存放残缺新版存档的临时目录
+     * @throws Exception 创建或核对数据库记录失败
+     */
     @Test
     void refusesToOverwritePartialModernProgressAsLegacy(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("partial.db");
@@ -185,6 +218,7 @@ class InventoryTest {
         }
     }
 
+    /** 总重量使用长整数累计，拒绝超重背包及同时出现在地面和背包的饼干。 */
     @Test
     void rejectsImpossibleWeightsAndDuplicatedCookie() {
         Item heavy = new Item("crate", "箱子", Integer.MAX_VALUE);

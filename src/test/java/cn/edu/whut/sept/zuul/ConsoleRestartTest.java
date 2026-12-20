@@ -15,7 +15,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** 通过真正的控制台入口重启游戏，避免同一进程的缓存掩盖落盘问题。 */
 class ConsoleRestartTest {
-    /** 在含中文和空格的路径上验证完整退出后重新启动的读取结果。 */
+    /**
+     * 在含中文和空格的路径上验证重启后自动档、一号档与覆盖后的二号档互相独立。
+     *
+     * @param dir 存放数据库和进程输入输出的临时目录
+     * @throws Exception 控制台启动、文件读写或存档恢复失败
+     */
     @Test
     void overwritingOneSlotKeepsAutoAndSiblingDistinctAcrossProcesses(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("校园 进度.db");
@@ -41,7 +46,12 @@ class ConsoleRestartTest {
         assertTrue(restored.state().player().inventory().bag().isEmpty());
     }
 
-    /** 损坏二号档后尝试覆盖，再写入三号档并检查原始内容及时间戳。 */
+    /**
+     * 损坏二号档后尝试覆盖，再写入三号档并检查原始内容及时间戳。
+     *
+     * @param dir 存放损坏档案和进程输入输出的临时目录
+     * @throws Exception 控制台运行或数据库读写失败
+     */
     @Test
     void unreadableSlotSurvivesConsoleSaveAndOtherSlotsStillWork(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("damaged.db");

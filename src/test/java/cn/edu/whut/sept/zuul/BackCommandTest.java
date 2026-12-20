@@ -14,8 +14,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 在同一张地图上比较单步、多步和失败的返回。 */
 class BackCommandTest {
+    /** 本用例内共用的地图，便于按对象身份核对返回地点。 */
     private final CampusMap map = CampusMap.standard();
 
+    /** 批量返回两步只保存一次，步数和足迹与两次单步返回一致，背包和剧情保持原样。 */
     @Test
     void returningTwoStepsMatchesTwoSingleMovesWithOneSave() {
         GameEngine game = new GameEngine(map, new Random(17));
@@ -38,6 +40,11 @@ class BackCommandTest {
         assertSame(office.story(), actual.story());
     }
 
+    /**
+     * 步数格式错误或超过历史长度时，玩家和存档都应保持不变。
+     *
+     * @param input 含无效步数或多余参数的返回命令
+     */
     @ParameterizedTest
     @ValueSource(strings = {"back 0", "back -1", "back +1", "back 1.5", "back 1 2",
             "back list 1", "back 3", "back 2147483648", "back 1234567890123456789012345"})
@@ -49,6 +56,7 @@ class BackCommandTest {
         assertTrue(saves.isEmpty());
     }
 
+    /** 即使终点可进入，途中遇到上锁的仓库也应取消整次返回并保留原路线。 */
     @Test
     void cannotSkipALockedIntermediateStopEvenWhenTheDestinationIsOpen() {
         Player current = new Player("Lin", map.room("office"),
@@ -61,6 +69,7 @@ class BackCommandTest {
         assertSame(map.room("lab"), game.execute("back 1").room());
     }
 
+    /** 预览按距离列出重复出现的地点，唯有执行返回才消耗对应的历史记录。 */
     @Test
     void previewNumbersRepeatedDestinationsWithoutChangingHistory() {
         GameEngine game = new GameEngine(map, new Random(17));
@@ -74,6 +83,7 @@ class BackCommandTest {
         assertTrue(game.execute("back list").message().contains("没有可返回"));
     }
 
+    /** 传送室计入探索足迹，返回路线则从进入传送室前的酒吧开始。 */
     @Test
     void portalIsVisitedButNeverBecomesAStop() {
         GameEngine game = new GameEngine(map, new Random(17));
@@ -86,6 +96,7 @@ class BackCommandTest {
         assertEquals(4, destination.journey().steps());
     }
 
+    /** 批量返回写入失败时，位置和整条历史路线一同回滚。 */
     @Test
     void writeFailureRestoresPositionAndEntireRoute() {
         Player current = new Player("Lin", map.room("office"), List.of(map.start(), map.room("lab")));

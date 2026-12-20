@@ -8,7 +8,9 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** 核对校园通道、探索足迹与移动步数，覆盖单向出口和随机传送。 */
 class JourneyTest {
+    /** 检查十二个场景的标识，并确认通往普通房间的出口都有返回通道。 */
     @Test
     void allNewScenesHaveAPathAndAReverseExit() {
         CampusMap map = CampusMap.standard();
@@ -52,6 +54,7 @@ class JourneyTest {
         assertTrue(completed.contains("校园全览"), completed);
     }
 
+    /** 重访不重复增加探索地点，返回计一步，撞墙不计步。 */
     @Test
     void visitsAreUniqueAndReturnIsOneStep() {
         GameEngine engine = new GameEngine();
@@ -66,6 +69,12 @@ class JourneyTest {
         assertTrue(engine.execute("map").message().contains("已访问 阶梯教室"));
     }
 
+    /**
+     * 重启后仍能查到传送室和落点，两处足迹来自同一次移动。
+     *
+     * @param path 存放旅程记录的临时目录
+     * @throws Exception 保存或恢复旅程失败
+     */
     @Test
     void portalEntryAndLandingSurviveRestart(@TempDir Path path) throws Exception {
         PositionStore store = new PositionStore(path.resolve("travel.db"));

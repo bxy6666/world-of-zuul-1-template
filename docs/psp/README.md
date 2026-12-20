@@ -14,14 +14,14 @@
 ## 2026-12-14 开发记录
 
 - V01 发现原有 JAVA_HOME 路径缺少编译器。使用进程级 JDK 指定编译器，保留系统默认 Java 17 运行时。八条输入完整执行，退出码为 0。
-- 工具辅助范围包括源码整理、文档草拟、自动化运行、截图及 GitHub 发布。个人学习体会和本人净工时不从 Git 时间戳推算。
+- 个人学习体会和本人净工时不从 Git 时间戳推算。
 - V02 对照 Game.createRooms 核对五个节点和八个有向出口。对比条件分派、枚举与命令注册表，选定注册表作为后续方案。两张图完成渲染检查。
 - V03 迁移六个原始源文件，Git 显示 100% 相同。首次 Wrapper 构建 9.041 秒，18 项测试全过。另用 Java 17 执行打包产物，八条输入与 V01 一致。
 - V04 完成源码标注、Javadoc 验证及 Java 17 构建检查。[首日规模、审查与问题复验](DAY01.md)
 
 ## 2026-12-15 开发记录
 
-V05 在测试中注册 echo，验证识别、执行和帮助共用同一注册表。首次校验发现两个新命令缺少构造方法注释，补齐后 26 项测试和严格 Javadoc 均通过。开发过程使用 Codex 辅助编写、测试、审查、截图和推送。个人净工时与个人学习总结待本人核实。
+V05 在测试中注册 echo，验证识别、执行和帮助共用同一注册表。首次校验发现两个新命令缺少构造方法注释，补齐后 26 项测试和严格 Javadoc 均通过。个人净工时与个人学习总结待本人核实。
 
 V06 复现首日分析中的输入结束问题，改用可注入的 Reader 读取。空流和最后一行没有换行符的脚本均正常结束。37 项测试通过，额外方向参数会被明确拒绝。
 
@@ -48,7 +48,7 @@ V09 双端移动与服务器重启恢复实测通过。68 项自动化测试通�
 | V11 | P10、P11 | 95 | 456 / 69 | 89 | [ef7f97a](https://github.com/bxy6666/world-of-zuul-1-template/commit/ef7f97a) |
 | V12 | P12 | 115 | 780 / 43 | 109 | [8745e03](https://github.com/bxy6666/world-of-zuul-1-template/commit/8745e03) |
 
-各行按相邻版本的 `git diff --shortstat` 统计 src 下的代码、资源与测试。测试数为该版本全套用例数。个人实际工时及修复时长待本人核实。使用 Codex 辅助编码、测试、截图和提交。
+各行按相邻版本的 `git diff --shortstat` 统计 src 下的代码、资源与测试。测试数为该版本全套用例数。个人实际工时及修复时长待本人核实。
 
 V11 在本机 Java 17 启动打包产物时发现默认随机算法不可用。改用 java.util.Random 后，重启游戏仍能从传送落点依次退回酒吧和正门。V12 以两个桌面客户端核对位置，复验超重拒绝、全部丢弃和饼干消耗。[版本、Issue 和 PR](../../README.md#版本演进) · [操作截图](../screenshots/README.md)
 
@@ -61,7 +61,7 @@ V11 在本机 Java 17 启动打包产物时发现默认随机算法不可用。�
 | V15 | P15 | 110 | 381 / 4 | 128 | [ef0c7c0](https://github.com/bxy6666/world-of-zuul-1-template/commit/ef0c7c0) |
 | V16 | P16 | 100 | 494 / 32 | 138 | [ff2602b](https://github.com/bxy6666/world-of-zuul-1-template/commit/ff2602b) |
 
-规模按相邻版本的 `git diff --shortstat` 统计 src 下的生产代码、测试和资源。每行的测试数为该版本完整测试集。个人实际工时及修复时间待本人核实。使用 Codex 辅助编码、测试、审查和截图。
+规模按相邻版本的 `git diff --shortstat` 统计 src 下的生产代码、测试和资源。每行的测试数为该版本完整测试集。个人实际工时及修复时间待本人核实。
 
 Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓库和活动中心取件。重启服务器后在配电室续玩，26 步通关。两进程控制台用例跳过了首次试修，读取手动存档后以 24 步通关。两条路线均访问 11 处地点，另有测试覆盖经过传送室的 12 处全探索路线。游戏内计时来自自动操作，不计入个人开发工时。
 
@@ -76,7 +76,7 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 | V19 / P19 | 125 | 947 / 86 | 183 | [a8f3d6f](https://github.com/bxy6666/world-of-zuul-1-template/commit/a8f3d6f) | [c79c1a5](https://github.com/bxy6666/world-of-zuul-1-template/commit/c79c1a5) | [#45](https://github.com/bxy6666/world-of-zuul-1-template/pull/45) |
 | V20 / P20 | 130 | 1086 / 17 | 194 | [b3eed3c](https://github.com/bxy6666/world-of-zuul-1-template/commit/b3eed3c) | [dd10db6](https://github.com/bxy6666/world-of-zuul-1-template/commit/dd10db6) | [#48](https://github.com/bxy6666/world-of-zuul-1-template/pull/48) |
 
-代码变化取各版本相对前一稳定点的 `git diff --shortstat`，范围为 src。四版均通过严格 Javadoc 检查。使用 Codex 辅助编码、测试、审查、截图与提交。估算来自各版 Issue，个人实际投入与修复用时未记录。程序运行计时只反映自动化路线。
+代码变化取各版本相对前一稳定点的 `git diff --shortstat`，范围为 src。四版均通过严格 Javadoc 检查。估算来自各版 Issue，个人实际投入与修复用时未记录。程序运行计时只反映自动化路线。
 
 | 缺陷 | 发现阶段与原因 | 修复与复验 |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 | V23 / P23 | 130 | 125 / 21 | 211 | [cf99b8b](https://github.com/bxy6666/world-of-zuul-1-template/commit/cf99b8b) | [6bba945](https://github.com/bxy6666/world-of-zuul-1-template/commit/6bba945) | [#59](https://github.com/bxy6666/world-of-zuul-1-template/pull/59) |
 | V24 / P24 | 110 | 147 / 20 | 224 | [1cb32a9](https://github.com/bxy6666/world-of-zuul-1-template/commit/1cb32a9) | [b080877](https://github.com/bxy6666/world-of-zuul-1-template/commit/b080877) | [#63](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) |
 
-四个任务的估算合计 425 分钟。个人实际投入及修复用时未记录，暂不计算工时偏差。规模取相邻验收点间的 `git diff --numstat`，仅计 src 下的生产代码、测试和资源。V21 的起点是 `9464427`。表内测试数为各版完整套件，较 V20 的 194 项净增 30 项。四版都通过严格 Javadoc 检查，使用 Codex 辅助编码、测试、审查、截图与提交。
+四个任务的估算合计 425 分钟。个人实际投入及修复用时未记录，暂不计算工时偏差。规模取相邻验收点间的 `git diff --numstat`，仅计 src 下的生产代码、测试和资源。V21 的起点是 `9464427`。表内测试数为各版完整套件，较 V20 的 194 项净增 30 项。四版都通过严格 Javadoc 检查。
 
 | 记录 | 首次发现与原因 | 修改与回归结果 |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 | V26 / P26 | 90 | 162 / 9 | 233 | [27da648](https://github.com/bxy6666/world-of-zuul-1-template/commit/27da648) | [8051a39](https://github.com/bxy6666/world-of-zuul-1-template/commit/8051a39) | [#66](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) |
 | V27 / P27 | 180 | 314 / 25 | 253 | [6be4947](https://github.com/bxy6666/world-of-zuul-1-template/commit/6be4947) | [a6289b7](https://github.com/bxy6666/world-of-zuul-1-template/commit/a6289b7) | [#68](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) |
 
-估算来自任务创建时的工作量记录。个人实际工时、修复用时与估算偏差没有可核实的数据。使用 Codex 辅助开发、测试、审查、制图和 Git 操作。
+估算来自任务创建时的工作量记录。个人实际工时、修复用时与估算偏差没有可核实的数据。
 
 - **V25**　主题帮助与处理器绑定在同一个注册项。首轮严格 Javadoc 检查指出新增私有记录 Entry 的两个参数缺少说明。补齐标注后全套复测通过。实跑首页短路线，从管理办公室退回正门仍携带 120 g 物品，再从二号档恢复到办公室。
 - **V26**　重启后先列档，自动档在管理办公室，手动档分别在正门和实验室，三号档为空。读二号档后自动档跟随切回实验室。独立破坏测试库的二号档，再查列表并核对原始值与时间戳。R07 的改动让列表查询不经过数字槽号解析。

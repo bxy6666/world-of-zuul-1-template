@@ -10,6 +10,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 无需创建顶层窗口，逐项对照桌面确认条件、按钮命令和引擎的实际行为。 */
 class DesktopInputTest {
+    /**
+     * 凡是引擎会执行的清空背包命令，桌面端都应先要求确认。
+     *
+     * @param line 使用不同空白符及参数大小写的清空命令
+     */
     @ParameterizedTest
     @ValueSource(strings = {"drop all", "drop\u3000ALL", "\tdrop \u3000\tAlL  ", "drop\u2003all"})
     void everyWhitespaceAcceptedByTheEngineAlsoRequiresConfirmation(String line) {
@@ -22,6 +27,11 @@ class DesktopInputTest {
         assertTrue(game.execute(line).player().inventory().bag().isEmpty());
     }
 
+    /**
+     * 单件丢弃和无效输入不会清空背包，也不应触发清空确认。
+     *
+     * @param line 不执行全量丢弃的输入
+     */
     @ParameterizedTest
     @ValueSource(strings = {"drop", "DROP all", "drop lamp", "drop all now", "drop\u00a0all", "dropall", ""})
     void otherCommandsCannotTriggerTheClearBagPrompt(String line) {
@@ -34,6 +44,7 @@ class DesktopInputTest {
         assertFalse(game.execute(line).player().inventory().bag().isEmpty());
     }
 
+    /** 两列均未选中或同时选中时，界面不能推断出单件转移命令。 */
     @Test
     void clearedOrAmbiguousSelectionHasNoTransferOrUseCommand() {
         assertEquals("", InventoryDialog.transferCommand(null, null));
@@ -41,6 +52,7 @@ class DesktopInputTest {
         assertEquals("", InventoryDialog.action(null));
     }
 
+    /** 按物品所在列区分拾取和丢弃，选中饼干可食用，选中笔记则无对应操作。 */
     @Test
     void onlyTheCurrentSelectionControlsTheNextCommand() {
         Item note = new Item("field note", "观察笔记", 30);

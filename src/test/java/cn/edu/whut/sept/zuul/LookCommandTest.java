@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 通过真实引擎及独立地图核实物件可见性。 */
 class LookCommandTest {
+    /** 查看房间时同时显示出口和物品明细，单件预览给出拾取后的预计负重。 */
     @Test
     void displaysEveryItemWithWeightDescriptionAndExits() {
         GameEngine game = new GameEngine();
@@ -24,6 +25,7 @@ class LookCommandTest {
         assertTrue(game.execute("look lamp").message().contains("拾取后 600 / 10000 g"));
     }
 
+    /** 物品详情随拾取和丢弃更新所在位置，查询不存在的物品不改变玩家状态。 */
     @Test
     void detailFollowsTheItemAndPreservesUnknownQueries() {
         GameEngine game = new GameEngine();
@@ -37,6 +39,7 @@ class LookCommandTest {
         assertTrue(game.execute("look campus map").message().startsWith("地面"));
     }
 
+    /** 预览精确到克的超重值，只有留在其他地点的任务物品才进入找回清单。 */
     @Test
     void showsExactOverageAndOnlyMisplacedQuestItems() {
         GameEngine game = new GameEngine();
@@ -56,6 +59,7 @@ class LookCommandTest {
         assertTrue(InventoryView.of(game.state().player()).misplaced().isEmpty());
     }
 
+    /** 从空房间扩展到 120 件物品，核实最后一件可见且外部无法修改清单。 */
     @Test
     void emptyRoomAndManyItemsHaveNoFixedSlotLimit() {
         Room hall = new Room("in a hall");
@@ -68,6 +72,11 @@ class LookCommandTest {
         assertTrue(new GameEngine(hall, CommandRegistry.standard()).execute("look").message().contains("book 119"));
     }
 
+    /**
+     * 地图加载时只允许正整数克数，并拒绝超出整数范围的值。
+     *
+     * @param weight 直接嵌入地图 JSON 的非法重量值
+     */
     @ParameterizedTest
     @ValueSource(strings = {"-1", "0", "3.5", "2147483648", "null", "true", "\"1\"" })
     void rejectsInvalidGramValues(String weight) {
@@ -78,6 +87,7 @@ class LookCommandTest {
         assertThrows(IllegalArgumentException.class, () -> CampusMap.parse(new StringReader(json)));
     }
 
+    /** 物品名合并多余空格，保留字、空白名称与空白描述均不可用。 */
     @Test
     void namesAreUsableByMultiwordCommands() {
         assertEquals("campus map", new Item(" campus   map ", "纸质地图", 100).name());

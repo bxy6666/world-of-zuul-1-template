@@ -38,6 +38,15 @@
                 <version>3.7.0</version>
                 <executions>
                     <execution>
+                        <id>javadoc-classpath</id>
+                        <phase>process-test-classes</phase>
+                        <goals><goal>build-classpath</goal></goals>
+                        <configuration>
+                            <includeScope>test</includeScope>
+                            <outputFile>${project.build.directory}/javadoc-classpath.txt</outputFile>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>copy-test-agent</id>
                         <phase>process-test-classes</phase>
                         <goals><goal>copy</goal></goals>
