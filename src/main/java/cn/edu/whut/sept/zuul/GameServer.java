@@ -131,6 +131,16 @@ public final class GameServer implements AutoCloseable {
     }
 
     /**
+     * 校验本机演示的玩家名称，桌面启动与服务端加入共用此规则。
+     *
+     * @param name 玩家名
+     * @return 由 1 至 16 个字母、数字、下划线或短横线组成时返回 true
+     */
+    static boolean acceptsName(String name) {
+        return name.matches("[\\p{L}\\p{N}_-]{1,16}");
+    }
+
+    /**
      * 原子地校验名称、恢复位置并加入大厅。拒绝帧只发给申请者。
      *
      * @param socket 客户端连接
@@ -143,7 +153,7 @@ public final class GameServer implements AutoCloseable {
             return null;
         }
         String problem;
-        if (!name.matches("[\\p{L}\\p{N}_-]{1,16}")) {
+        if (!acceptsName(name)) {
             problem = "请使用 1 至 16 个字母、汉字、数字、下划线或短横线。";
         } else if (online.containsKey(name)) {
             problem = "该名字已经在线，请换一个名字。";
