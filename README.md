@@ -16,31 +16,31 @@
 
 ```powershell
 .\scripts\verify.ps1
-java -jar target/zuul-0.9.0.jar --solo
+java -jar target/zuul-1.0.0-rc.3.jar --solo
 ```
 
-默认玩家为“小林”，存档写入 `data/campus.db`。**新游戏**从校园正门开始，已有进度时先确认再替换自动档，手动档和字号继续保留。**继续游戏**回到上次停留的地点。切换本地玩家或数据库可执行 `java -jar target/zuul-0.9.0.jar --solo Lin data/night.db`。
+默认玩家为“小林”，存档写入 `data/campus.db`。**新游戏**从校园正门开始，已有进度时先确认再替换自动档，手动档和字号继续保留。**继续游戏**回到上次停留的地点。切换本地玩家或数据库可执行 `java -jar target/zuul-1.0.0-rc.3.jar --solo Lin data/night.db`。
 
-从正门向南，点击金色的“询问值班员”。这行按钮会随地点、物品和任务变化。遇到困难可以点“任务”或“提示”，在“背包”里找回遗落的关键道具。若要从文本界面继续同一份进度，先关闭游戏窗口，再用 `java -jar target/zuul-0.9.0.jar --save Lin data/night.db`。无参数运行 JAR 可开启临时控制台游戏。
+从正门向南，点击金色的“询问值班员”。这行按钮会随地点、物品和任务变化。遇到困难可以点“任务”或“提示”，在“背包”里找回遗落的关键道具。若要从文本界面继续同一份进度，先关闭游戏窗口，再用 `java -jar target/zuul-1.0.0-rc.3.jar --save Lin data/night.db`。无参数运行 JAR 可开启临时控制台游戏。
 
 [单人菜单](docs/screenshots/V20-02-menu.png) · [存档面板](docs/screenshots/V19-01-saves.png) · [双端验收步骤](docs/testing/DAY05.md) · [五项扩展](docs/requirements/REQUIREMENTS.md#五项重点扩展)
 
 如果已装 JDK 但默认指向 JRE，可给脚本传入 `-JdkHome`，或在本地 `.jdk-home.local` 文件中写一行 JDK 根路径。脚本结束时会恢复原来的环境变量。Linux 和 macOS 运行 `./mvnw -B -ntp clean verify` 和 `python3 scripts/coverage.py`，再用同一条 Java 命令启动。
 
-要体验本机双窗口位置同步原型，在构建后执行 `java -jar target/zuul-0.9.0.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 `data/demo.db`。各玩家的物品和任务彼此独立。
+要体验本机双窗口位置同步原型，在构建后执行 `java -jar target/zuul-1.0.0-rc.3.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 `data/demo.db`。各玩家的物品和任务彼此独立。
 
 若要单独启动本机演示服务与客户端，在项目根目录打开两个终端。第一条命令启动本机服务，第二条在另一个终端启动玩家窗口。用同一玩家名重新加入即可续玩。
 
 ```powershell
-java -jar target/zuul-0.9.0.jar --server 4242 data/night.db
-java -jar target/zuul-0.9.0.jar --desktop Lin 4242
+java -jar target/zuul-1.0.0-rc.3.jar --server 4242 data/night.db
+java -jar target/zuul-1.0.0-rc.3.jar --desktop Lin 4242
 ```
 
 [早期双窗口原型](docs/testing/DAY02.md) · [架构与移动时序](docs/design/REFACTOR.md) · [第二日过程记录](docs/psp/DAY02.md)
 
 控制台游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
-要在下一次启动时恢复进度，使用 `java -jar target/zuul-0.9.0.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在移动、物品或任务状态改变时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
+要在下一次启动时恢复进度，使用 `java -jar target/zuul-1.0.0-rc.3.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在移动、物品或任务状态改变时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
 
 ## 三分钟演示
 
