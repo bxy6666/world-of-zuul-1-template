@@ -90,7 +90,9 @@ public record SaveView(int fontSize, Slot auto, List<Slot> slots, String error) 
     }
 
     /**
-     * 输出文字版存档面板。
+     * 将同一份桌面摘要转成控制台文本。临时模式没有自动档，不能暗示跨次可读。
+     * 数据库整体不可用时只显示错误，避免把查询失败后补齐的占位行显示为空槽。
+     * 单个手动档损坏时仍列出其余可用进度。
      *
      * @param scope 当前模式的保存范围
      * @return 玩家可读的进度和异常信息
