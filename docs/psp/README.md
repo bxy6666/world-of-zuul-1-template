@@ -107,3 +107,26 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 前两次回归发现的问题都涉及重建状态。后续测试需同时核对操作结果和应当保留的数据，例如地图分母、未选存档的时间戳与取消操作前的背包内容。
 
 [实测与复验](../testing/DAY06.md) · [操作截图](../screenshots/README.md) · [分项提交及验证](../MERGES.md)
+
+## 2026-12-20 开发记录
+
+| 版本 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | 任务 |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| V25 / P25 | 80 | 133 / 30 | 227 | [964c400](https://github.com/bxy6666/world-of-zuul-1-template/commit/964c400) | [5395c30](https://github.com/bxy6666/world-of-zuul-1-template/commit/5395c30) | [#64](https://github.com/bxy6666/world-of-zuul-1-template/issues/64) |
+| V26 / P26 | 90 | 162 / 9 | 233 | [27da648](https://github.com/bxy6666/world-of-zuul-1-template/commit/27da648) | [8051a39](https://github.com/bxy6666/world-of-zuul-1-template/commit/8051a39) | [#66](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) |
+
+估算来自任务创建时的工作量记录。个人实际工时、修复用时与估算偏差没有可核实的数据。使用 Codex 辅助开发、测试、审查、制图和 Git 操作。
+
+- **V25**　主题帮助与处理器绑定在同一个注册项。首轮严格 Javadoc 检查指出新增私有记录 Entry 的两个参数缺少说明。补齐标注后全套复测通过。实跑首页短路线，从管理办公室退回正门仍携带 120 g 物品，再从二号档恢复到办公室。
+- **V26**　重启后先列档，自动档在管理办公室，手动档分别在正门和实验室，三号档为空。读二号档后自动档跟随切回实验室。独立破坏测试库的二号档，再查列表并核对原始值与时间戳。R07 的改动让列表查询不经过数字槽号解析。
+
+### 如何复算
+
+[前六日冻结数据与核查入口](HISTORY.md)以 v0.9.0 为界。完整克隆含候选标签后，从根目录执行下列命令可纳入第七日已验收的版本。按需把标签替换为后续已存在的检查点。
+
+```powershell
+python scripts/psp_history.py --through v1.0.0-rc.2 --output target/psp-summary.md
+python scripts/psp_history.py --through v1.0.0-rc.2 --format csv --output target/psp.csv
+```
+
+V17 起每次核对 R07 与 R05 是否指向本次分支中不同的生产源码提交。脚本只检查引用、范围和改动路径，具体代码仍要查看链接中的差异。测试数取各日末次完整套件，不能逐版相加。
