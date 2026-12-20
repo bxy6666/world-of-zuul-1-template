@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>cn.edu.whut.sept</groupId>
     <artifactId>zuul</artifactId>
-    <version>1.0.0-rc.3</version>
+    <version>1.0.0</version>
     <name>World of Zuul</name>
     <properties>
         <jacoco.version>0.8.14</jacoco.version>
@@ -98,7 +98,10 @@
                 <version>3.4.2</version>
                 <configuration>
                     <archive>
-                        <manifest><mainClass>cn.edu.whut.sept.zuul.Main</mainClass></manifest>
+                        <manifest>
+                            <mainClass>cn.edu.whut.sept.zuul.Main</mainClass>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
                     </archive>
                 </configuration>
             </plugin>
