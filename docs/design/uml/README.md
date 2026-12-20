@@ -2,6 +2,23 @@
 
 2026 年 12 月 20 日按三个源码快照核对并重绘。图内只放模型元素和必要的交互说明。项目说明和图注放在各阶段设计页，便于在实验报告中另行编号。
 
+## 按源码快照查图
+
+[模板分析](../ORIGINAL.md) · [V09 重构](../REFACTOR.md) · [当前设计](../FINAL.md)
+
+| 快照 | 矢量图 | 图源 | 核对重点 |
+| --- | --- | --- | --- |
+| 模板 9c68839 | [原始六类](original-classes.svg) | [PUML](original-classes.puml) | Main 创建 Game，Game 持有 Parser 和当前位置，Room 通过出口引用相邻房间。 |
+| 模板 9c68839 | [原始活动](original-play.svg) | [PUML](original-play.puml) | 区分输入流结束、带参 quit 和正常退出。 |
+| V09 · v0.2.0 | [命令模式](refactor-dispatch.svg) | [PUML](refactor-dispatch.puml) | 三个处理器实现接收 Room 的接口，帮助命令持有同一张注册表。 |
+| V09 · v0.2.0 | [联机移动](refactor-move.svg) | [PUML](refactor-move.puml) | Checkpoint 成功返回后才提交移动，两个连接分别发出快照。 |
+| V27 | [逻辑组件](current-components.svg) | [PUML](current-components.puml) | 三种入口共用会话引擎，存储适配器负责装配保存回调。 |
+| V27 | [命令分派](current-dispatch.svg) | [PUML](current-dispatch.puml) | 处理器接收 Player，Entry 同时保存用法和处理器。 |
+| V27 | [玩家快照](current-player.svg) | [PUML](current-player.puml) | 旅行历史允许重复，首次成绩可空。 |
+| V27 | [重启后读档](current-resume.svg) | [PUML](current-resume.puml) | 只展示已找到一号档的路径，自动档写回失败时保留原状态。 |
+| V27 | [主线活动](current-story.svg) | [PUML](current-story.puml) | 维修与授权有不同的前置条件。 |
+| V27 · 非 UML | [存档 ER](er-saves.svg) | [PUML](er-saves.puml) | 以玩家名逻辑关联，未在数据库声明外键。 |
+
 ## 阅读依据
 
 先查阅 OMG [UML 2.5.1 规范页](https://www.omg.org/spec/UML/2.5.1/)及其[规范正文](https://www.omg.org/spec/UML/2.5.1/PDF)，再对照 PlantUML 项目的官方语法文档。OMG 制定建模语言，本项目选择 PlantUML 官方发行版出图。以下章节号按规范正文编排。
