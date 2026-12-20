@@ -1,0 +1,40 @@
+@startuml
+!include theme.iuml
+hide circle
+hide empty members
+class GameEngine {
+  +execute(line : String) : CommandResult
+  +state() : GameState
+}
+class Parser {
+  +parse(line : String) : Command
+}
+class CommandRegistry {
+  +dispatch(player : Player, command : Command) : CommandResult
+  ~usage(word : String) : String
+  +names() : String
+}
+class "CommandRegistry::Entry" as Entry {
+  +usage() : String
+}
+interface GameCommand <<interface>> {
+  +execute(player : Player, command : Command) : CommandResult
+}
+class GoCommand
+class BackCommand
+enum SessionAction <<enumeration>> {
+  SAVE
+  LIST
+  LOAD
+  STATS
+  FONT
+}
+GameEngine --> "1" Parser : parser
+GameEngine --> "1" CommandRegistry : commands
+Parser --> "1" CommandRegistry : commands
+CommandRegistry --> "0..*" Entry : commands
+Entry --> "1" GameCommand : handler
+GameCommand <|.. GoCommand
+GameCommand <|.. BackCommand
+GameCommand <|.. SessionAction
+@enduml

@@ -1,0 +1,35 @@
+@startuml
+!include theme.iuml
+start
+:创建五个房间并连接八个有向出口;
+:设置起点 outside，初始化 Parser\n调用 play() 并显示欢迎信息;
+repeat
+  :显示提示符，调用 nextLine();
+  if () then ([输入流结束])
+    :抛出 NoSuchElementException;
+    stop
+  else ([读到一行])
+    :至多取两个词并构造 Command;
+  endif
+  if () then ([go])
+    if () then ([出口存在])
+      :更新位置并显示房间;
+    else ([缺方向或无出口])
+      :提示移动失败;
+    endif
+  else ([非 go])
+    if () then ([help])
+      :打印帮助;
+    else ([其他])
+      if () then ([无参数 quit])
+        :标记结束;
+      else ([未知或带参 quit])
+        :提示输入有误;
+      endif
+    endif
+  endif
+repeat while ([未结束]) is ([继续])
+->[已结束];
+:输出告别信息;
+stop
+@enduml

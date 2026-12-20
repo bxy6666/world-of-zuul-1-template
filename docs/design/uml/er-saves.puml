@@ -1,0 +1,26 @@
+@startuml
+!include theme.iuml
+hide circle
+entity player_positions {
+  * player : TEXT <<PK>>
+  --
+  * room_id : TEXT
+  progress : TEXT
+  saved_at : INTEGER
+}
+entity manual_saves {
+  * player : TEXT <<PK>>
+  * slot : INTEGER <<PK>>
+  --
+  * room_id : TEXT
+  * progress : TEXT
+  saved_at : INTEGER
+}
+entity player_settings {
+  * player : TEXT <<PK>>
+  --
+  * font_size : INTEGER
+}
+player_positions ||..o{ manual_saves : 0 至 3 个手动档
+player_positions ||..o| player_settings : 个人字号
+@enduml

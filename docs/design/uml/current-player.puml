@@ -1,0 +1,43 @@
+@startuml
+!include theme.iuml
+hide circle
+hide empty members
+class GameState {
+  +finished() : boolean
+}
+class Player {
+  +name() : String
+  ~move(entrance : Room, destination : Room) : Player
+  ~back(count : int) : Player
+}
+class Room {
+  +id() : String
+  +title() : String
+}
+class Inventory {
+  +floors() : Map<String, List<Item>>
+  +capacity() : int
+  +in(room : Room) : List<Item>
+}
+class Item {
+  +name() : String
+  +description() : String
+  +grams() : int
+}
+class Journey {
+  +steps() : long
+  +millis() : long
+}
+class Story {
+  +hints() : int
+}
+class Score
+GameState --> "1" Player : player
+Player --> "1" Room : room
+Player --> "0..*" Room : history\n{ordered, nonunique}
+Player --> "1" Inventory : inventory
+Player --> "1" Story : story
+Player --> "1" Journey : journey
+Inventory --> "0..*" Item : bag
+Journey --> "0..1" Score : ending
+@enduml

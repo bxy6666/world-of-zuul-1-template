@@ -1,0 +1,23 @@
+@startuml
+!include theme.iuml
+component "单人桌面\nSoloDesktop" as Solo
+component "控制台\nGame" as Console
+component "本机客户端\nDesktopClient" as Client
+component "位置同步服务\nGameServer" as Server
+component "会话引擎\nGameEngine" as Engine
+component "命令分派\nCommandRegistry" as Dispatch
+component "玩家与地图\nPlayer · CampusMap" as World
+component "存档适配\nPositionStore" as Store
+component "SQLite" as SQL
+Client ..> Server : 回环 Socket
+Server ..> Engine
+Console ..> Engine
+Solo ..> Engine
+Server ..> Store
+Solo ..> Store
+Store .right.> SQL : JDBC
+Store ..> Engine : 创建会话
+Engine ..> Dispatch
+Engine ..> World
+Dispatch .right.> World
+@enduml

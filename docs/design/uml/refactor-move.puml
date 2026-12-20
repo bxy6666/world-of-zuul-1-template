@@ -1,0 +1,30 @@
+@startuml
+!include theme.iuml
+hide footbox
+participant "甲" as A
+participant ": GameServer" as S
+participant "甲局 : GameEngine" as E
+participant ": Checkpoint" as C
+participant ": PositionStore" as P
+participant "乙" as B
+A ->> S : go south
+S -> E : execute("go south")
+E -> C : save("lab")
+activate C
+C -> P : save("甲", "lab")
+P --> C : 正常返回或 SQL 异常
+C --> E : 返回或 I/O 异常
+deactivate C
+alt 保存成功
+  E -> E : 更新 GameState
+  E --> S : 到达实验室
+  par 甲的发送队列
+    S ->> A : 快照（甲在实验室，乙在正门）
+  else 乙的发送队列
+    S ->> B : 快照（甲在实验室，乙在正门）
+  end
+else 写入失败
+  E --> S : 取消移动，保留原位置
+  S ->> A : 保存失败
+end
+@enduml
