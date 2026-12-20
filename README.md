@@ -4,7 +4,7 @@
 
 **Java 17 · Swing 桌面与文字控制台 · SQLite 本地存档**
 
-[启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [原版 UML](docs/design/ORIGINAL.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/DAY06.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
+[启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [UML 图集与依据](docs/design/uml/README.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/DAY07.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
 
 ![校园夜景与实时位置](docs/screenshots/V20-01-campus.png)
 
@@ -93,6 +93,18 @@ java -jar target/zuul-1.0.0-rc.3.jar --desktop Lin 4242
 
 [负重边界](docs/screenshots/V12-01-capacity.png) · [传送与返回](docs/screenshots/V12-02-travel.png) · [饼干效果](docs/screenshots/V12-03-cookie.png)
 
+## 第七日候选版本
+
+本轮完成命令用法查询、只读存档清单和启动参数校验。控制台用 `help back` 查返回规则，`save list` 看槽位，在终端给 JAR 传 `--help` 查启动方式。当前停在第三个候选版，正式发布另行安排。
+
+全新克隆后使用 JDK 17 验证，253 项测试通过。核心逻辑行覆盖率 96.43%，分支覆盖率 90.78%。业务行覆盖率 96.10%，全项目行覆盖率 64.45%。[查看复验步骤与口径](docs/testing/DAY07.md) · [运行日志截图](docs/screenshots/README.md#12-月-20-日--第七日插图) · [对照模板与当前设计](docs/design/FINAL.md) · [查看 9 张 UML 和 1 张 ER 图](docs/design/uml/README.md)
+
+| 任务 | 源分支 | 分项提交 | PR | Merge | 主线 CI | 标签 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [V27](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [逐项查看](https://github.com/bxy6666/world-of-zuul-1-template/pull/69/commits) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | [标签首条](https://github.com/bxy6666/world-of-zuul-1-template/commits/v1.0.0-rc.3/) | [验收链接](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
+| [V26](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) | [quality/v26-save-overview](https://github.com/bxy6666/world-of-zuul-1-template/tree/quality/v26-save-overview) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/67/commits) | [#67](https://github.com/bxy6666/world-of-zuul-1-template/pull/67) | [3e2aaee](https://github.com/bxy6666/world-of-zuul-1-template/commit/3e2aaeeaebef11602149dba947ab16beec7bbc89) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50571892695) | [v1.0.0-rc.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.2) |
+| [V25](https://github.com/bxy6666/world-of-zuul-1-template/issues/64) | [docs/v25-project-showcase](https://github.com/bxy6666/world-of-zuul-1-template/tree/docs/v25-project-showcase) | [5 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/65/commits) | [#65](https://github.com/bxy6666/world-of-zuul-1-template/pull/65) | [a6856f2](https://github.com/bxy6666/world-of-zuul-1-template/commit/a6856f21fc57046ec600c274959e3ffe9dccec1b) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50571123042) | [v1.0.0-rc.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.1) |
+
 ## 第六日合并记录
 
 V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆盖率 90.21%，业务行覆盖率 95.87%，全项目行覆盖率 63.52%。桌面与控制台各用 28 步通关，探索 11/12。Windows 另验三个启动脚本。
@@ -123,7 +135,7 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
 
 [开发分支](https://github.com/bxy6666/world-of-zuul-1-template/branches/all) · [已合并 PR](https://github.com/bxy6666/world-of-zuul-1-template/pulls?q=is%3Apr+is%3Amerged) · [提交历史](https://github.com/bxy6666/world-of-zuul-1-template/commits/master/) · [构建与测试](https://github.com/bxy6666/world-of-zuul-1-template/actions) · [全部标签](https://github.com/bxy6666/world-of-zuul-1-template/tags)
 
-| 里程碑 | 迭代 | 完成内容 | 稳定版 | 代码变化 |
+| 里程碑 | 迭代 | 完成内容 | 阶段标签 | 代码变化 |
 | --- | --- | --- | --- | --- |
 | [12 月 14 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/1?closed=1) | V01–V04 | 原版运行、结构分析与 Javadoc | [v0.1.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0) | [对比模板](https://github.com/bxy6666/world-of-zuul-1-template/compare/9c688399fe804257567817fe9840b65fcbd81d23...v0.1.0) |
 | [12 月 15 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/2?closed=1) | V05–V09 | 命令重构、地图加载与双窗口原型 | [v0.2.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.1.0...v0.2.0) |
@@ -131,6 +143,7 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
 | [12 月 17 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/4?closed=1) | V13–V16 | 十二场景、解谜、存读档与单人通关 | [v0.5.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.5.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.3.0...v0.5.0) |
 | [12 月 18 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/5?closed=1) | V17–V20 | 物品预览、路线回退、多存档与全鼠标通关 | [v0.8.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.5.0...v0.8.0) |
 | [12 月 19 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/6?closed=1) | V21–V24 | 边界回归、跨进程读档、质量检查与候选包 | [v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.8.0...v0.9.0) |
+| [12 月 20 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/7) | V25–V27 | 帮助查询、只读列档、UML 图集和全新克隆复验 | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.9.0...v1.0.0-rc.3) |
 
 <details>
 <summary>展开逐版记录，查看任务、合并请求和对应源码</summary>
@@ -161,6 +174,9 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
 | V22 | 跨进程重启、损坏槽位保护与双连接回归 | [#54](https://github.com/bxy6666/world-of-zuul-1-template/issues/54) | [#56](https://github.com/bxy6666/world-of-zuul-1-template/pull/56) | [v0.9.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0-dev.2) |
 | V23 | 覆盖率门槛、静态分析与夜景重绘 | [#57](https://github.com/bxy6666/world-of-zuul-1-template/issues/57) | [#59](https://github.com/bxy6666/world-of-zuul-1-template/pull/59) | [v0.9.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0-dev.3) |
 | V24 | 桌面操作确认、解压验收与候选包 | [#60](https://github.com/bxy6666/world-of-zuul-1-template/issues/60) | [#63](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) | [v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0) |
+| V25 | 主题帮助与设计对照 | [#64](https://github.com/bxy6666/world-of-zuul-1-template/issues/64) | [#65](https://github.com/bxy6666/world-of-zuul-1-template/pull/65) | [v1.0.0-rc.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.1) |
+| V26 | 只读槽位清单与过程统计 | [#66](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) | [#67](https://github.com/bxy6666/world-of-zuul-1-template/pull/67) | [v1.0.0-rc.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.2) |
+| V27 | 启动校验、标准 UML 图集与候选包复验 | [#68](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
 
 </details>
 
