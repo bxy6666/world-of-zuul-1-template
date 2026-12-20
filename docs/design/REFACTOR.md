@@ -16,54 +16,21 @@ V05–V09 把一条移动命令拆为三个步骤。命令处理器找出目标�
 
 ### 图 1　V09 命令分派类图
 
-```mermaid
-classDiagram
-    direction TB
-    Game --> GameEngine
-    GameEngine --> GameState
-    GameEngine --> Parser
-    GameEngine --> CommandRegistry
-    Parser --> CommandRegistry
-    CommandRegistry --> GameCommand
-    class GameCommand {
-        <<interface>>
-        +execute(Room, Command)
-    }
-    GameCommand <|.. GoCommand
-    GameCommand <|.. HelpCommand
-    GameCommand <|.. QuitCommand
-```
+![V09 命令注册、解析与接口实现](uml/refactor-dispatch.svg)
 
-图中保留命令分派主路径。实线表示字段引用，虚线空心三角表示实现接口。`HelpCommand` 还持有同一注册表，执行时调用 `names()` 获取命令列表。[注册表测试](../../src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java)只注册一次测试命令 `echo`，再分别检查识别、执行和帮助输出，另行验证重名命令不能覆盖 `quit`。
+[编辑图源](uml/refactor-dispatch.puml) · [制图依据与复现](uml/README.md)
+
+对应 [v0.2.0 源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0/src/main/java/cn/edu/whut/sept/zuul)。图中保留命令分派主路径。实线表示字段引用，虚线空心三角表示实现接口。`HelpCommand` 还持有同一注册表，执行时调用 `names()` 获取命令列表。[注册表测试](../../src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java)只注册一次测试命令 `echo`，再分别检查识别、执行和帮助输出，另行验证重名命令不能覆盖 `quit`。
 
 ## 2. 一次移动如何对两个窗口生效
 
-以同一台电脑上的两个窗口为例。甲和乙均在校园正门，甲输入 `go south`。服务器将命令交给甲的引擎。`GoCommand` 查找南侧出口并返回实验室，随后引擎通过保存回调调用 `PositionStore.save`。
+以同一台电脑上的两个 DesktopClient 窗口为例。甲和乙均在校园正门，甲输入 `go south`。服务器将命令交给甲的引擎。`GoCommand` 查找南侧出口并返回实验室，随后引擎通过保存回调调用 `PositionStore.save`。
 
 ### 图 2　联机移动与保存时序
 
-```mermaid
-sequenceDiagram
-    participant A as 窗口甲
-    participant B as 窗口乙
-    participant S as 服务器
-    participant E as 甲的引擎
-    participant D as 位置库
-    A->>S: go south
-    S->>E: 执行命令
-    E->>D: 保存 lab
-    alt 保存成功
-        D-->>E: 写入完成
-        E->>E: 更新位置
-        E-->>S: 到达实验室
-        S-->>A: 甲进入实验室
-        S-->>B: 同步甲的位置
-    else 保存失败
-        D-->>E: 写入异常
-        E-->>S: 取消移动
-        S-->>A: 提示保存失败
-    end
-```
+![V09 移动的成功广播与失败回退](uml/refactor-move.svg)
+
+[编辑图源](uml/refactor-move.puml) · [制图依据与复现](uml/README.md)
 
 - **成功时**，两份 `GameSnapshot` 都包含甲在实验室、乙在正门的位置表。甲看到实验室及其出口，乙仍看到正门及其出口。服务器分别将快照放入各连接的发送队列，两个窗口收到消息的先后顺序没有保证。
 - **失败时**，甲的引擎保留原位置，服务器只回复甲。无效方向和 `help` 同样只回复请求者，且不会触发位置写入。

@@ -1,0 +1,40 @@
+@startuml
+!include theme.iuml
+hide circle
+hide empty members
+class Game {
+  +play() : void
+}
+class GameEngine {
+  +execute(line : String) : CommandResult
+  +state() : GameState
+}
+class GameState {
+  +room() : Room
+  +finished() : boolean
+}
+class Parser {
+  +parse(line : String) : Command
+}
+class CommandRegistry {
+  +register(word : String, handler : GameCommand) : void
+  +dispatch(room : Room, command : Command) : CommandResult
+  +names() : String
+}
+interface GameCommand <<interface>> {
+  +execute(room : Room, command : Command) : CommandResult
+}
+class GoCommand
+class HelpCommand
+class QuitCommand
+Game --> "1" GameEngine : engine
+GameEngine --> "1" GameState : state
+GameEngine --> "1" Parser : parser
+GameEngine --> "1" CommandRegistry : commands
+Parser --> "1" CommandRegistry : commands
+CommandRegistry --> "0..*" GameCommand : commands
+GoCommand ..|> GameCommand
+QuitCommand ..|> GameCommand
+HelpCommand ..|> GameCommand
+HelpCommand -up-> "1" CommandRegistry : registry
+@enduml
