@@ -13,6 +13,14 @@ public enum SessionAction implements GameCommand {
     /** 保存当前玩家的显示字号。 */
     FONT;
 
+    /**
+     * 将解析器保留的参数转换为会话操作。只有单个小写 {@code list} 才选择列表，
+     * 其余参数仍按原有槽号或字号规则检查。
+     *
+     * @param player 当前玩家，参数检查不改变其状态
+     * @param command 注册表已经识别的会话命令
+     * @return 可交给引擎的操作请求，参数无效时直接返回用法
+     */
     @Override
     public CommandResult execute(Player player, Command command) {
         var args = command.arguments();
