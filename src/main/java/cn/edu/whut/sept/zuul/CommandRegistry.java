@@ -11,7 +11,12 @@ public final class CommandRegistry {
     /** 按注册顺序显示帮助。 */
     private final Map<String, Entry> commands = new LinkedHashMap<>();
 
-    /** 一个命令词同时绑定行为和可供玩家查阅的用法。 */
+    /**
+     * 一个命令词同时绑定行为和可供玩家查阅的用法。
+     *
+     * @param handler 实际执行命令时调用的处理器
+     * @param usage 不执行处理器即可读取的说明
+     */
     private record Entry(GameCommand handler, String usage) {
     }
 
@@ -53,7 +58,8 @@ public final class CommandRegistry {
     }
 
     /**
-     * 添加一项新行为，拒绝覆盖已存在的实现。
+     * 为不需要额外参数说明的命令注册行为，帮助主题默认显示命令名。
+     * 需要示例时使用 {@link #register(String, GameCommand, String)}。
      *
      * @param word 区分大小写且不含空白的命令词
      * @param handler 实现
@@ -78,13 +84,15 @@ public final class CommandRegistry {
         if (usage == null || usage.isBlank()) {
             throw new IllegalArgumentException("Empty command usage");
         }
+        // 同一个条目同时发布处理器和帮助，重复注册不会只替换其中一项。
         if (commands.putIfAbsent(word, new Entry(Objects.requireNonNull(handler), usage)) != null) {
             throw new IllegalArgumentException("Duplicate command: " + word);
         }
     }
 
     /**
-     * 查询一个命令的说明。
+     * 在解析时使用的同一张注册表中查询说明，按原样区分命令词的大小写。
+     * 查询不调用处理器，因此不会触发移动、退出或写入存档。
      *
      * @param word 命令名
      * @return 用法或未知命令提示

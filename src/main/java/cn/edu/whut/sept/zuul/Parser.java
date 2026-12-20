@@ -27,7 +27,9 @@ public final class Parser {
      * 拆分一行输入。多余的参数由每个命令自行校验。
      *
      * <p>保留参数的原始大小写。无论从控制台还是桌面输入，命令词都先经过
-     * {@link CommandRegistry#isCommand(String)}，未注册的词不会发给业务处理器。</p>
+     * {@link CommandRegistry#isCommand(String)}，未注册的词不会发给业务处理器。
+     * 例如输入 {@code help quit} 时，只解析出一个帮助命令，
+     * {@code quit} 作为普通参数保留，不会产生第二次分派。</p>
      *
      * @param line 输入行，null 视作空行
      * @return 首词及全部参数
