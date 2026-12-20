@@ -5,11 +5,14 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from xml.etree import ElementTree
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "target"
-VERSION = "0.9.0"
+VERSION = ElementTree.parse(ROOT / "pom.xml").findtext("{*}version")
+if not VERSION:
+    raise SystemExit("Missing project version in pom.xml")
 NAME = f"zuul-{VERSION}"
 LAUNCHERS = {"play.cmd": "--solo", "demo.cmd": "--demo", "console.cmd": ""}
 
@@ -31,15 +34,24 @@ def launcher(arguments):
 
 def verify(folder, java):
     """Compare a real save and restart against the desktop regression route."""
+    command = [java, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-jar", f"{NAME}.jar"]
+    help_page = subprocess.run(command + ["--help"], cwd=folder, check=True, capture_output=True,
+                               timeout=15).stdout.decode("utf-8")
+    if not all(mode in help_page for mode in LAUNCHERS.values() if mode) or (folder / "data").exists():
+        raise RuntimeError("Missing launch mode or unexpected save directory")
+    (TARGET / "candidate-help.log").write_text(help_page, encoding="utf-8")
     for stage in ("before", "after"):
         script = (ROOT / "docs/testing" / f"desktop-{stage}.txt").read_bytes()
+        if stage == "after":
+            script = b"help save\nsave list\n" + script
         run = subprocess.run(
-            [java, "-Dfile.encoding=UTF-8", "-jar", f"{NAME}.jar", "--save", "Lin", "data/校园 进度.db"],
+            command + ["--save", "Lin", "data/校园 进度.db"],
             cwd=folder, input=script, capture_output=True, check=True, timeout=30,
         )
         output = run.stdout.decode("utf-8")
         (TARGET / f"candidate-{stage}.log").write_text(output, encoding="utf-8")
         markers = ["还缺少工具箱", "校园恢复供电"] if stage == "before" else [
+            "save list", "手动档 1 · 配电室", "手动档 2 · 空",
             "已读取手动存档 · 配电室", "密码错误", "首次通关结算", "探索 11/12（91.7%） · 28 步",
             "成就 · 点亮校园、档案解谜者、守夜人",
         ]

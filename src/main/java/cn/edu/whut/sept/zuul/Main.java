@@ -8,7 +8,15 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** 启动控制台、单人桌面、本机服务、联机客户端或双窗口演示。 */
+/**
+ * 从同一个入口装配控制台、单人桌面和本机位置演示。
+ * <p>无参数时保留模板的临时会话。{@code --save} 与 {@code --solo} 指定相同的玩家和
+ * 数据库时可以接续进度。{@code --help} 只输出用法，不加载地图或创建存档。
+ * <p>本机演示允许服务端指定端口 0，由系统分配可用端口。客户端需使用实际监听端口。
+ *
+ * @see PositionStore#resume(String, CampusMap)
+ * @see GameEngine#execute(String)
+ */
 public final class Main {
     /** 正常帮助与参数错误共用一份启动说明。 */
     private static final String USAGE = """
@@ -57,6 +65,7 @@ public final class Main {
             System.exit(2);
             return;
         }
+        // 运行期间的存储、连接或界面错误需要保留原始原因，不能归入参数错误。
         action.run();
     }
 
@@ -193,6 +202,7 @@ public final class Main {
     private static void startDemo() throws IOException, SQLException {
         GameServer server = new GameServer(0, new PositionStore(Path.of("data", "demo.db")));
         server.start();
+        // 两个窗口各报告一次关闭，先关闭的一方不能中断另一方的连接。
         AtomicInteger remaining = new AtomicInteger(2);
         Runnable close = () -> {
             if (remaining.decrementAndGet() == 0) {
