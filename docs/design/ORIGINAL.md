@@ -19,56 +19,9 @@
 
 实线表示对象持有的引用，虚线表示创建或短期使用。图中省略构造方法和部分私有显示方法。`Room` 的自关联表示一间房可以指向多个相邻房间。
 
-```mermaid
-classDiagram
-    direction LR
-    class Main {
-        +main(String[] args) void$
-    }
-    class Game {
-        -Parser parser
-        -Room currentRoom
-        -createRooms() void
-        +play() void
-        -processCommand(Command command) boolean
-        -goRoom(Command command) void
-        -quit(Command command) boolean
-    }
-    class Parser {
-        -CommandWords commands
-        -Scanner reader
-        +getCommand() Command
-        +showCommands() void
-    }
-    class CommandWords {
-        -String[] validCommands$
-        +isCommand(String aString) boolean
-        +showAll() void
-    }
-    class Command {
-        -String commandWord
-        -String secondWord
-        +getCommandWord() String
-        +getSecondWord() String
-        +isUnknown() boolean
-        +hasSecondWord() boolean
-    }
-    class Room {
-        -String description
-        -HashMap exits
-        +setExit(String direction, Room neighbor) void
-        +getExit(String direction) Room
-        +getShortDescription() String
-        +getLongDescription() String
-    }
-    Main ..> Game : 创建并运行
-    Game --> "1" Parser : parser
-    Game --> "1" Room : currentRoom
-    Game ..> Command : 分派
-    Parser --> "1" CommandWords : commands
-    Parser ..> Command : 创建
-    Room --> "0..*" Room : exits
-```
+![模板六类与房间的有向出口](uml/original-classes.svg)
+
+[编辑图源](uml/original-classes.puml) · [制图依据与复现](uml/README.md)
 
 `Game.createRooms()` 使用局部变量创建五个房间。方法返回后，`currentRoom` 和各房间的出口引用共同保持整张地图可达。`Room.setExit` 只写入一个方向，反向出口必须单独设置，同一方向再次写入会覆盖旧值。
 
@@ -82,28 +35,9 @@ classDiagram
 
 ## 3. 程序执行流程
 
-```mermaid
-flowchart TD
-    A["Main.main 创建 Game"] --> B["创建五个房间和八个有向出口，起点为 outside"]
-    B --> C["创建 Parser，调用 play 并显示欢迎信息"]
-    C --> D["显示提示符，读取一行"]
-    D -->|到达输入流末尾| E["原版 nextLine 抛出异常"]
-    D -->|有输入行| F["取前两个词，校验首词，生成 Command"]
-    F --> G{"processCommand"}
-    G -->|未知或空行| H["提示无法识别"]
-    G -->|help| I["显示帮助和有效命令"]
-    G -->|go| J{"提供方向且出口存在？"}
-    J -->|是| K["更新 currentRoom 并显示房间"]
-    J -->|否| L["提示缺少方向或无出口"]
-    G -->|quit| M{"有第二个词？"}
-    M -->|是| N["提示退出命令参数不合法"]
-    M -->|否| O["返回 true，跳出循环，显示告别信息"]
-    H --> D
-    I --> D
-    K --> D
-    L --> D
-    N --> D
-```
+![原版输入循环、命令分派和退出路径](uml/original-play.svg)
+
+[编辑图源](uml/original-play.puml) · [制图依据与复现](uml/README.md)
 
 ## 4. 原版行为与回归样例
 

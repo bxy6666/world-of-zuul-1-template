@@ -1,0 +1,42 @@
+@startuml
+!include theme.iuml
+hide circle
+hide empty members
+class Main {
+  {static} +main(args : String[*]) : void
+}
+class Game {
+  +play() : void
+  -createRooms() : void
+  -processCommand(command : Command) : boolean
+  -goRoom(command : Command) : void
+}
+class Parser {
+  -reader : Scanner
+  +getCommand() : Command
+  +showCommands() : void
+}
+class CommandWords {
+  {static} -validCommands : String[3] {readOnly}
+  +isCommand(aString : String) : boolean
+  +showAll() : void
+}
+class Command {
+  -commandWord : String[0..1]
+  -secondWord : String[0..1]
+  +isUnknown() : boolean
+  +hasSecondWord() : boolean
+}
+class Room {
+  -description : String
+  +getExit(direction : String) : Room[0..1]
+  +getLongDescription() : String
+}
+Main ..> Game : 创建
+Game --> "1" Parser : parser
+Game --> "1" Room : currentRoom
+Parser --> "1" CommandWords : commands
+Parser ..> Command : 创建
+Game ..> Command
+Room -right-> Room : exits [0..*]
+@enduml

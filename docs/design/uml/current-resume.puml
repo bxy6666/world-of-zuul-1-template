@@ -1,0 +1,35 @@
+@startuml
+!include theme.iuml
+hide footbox
+participant ": SoloDesktop" as UI
+participant ": GameEngine" as E
+participant ": ManualSlot" as M
+participant ": Checkpoint" as C
+participant ": PositionStore" as P
+UI -> P : resume(name, map)
+P -> P : restore(…, 0)
+P --> UI : 返回从配电室恢复的引擎
+UI -> E : execute("go west")
+E -> C : save(办公室快照)
+C -> P : saveProgress(办公室快照)
+P --> C : 已提交
+C --> E : 成功
+E --> UI : 到达办公室
+UI -> E : execute("load 1")
+E -> M : read(1)
+M -> P : restore(name, map, 1)
+P --> M : 配电室快照
+M --> E : 返回已校验的玩家
+E -> C : save(配电室快照)
+C -> P : saveProgress(配电室快照)
+alt 写回成功
+  P --> C : 已提交
+  C --> E : 成功
+  E -> E : 替换状态并更新计时
+  E --> UI : 已读取一号档
+else 写回失败
+  P --> C : SQLException
+  C --> E : IOException
+  E --> UI : 读档失败，保留办公室进度
+end
+@enduml
