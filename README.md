@@ -1,14 +1,16 @@
 # World of Zuul · 校园迷踪
 
-本项目从五房间文字游戏起步。夜里校园停电了。你要在十二个场景中调查故障，找到物资恢复供电，再从实验笔记和馆藏记录中拼出密码，让校园系统重新上线。v0.9.0 候选版支持从新游戏到通关全程用鼠标操作。你可以在地图上沿来路返回，查看拾取后的负重，也可以把维修前后的进度分别保存在两个槽位。
+深夜停电，校园里只有实验室还亮着一盏应急灯。你需要从值班员那里查清故障，穿过十二个场景寻找维修物资，再用实验笔记和馆藏记录解开最后一道门禁。
 
-[合并记录](#第六日合并记录) · [实践报告](REPORT.md) · [原版 UML](docs/design/ORIGINAL.md) · [截图索引](docs/screenshots/README.md) · [七天计划](docs/DEVELOPMENT_PLAN.md) · [PSP 记录](docs/psp/README.md) · [GitHub Actions](https://github.com/bxy6666/world-of-zuul-1-template/actions)
+**Java 17 · Swing 桌面与文字控制台 · SQLite 本地存档**
+
+[启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [原版 UML](docs/design/ORIGINAL.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/DAY06.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
 
 ![校园夜景与实时位置](docs/screenshots/V20-01-campus.png)
 
 ## 运行与验证
 
-**直接运行游戏**　准备 Java 17 或更高版本。打开 [V24 合并请求](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) 中的主线构建，从 Artifacts 下载 `zuul-candidate`。解开下载文件和里面的候选版 ZIP，在可写目录双击 `play.cmd`。另有 `console.cmd` 和 `demo.cmd` 两个入口。[启动与存档说明](docs/testing/CANDIDATE.md)
+**直接运行游戏**　准备 Java 17 或更高版本。登录 GitHub，打开[主线构建](https://github.com/bxy6666/world-of-zuul-1-template/actions/workflows/java.yml?query=branch%3Amaster)中最近一次成功的验证，从 Artifacts 下载 `zuul-candidate`。解开下载文件和里面的候选版 ZIP，在可写目录双击 `play.cmd`。另有 `console.cmd` 和 `demo.cmd` 两个入口。[启动与存档说明](docs/testing/CANDIDATE.md)
 
 **从源码构建**　使用完整 JDK 17 或更高版本和 Python 3。Windows 在项目根目录执行下列 PowerShell 命令。首次运行需要联网下载构建依赖。
 
@@ -39,6 +41,31 @@ java -jar target/zuul-0.9.0.jar --desktop Lin 4242
 控制台游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
 要在下一次启动时恢复进度，使用 `java -jar target/zuul-0.9.0.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在移动、物品或任务状态改变时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
+
+## 三分钟演示
+
+用无参数控制台快速体验，退出后进度会清空。若用桌面演示，请指定新玩家和独立数据库，避免覆盖常用存档。以下路线不涉及谜底。
+
+1. 在正门输入 `look campus map`，再输入 `take campus map` 和 `items`。检查拾取前后的地面、背包和重量。
+2. 输入 `go south`、`talk`、`go east`，抵达管理办公室。拿取 `take keycard` 后输入 `save 2`，把当前任务与背包保存在二号档。
+3. 输入 `help back` 查看用法，`back list` 预览两站路线。执行 `back 2` 后回到正门，门禁卡仍在背包。
+4. 输入 `load 2` 回到办公室，用 `quest` 核对任务。桌面也可以打开“存档”选择二号档，再点击地图上的已走地点查看路线。
+
+完整主线包含维修、密码和通关结算。[桌面与控制台复验](docs/testing/DAY06.md)列出了包含谜底的两段输入。
+
+## 五项重点扩展
+
+| 模板编号 | 玩家能观察到的变化 | 实机图 | 关键测试 |
+| --- | --- | --- | --- |
+| 1 · 房间物品 | `look` 检查房间和物品，指定多词名称可看详情 | [地面与背包](docs/screenshots/V24-01-selection.png) | [LookCommandTest](src/test/java/cn/edu/whut/sept/zuul/LookCommandTest.java) |
+| 2、3 · 连续返回 | 可预览、退一站或多站。无效步数保留原路线 | [路线预览](docs/screenshots/V18-01-route.png) | [RoutePreviewTest](src/test/java/cn/edu/whut/sept/zuul/RoutePreviewTest.java) |
+| 5 · 玩家与负重 | 独立背包、拾取预览、全部放下确认和随机魔法饼干 | [超重一克](docs/screenshots/V17-01-inventory.png) | [InventoryBoundaryTest](src/test/java/cn/edu/whut/sept/zuul/InventoryBoundaryTest.java) |
+| 7 · 桌面交互 | 从新游戏到结算可用鼠标完成，支持中文和字号切换 | [最小窗口](docs/screenshots/V24-03-compact.png) | [桌面探针](scripts/desktop/SoloProbe.java) |
+| 8 · 数据与设置 | 自动进度、三个手动档、个人字号，异常槽位单独隔离 | [存档面板](docs/screenshots/V19-01-saves.png) | [ConsoleRestartTest](src/test/java/cn/edu/whut/sept/zuul/ConsoleRestartTest.java) |
+
+另保留第 4 项随机传送和本机双窗口位置演示。双窗口中的玩家各有独立背包与进度，尚未实现账号登录和协作大厅。[范围说明](docs/requirements/REQUIREMENTS.md) · [开发安排](docs/DEVELOPMENT_PLAN.md) · [截图索引](docs/screenshots/README.md)
+
+原版 `Game.processCommand()` 的连续判断已改成按命令名查找处理器。注册一次即可让解析、分派、帮助列表和主题查询共享同一条定义。[查看示例与设计图](docs/design/FINAL.md#核心-uml-与命令扩展) · [查看扩展测试](src/test/java/cn/edu/whut/sept/zuul/HelpTopicTest.java)
 
 ## 停电之夜
 
