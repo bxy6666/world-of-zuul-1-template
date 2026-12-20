@@ -2,7 +2,7 @@
 
 深夜停电，校园里只有实验室还亮着一盏应急灯。你需要从值班员那里查清故障，穿过十二个场景寻找维修物资，再用实验笔记和馆藏记录解开最后一道门禁。
 
-**Java 17 · Swing 桌面与文字控制台 · SQLite 本地存档**
+**[下载 v1.0.0 游戏包](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip)** · [发布说明与校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) · [更新日志](CHANGELOG.md)
 
 [启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [UML 图集与依据](docs/design/uml/README.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/DAY07.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
 
@@ -10,37 +10,37 @@
 
 ## 运行与验证
 
-**直接运行游戏**　准备 Java 17 或更高版本。登录 GitHub，打开[主线构建](https://github.com/bxy6666/world-of-zuul-1-template/actions/workflows/java.yml?query=branch%3Amaster)中最近一次成功的验证，从 Artifacts 下载 `zuul-candidate`。解开下载文件和里面的候选版 ZIP，在可写目录双击 `play.cmd`。另有 `console.cmd` 和 `demo.cmd` 两个入口。[启动与存档说明](docs/testing/CANDIDATE.md)
+**直接运行游戏**　安装 Java 17 或更高版本，下载 [zuul-1.0.0.zip](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip)，完整解压到可写目录。Windows 双击 `play.cmd` 打开单人菜单。其他系统在解压目录运行 `java -jar zuul-1.0.0.jar --solo`。想体验文字版可双击 `console.cmd`。[启动、校验与存档说明](docs/testing/CANDIDATE.md)
 
 **从源码构建**　使用完整 JDK 17 或更高版本和 Python 3。Windows 在项目根目录执行下列 PowerShell 命令。首次运行需要联网下载构建依赖。
 
 ```powershell
 .\scripts\verify.ps1
-java -jar target/zuul-1.0.0-rc.3.jar --solo
+java -jar target/zuul-1.0.0.jar --solo
 ```
 
-默认玩家为“小林”，存档写入 `data/campus.db`。**新游戏**从校园正门开始，已有进度时先确认再替换自动档，手动档和字号继续保留。**继续游戏**回到上次停留的地点。切换本地玩家或数据库可执行 `java -jar target/zuul-1.0.0-rc.3.jar --solo Lin data/night.db`。
+默认玩家为“小林”，存档写入 `data/campus.db`。**新游戏**从校园正门开始，已有进度时先确认再替换自动档，手动档和字号继续保留。**继续游戏**回到上次停留的地点。切换本地玩家或数据库可执行 `java -jar target/zuul-1.0.0.jar --solo Lin data/night.db`。
 
-从正门向南，点击金色的“询问值班员”。这行按钮会随地点、物品和任务变化。遇到困难可以点“任务”或“提示”，在“背包”里找回遗落的关键道具。若要从文本界面继续同一份进度，先关闭游戏窗口，再用 `java -jar target/zuul-1.0.0-rc.3.jar --save Lin data/night.db`。无参数运行 JAR 可开启临时控制台游戏。
+从正门向南，点击金色的“询问值班员”。这行按钮会随地点、物品和任务变化。遇到困难可以点“任务”或“提示”，在“背包”里找回遗落的关键道具。若要从文本界面继续同一份进度，先关闭游戏窗口，再用 `java -jar target/zuul-1.0.0.jar --save Lin data/night.db`。无参数运行 JAR 可开启临时控制台游戏。
 
 [单人菜单](docs/screenshots/V20-02-menu.png) · [存档面板](docs/screenshots/V19-01-saves.png) · [双端验收步骤](docs/testing/DAY05.md) · [五项扩展](docs/requirements/REQUIREMENTS.md#五项重点扩展)
 
 如果已装 JDK 但默认指向 JRE，可给脚本传入 `-JdkHome`，或在本地 `.jdk-home.local` 文件中写一行 JDK 根路径。脚本结束时会恢复原来的环境变量。Linux 和 macOS 运行 `./mvnw -B -ntp clean verify` 和 `python3 scripts/coverage.py`，再用同一条 Java 命令启动。
 
-要体验本机双窗口位置同步原型，在构建后执行 `java -jar target/zuul-1.0.0-rc.3.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 `data/demo.db`。各玩家的物品和任务彼此独立。
+要体验本机双窗口位置同步原型，在构建后执行 `java -jar target/zuul-1.0.0.jar --demo`。小林和小周分别使用一个窗口，点击方向键或输入命令。金色标记代表自己，青色代表同伴。关闭两个窗口即可结束本机服务。演示进度保存在 `data/demo.db`。各玩家的物品和任务彼此独立。
 
 若要单独启动本机演示服务与客户端，在项目根目录打开两个终端。第一条命令启动本机服务，第二条在另一个终端启动玩家窗口。用同一玩家名重新加入即可续玩。
 
 ```powershell
-java -jar target/zuul-1.0.0-rc.3.jar --server 4242 data/night.db
-java -jar target/zuul-1.0.0-rc.3.jar --desktop Lin 4242
+java -jar target/zuul-1.0.0.jar --server 4242 data/night.db
+java -jar target/zuul-1.0.0.jar --desktop Lin 4242
 ```
 
 [早期双窗口原型](docs/testing/DAY02.md) · [架构与移动时序](docs/design/REFACTOR.md) · [第二日过程记录](docs/psp/DAY02.md)
 
 控制台游戏开始后依次输入 `help`、`go south`、`go east`、`quit`，应从正门经过实验室进入管理办公室，最后正常退出。[查看完整原版演示](docs/testing/BASELINE.md)。
 
-要在下一次启动时恢复进度，使用 `java -jar target/zuul-1.0.0-rc.3.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在移动、物品或任务状态改变时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
+要在下一次启动时恢复进度，使用 `java -jar target/zuul-1.0.0.jar --save Lin data/campus.db`。首次启动时记录饼干位置，随后在移动、物品或任务状态改变时自动保存。旧位置存档会保留所在房间，已有返回路径也会保留。无参数启动为临时游戏。
 
 ## 三分钟演示
 
@@ -93,15 +93,17 @@ java -jar target/zuul-1.0.0-rc.3.jar --desktop Lin 4242
 
 [负重边界](docs/screenshots/V12-01-capacity.png) · [传送与返回](docs/screenshots/V12-02-travel.png) · [饼干效果](docs/screenshots/V12-03-cookie.png)
 
-## 第七日候选版本
+## 第七日正式发布
 
-本轮完成命令用法查询、只读存档清单和启动参数校验。控制台用 `help back` 查返回规则，`save list` 看槽位，在终端给 JAR 传 `--help` 查启动方式。当前停在第三个候选版，正式发布另行安排。
+本轮增加了命令用法查询、只读存档清单和启动参数校验。控制台里用 `help back` 查返回规则，`save list` 看槽位。在解压目录运行 `java -jar zuul-1.0.0.jar --version` 可核对版本号。
 
-全新克隆后使用 JDK 17 验证，253 项测试通过。核心逻辑行覆盖率 96.43%，分支覆盖率 90.78%。业务行覆盖率 96.10%，全项目行覆盖率 64.45%。[查看复验步骤与口径](docs/testing/DAY07.md) · [运行日志截图](docs/screenshots/README.md#12-月-20-日--第七日插图) · [对照模板与当前设计](docs/design/FINAL.md) · [查看 9 张 UML 和 1 张 ER 图](docs/design/uml/README.md)
+Windows JDK 17 下通过 255 项测试。核心逻辑行覆盖率 96.43%，分支覆盖率 90.78%，业务行覆盖率 96.10%，全项目行覆盖率 64.15%。六个 Windows 入口和从 rc.3 存档继续通关均已实测。[复验步骤与口径](docs/testing/DAY07.md) · [运行截图](docs/screenshots/README.md#12-月-20-日--第七日插图) · [对照模板与当前设计](docs/design/FINAL.md) · [9 张 UML 和 1 张 ER 图](docs/design/uml/README.md)
 
 | 任务 | 源分支 | 分项提交 | PR | Merge | 主线 CI | 标签 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [V27](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [逐项查看](https://github.com/bxy6666/world-of-zuul-1-template/pull/69/commits) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | [标签首条](https://github.com/bxy6666/world-of-zuul-1-template/commits/v1.0.0-rc.3/) | [验收链接](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
+| [V28](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) | [release/v28-final](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v28-final) | [逐项查看](https://github.com/bxy6666/world-of-zuul-1-template/pull/73/commits) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) | **[标签首条](https://github.com/bxy6666/world-of-zuul-1-template/commits/v1.0.0/)** | [主线构建](https://github.com/bxy6666/world-of-zuul-1-template/actions/workflows/java.yml?query=branch%3Amaster) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
+| [V27 复查](https://github.com/bxy6666/world-of-zuul-1-template/issues/70) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [9 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/71/commits) | [#71](https://github.com/bxy6666/world-of-zuul-1-template/pull/71) | **[d98ea21](https://github.com/bxy6666/world-of-zuul-1-template/commit/d98ea21)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50613304167) | — |
+| [V27](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [逐项查看](https://github.com/bxy6666/world-of-zuul-1-template/pull/69/commits) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | **[7be2f7f](https://github.com/bxy6666/world-of-zuul-1-template/commit/7be2f7f)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50574450898) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
 | [V26](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) | [quality/v26-save-overview](https://github.com/bxy6666/world-of-zuul-1-template/tree/quality/v26-save-overview) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/67/commits) | [#67](https://github.com/bxy6666/world-of-zuul-1-template/pull/67) | [3e2aaee](https://github.com/bxy6666/world-of-zuul-1-template/commit/3e2aaeeaebef11602149dba947ab16beec7bbc89) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50571892695) | [v1.0.0-rc.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.2) |
 | [V25](https://github.com/bxy6666/world-of-zuul-1-template/issues/64) | [docs/v25-project-showcase](https://github.com/bxy6666/world-of-zuul-1-template/tree/docs/v25-project-showcase) | [5 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/65/commits) | [#65](https://github.com/bxy6666/world-of-zuul-1-template/pull/65) | [a6856f2](https://github.com/bxy6666/world-of-zuul-1-template/commit/a6856f21fc57046ec600c274959e3ffe9dccec1b) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50571123042) | [v1.0.0-rc.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.1) |
 
@@ -143,7 +145,7 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
 | [12 月 17 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/4?closed=1) | V13–V16 | 十二场景、解谜、存读档与单人通关 | [v0.5.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.5.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.3.0...v0.5.0) |
 | [12 月 18 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/5?closed=1) | V17–V20 | 物品预览、路线回退、多存档与全鼠标通关 | [v0.8.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.5.0...v0.8.0) |
 | [12 月 19 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/6?closed=1) | V21–V24 | 边界回归、跨进程读档、质量检查与候选包 | [v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.8.0...v0.9.0) |
-| [12 月 20 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/7) | V25–V27 | 帮助查询、只读列档、UML 图集和全新克隆复验 | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.9.0...v1.0.0-rc.3) |
+| [12 月 20 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/7) | V25–V28 | 帮助查询、只读列档、UML 图集、验收与正式发布 | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.9.0...v1.0.0) |
 
 <details>
 <summary>展开逐版记录，查看任务、合并请求和对应源码</summary>
@@ -177,6 +179,7 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
 | V25 | 主题帮助与设计对照 | [#64](https://github.com/bxy6666/world-of-zuul-1-template/issues/64) | [#65](https://github.com/bxy6666/world-of-zuul-1-template/pull/65) | [v1.0.0-rc.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.1) |
 | V26 | 只读槽位清单与过程统计 | [#66](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) | [#67](https://github.com/bxy6666/world-of-zuul-1-template/pull/67) | [v1.0.0-rc.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.2) |
 | V27 | 启动校验、标准 UML 图集与候选包复验 | [#68](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
+| V28 | 版本查询、跨版本续玩和正式包 | [#72](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
 
 </details>
 

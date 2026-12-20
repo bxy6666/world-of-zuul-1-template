@@ -46,9 +46,10 @@ V06 起，`Parser` 接受一行文本，保留全部参数。`go` 要求一个�
 ```sh
 ./mvnw -B -ntp clean verify
 python3 scripts/coverage.py
-javadoc -classpath "$(find target -maxdepth 1 -name 'zuul-*.jar' -print -quit)" \
+javadoc -classpath "$(cat target/javadoc-classpath.txt)" \
   -quiet -private -Xdoclint:all -Werror -encoding UTF-8 -docencoding UTF-8 -charset UTF-8 \
-  -d target/apidocs -sourcepath src/main/java -subpackages cn.edu.whut.sept.zuul
+  -d target/apidocs -sourcepath src/main/java:src/test/java \
+  -subpackages cn.edu.whut.sept.zuul scripts/desktop/SoloProbe.java
 ```
 
 | 检查 | 范围和通过条件 | 本地结果 |
