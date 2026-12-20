@@ -149,8 +149,7 @@ public final class GameEngine {
         long now = clock.getAsLong();
         try {
             if (result.action() != null) {
-                int number = command.arguments().isEmpty() ? 1 : Integer.parseInt(command.arguments().get(0));
-                return session(result.action(), number, now);
+                return session(result.action(), command, now);
             }
             if (result.player() != state.player()) {
                 Player next = timed(result.player(), now);
@@ -193,15 +192,19 @@ public final class GameEngine {
      * 保存字号不推进任务、不改变玩家，也不重设计时起点。
      *
      * @param action 存取或查看进度
-     * @param number 已校验的手动档编号或字号
+     * @param command 已校验的会话指令
      * @param now 当前时钟
      * @return 玩家可见反馈
      * @throws IOException 存取失败
      */
-    private CommandResult session(SessionAction action, int number, long now) throws IOException {
+    private CommandResult session(SessionAction action, Command command, long now) throws IOException {
         Player current = state.player();
         switch (action) {
+            case LIST -> {
+                return CommandResult.reply(current, saves().summary(slot.scope()));
+            }
             case FONT -> {
+                int number = Integer.parseInt(command.arguments().get(0));
                 slot.setFontSize(number);
                 return CommandResult.reply(current, "字号已调至 " + number + "。");
             }
@@ -212,11 +215,13 @@ public final class GameEngine {
                 return CommandResult.reply(current, summary);
             }
             case SAVE -> {
+                int number = slotNumber(command);
                 slot.write(number, timed(current, now));
                 return CommandResult.reply(current, "手动存档已保存 · " + current.room().title()
                         + "（槽位 " + number + "，" + slot.scope() + "）");
             }
             case LOAD -> {
+                int number = slotNumber(command);
                 Optional<Player> loaded = slot.read(number);
                 if (loaded.isEmpty()) {
                     return CommandResult.reply(current, "槽位 " + number + " 还没有手动存档。输入 save " + number + " 保存。");
@@ -230,5 +235,15 @@ public final class GameEngine {
             }
             default -> throw new IllegalStateException("未知会话操作");
         }
+    }
+
+    /**
+     * 读取已经过校验的存读档参数。
+     *
+     * @param command 数字槽位命令
+     * @return 省略时为一号档
+     */
+    private static int slotNumber(Command command) {
+        return command.arguments().isEmpty() ? 1 : Integer.parseInt(command.arguments().get(0));
     }
 }
