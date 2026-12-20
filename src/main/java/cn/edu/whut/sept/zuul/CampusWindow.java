@@ -83,6 +83,11 @@ public final class CampusWindow extends JFrame {
         this.onClose = onClose;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
+            /**
+             * 窗口释放后停止接收画面更新，并通知启动器清理当前会话。
+             *
+             * @param event 游戏窗口已关闭的通知
+             */
             @Override
             public void windowClosed(WindowEvent event) {
                 ended = true;

@@ -104,16 +104,31 @@ final class CampusPanel extends JPanel {
         setBackground(INK);
         setToolTipText("校园地图");
         MouseAdapter mouse = new MouseAdapter() {
+            /**
+             * 预览指针下地标对应的最近一条返回路线。
+             *
+             * @param event 含面板内指针坐标的移动事件
+             */
             @Override
             public void mouseMoved(MouseEvent event) {
                 preview(stepsAt(siteAt(event)));
             }
 
+            /**
+             * 指针离开地图时清除路线高亮并恢复默认光标。
+             *
+             * @param event 离开地图面板的鼠标事件
+             */
             @Override
             public void mouseExited(MouseEvent event) {
                 preview(0);
             }
 
+            /**
+             * 左键单击可返回的地点时，打开路线选择框供玩家确认步数。
+             *
+             * @param event 用于判断地标、鼠标按键和点击次数的事件
+             */
             @Override
             public void mouseClicked(MouseEvent event) {
                 int steps = stepsAt(siteAt(event));
@@ -248,6 +263,12 @@ final class CampusPanel extends JPanel {
         return null;
     }
 
+    /**
+     * 汇总地标的探访状态、通行提示和同伴名单。
+     *
+     * @param event 提供面板内悬停坐标的鼠标事件
+     * @return 地标提示文本，指针落在空白区域时返回 {@code null}
+     */
     @Override
     public String getToolTipText(MouseEvent event) {
         Site site = siteAt(event);
@@ -265,6 +286,11 @@ final class CampusPanel extends JPanel {
         return site.title() + status + note + (peers.isEmpty() ? "" : " · 同伴 " + peers);
     }
 
+    /**
+     * 按显示尺寸缓存校园背景，每次重绘在背景上叠加地标状态和图例。
+     *
+     * @param graphics Swing 提供的地图绘图上下文
+     */
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
