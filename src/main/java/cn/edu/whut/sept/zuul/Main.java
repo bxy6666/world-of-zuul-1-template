@@ -23,6 +23,7 @@ public final class Main {
             用法  java -jar <JAR> [启动参数]
               无参数                    临时控制台，退出后不保留进度
               --help                    显示本页并退出
+              --version                 显示当前运行版本并退出
               --solo [PLAYER DATABASE]  单人桌面，默认使用小林和 data/campus.db
               --save PLAYER DATABASE    控制台自动保存和续玩
               --demo                    本机双窗口位置演示
@@ -83,6 +84,7 @@ public final class Main {
         if (args.length == 1) {
             return switch (args[0]) {
                 case "--help" -> () -> System.out.print(USAGE);
+                case "--version" -> () -> System.out.println(version());
                 case "--solo" -> () -> SoloDesktop.open("小林", Path.of("data", "campus.db"));
                 case "--demo" -> Main::startDemo;
                 default -> throw new IllegalArgumentException("未知模式或缺少参数。");
@@ -115,6 +117,16 @@ public final class Main {
             }
             default -> throw new IllegalArgumentException("未知模式或参数过多。");
         };
+    }
+
+    /**
+     * 读取正在运行的程序版本。
+     *
+     * @return 游戏名称及版本，未打包时显示开发版
+     */
+    private static String version() {
+        String version = Main.class.getPackage().getImplementationVersion();
+        return "World of Zuul " + (version == null || version.isBlank() ? "开发版" : version);
     }
 
     /**
