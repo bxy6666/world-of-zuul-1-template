@@ -37,6 +37,9 @@ public final class Game {
      * <p>控制台只负责读写。包括地图、结算和存档在内的命令均交由
      * {@link GameEngine#execute(String)} 分派，输入结束时不额外提交退出命令。</p>
      *
+     * <p>控制台原样输出多行反馈，例如 {@code save list} 的每个槽位占一行。
+     * 只有当整条反馈显示完成后，下一轮才会写出输入提示符。</p>
+     *
      * @throws IOException 读取输入失败
      */
     public void play() throws IOException {

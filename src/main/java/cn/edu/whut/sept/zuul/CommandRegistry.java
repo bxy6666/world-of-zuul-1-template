@@ -50,7 +50,7 @@ public final class CommandRegistry {
         registry.register("map", Journey::map, "map · 查看校园地图和探索进度");
         Story.register(registry);
         PuzzleCommands.register(registry);
-        registry.register("save", SessionAction.SAVE, "save [1-3] · 保存到手动槽位，默认一号档");
+        registry.register("save", SessionAction.SAVE, "save [1-3] · 默认保存到一号档，save list 查看存档");
         registry.register("load", SessionAction.LOAD, "load [1-3] · 读取手动存档并更新自动进度");
         registry.register("stats", SessionAction.STATS, "stats · 查看探索和首次通关成绩");
         registry.register("font", SessionAction.FONT, "font 14|16|18 · 设置记录与输入字号");
