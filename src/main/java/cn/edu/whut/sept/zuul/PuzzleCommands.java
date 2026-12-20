@@ -37,10 +37,10 @@ final class PuzzleCommands {
      * @param registry 命令表
      */
     static void register(CommandRegistry registry) {
-        registry.register("unlock", PuzzleCommands::unlock);
-        registry.register("use", PuzzleCommands::use);
-        registry.register("repair", PuzzleCommands::repair);
-        registry.register("recover", PuzzleCommands::recover);
+        registry.register("unlock", PuzzleCommands::unlock, "unlock warehouse 或 unlock <四位数字> · 打开门禁");
+        registry.register("use", PuzzleCommands::use, "use keycard | notebook | toolkit | console · 使用物品或设备");
+        registry.register("repair", PuzzleCommands::repair, "repair · 在配电室使用工具箱和保险丝");
+        registry.register("recover", PuzzleCommands::recover, "recover keycard | fuse | toolkit | notebook · 找回遗落的任务物品");
     }
 
     /**
