@@ -11,7 +11,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * 从同一个入口装配控制台、单人桌面和本机位置演示。
  * <p>无参数时保留模板的临时会话。{@code --save} 与 {@code --solo} 指定相同的玩家和
- * 数据库时可以接续进度。{@code --help} 只输出用法，不加载地图或创建存档。
+ * 数据库时可以接续进度。{@code --help} 和 {@code --version} 仅输出查询结果。
+ * 这两种模式不加载地图、不打开窗口，也不创建存档目录。
  * <p>本机演示允许服务端指定端口 0，由系统分配可用端口。客户端需使用实际监听端口。
  *
  * @see PositionStore#resume(String, CampusMap)
@@ -71,7 +72,8 @@ public final class Main {
     }
 
     /**
-     * 先校验所有参数，再由调用方启动对应的游戏模式。
+     * 先校验所有参数，再由调用方启动对应的游戏模式或执行只读查询。
+     * 单参数模式单独分派，避免把版本查询后的多余参数当作玩家名或路径使用。
      *
      * @param args 命令行参数
      * @return 尚未执行的启动操作
@@ -120,7 +122,9 @@ public final class Main {
     }
 
     /**
-     * 读取正在运行的程序版本。
+     * 读取入口类所在包的发行版本。Maven 打包时将项目版本写入清单的
+     * {@code Implementation-Version}，因此移动或重命名 JAR 不影响查询结果。
+     * 在 IDE 或测试目录中直接加载类时通常没有清单，不能据此推断发行版本。
      *
      * @return 游戏名称及版本，未打包时显示开发版
      */
