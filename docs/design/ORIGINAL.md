@@ -1,6 +1,6 @@
 # 原始工程分析
 
-本文记录 [模板提交 9c68839 的源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/9c688399fe804257567817fe9840b65fcbd81d23/src/cn/edu/whut/sept/zuul)。图和行为表均由原版代码推导，后续测试应逐项核实。新增功能的期望行为见[需求与验收](../requirements/REQUIREMENTS.md)。
+本文分析[模板提交 9c68839 的六个类](https://github.com/bxy6666/world-of-zuul-1-template/tree/9c688399fe804257567817fe9840b65fcbd81d23/src/cn/edu/whut/sept/zuul)。前四节描述原版，可对照[首次运行](../testing/BASELINE.md)和[迁移后的 18 项回归测试](../testing/REGRESSION.md)复核。第 5 节说明改造过程，扩展后的行为见[需求与验收](../requirements/REQUIREMENTS.md)。
 
 ## 1. 从一条移动命令看六个类
 
@@ -17,7 +17,7 @@
 
 ## 2. 原始 UML 类图
 
-实线表示对象持有的引用，虚线表示创建或短期使用。图中省略构造方法和部分私有显示方法。`Room` 的自关联表示一间房可以指向多个相邻房间。
+实线箭头表示对象持有的引用，虚线箭头表示创建或短期使用。`Room` 的自关联表示一间房可以指向多个相邻房间。图中省略构造器、`Game` 的欢迎、帮助和退出方法、`Command` 的两个取词方法，以及 `Room` 的 `setExit`、`getShortDescription` 和 `getExitString`。
 
 ![模板六类与房间的有向出口](uml/original-classes.svg)
 
@@ -49,9 +49,9 @@
 | `go south` → `go east` → `go west` → `go north` | 依次经过实验室、办公室、实验室，返回正门 | 双向出口与连续移动 |
 | `go` → `go north` → `go east` | 分别提示 `Go where?`、`There is no door!`，最后进入阶梯教室 | 错误后位置保持不变 |
 | 空白行、`jump` 或 `GO east` | 均提示无法识别并继续 | 首词区分大小写 |
-| `go east extra` | 忽略第三词，进入阶梯教室 | 记录现有行为，后续明确参数规则 |
+| `go east extra` | 忽略第三词，进入阶梯教室 | V06 起拒绝多余参数并保留原位置 |
 | `quit now` → `help` → `quit` | 首次提示 `Quit what?`，仍能查看帮助，最后正常退出 | 带参退出不会触发二次确认 |
-| 输入流结束且未输入 `quit` | `reader.nextLine()` 可能抛出 `NoSuchElementException` | 待修正，后续应正常结束 |
+| 输入流结束且未输入 `quit` | `reader.nextLine()` 可能抛出 `NoSuchElementException` | V06 起正常退出，见 [ConsoleTest](../../src/test/java/cn/edu/whut/sept/zuul/ConsoleTest.java) |
 
 ## 5. 设计问题与取舍
 
@@ -65,7 +65,9 @@
 | 在枚举项中实现命令 | 可以集中词表和行为，新增命令会持续增加枚举体的职责。 |
 | 命令对象与统一注册表 | 每个命令可单独测试，帮助和执行共用一份定义。需要额外维护注册时的重名检查。 |
 
-**拟采用第三种方案。** V05 先把原有三个命令迁移为独立处理器，V06 再让引擎返回结构化结果。用测试专用命令验证注册后可执行、帮助可见、重复注册被拒绝、未知命令不改变状态。P09 用真实的 `look` 验证扩展时无需修改原有分派流程。
+**项目采用命令对象与统一注册表。** V05 把三个原有命令迁移为独立处理器。V06 将解析和执行交给 `GameEngine`，由控制台显示返回的 `CommandResult`。新增普通命令时，实现 [GameCommand](../../src/main/java/cn/edu/whut/sept/zuul/GameCommand.java) 并在 [CommandRegistry](../../src/main/java/cn/edu/whut/sept/zuul/CommandRegistry.java) 中注册一次即可。解析器、帮助列表和分派方法共用这份定义。
+
+[CommandRegistryTest](../../src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java) 用 `echo` 验证注册后可识别、可执行且出现在帮助中，并检查重名注册不能覆盖 `quit`、未知命令不会改变位置。V10（P09）按同一路径接入 [look](../../src/main/java/cn/edu/whut/sept/zuul/LookCommand.java)，[房间查看测试](../../src/test/java/cn/edu/whut/sept/zuul/LookCommandTest.java)覆盖空房间和多件物品。需要访问存档或计时器的命令还要定义会话操作，详见[当前分派设计](FINAL.md#核心-uml-与命令扩展)。
 
 ### 其他改进点
 
