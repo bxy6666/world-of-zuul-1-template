@@ -1,4 +1,4 @@
-"""Rebuild the PSP history through a verified candidate from a full checkout, without GitHub access."""
+"""Rebuild the PSP history through a tagged checkpoint from a full local checkout."""
 
 import argparse
 import csv
@@ -11,7 +11,8 @@ import sys
 
 BASE = "9c688399fe804257567817fe9840b65fcbd81d23"
 BASELINE = "v0.9.0"
-CHECKPOINTS = {BASELINE: 24, **{f"v1.0.0-rc.{i}": 24 + i for i in (2, 3)}}
+RELEASE = "v1.0.0"
+CHECKPOINTS = {BASELINE: 24, "v1.0.0-rc.2": 26, "v1.0.0-rc.3": 27, RELEASE: 28}
 BEIJING = timezone(timedelta(hours=8))
 REMOTE = "https://github.com/bxy6666/world-of-zuul-1-template"
 
@@ -74,7 +75,8 @@ def summarize(end):
     check(git("rev-parse", "--is-shallow-repository") == "false",
           "请使用完整克隆并获取标签。浅克隆缺少主线和分支历史。")
     check(not git("rev-parse", "--show-prefix"), "请在仓库根目录运行")
-    tags = git("for-each-ref", "--format=%(*objectname) %(refname:short)", "refs/tags/v0.*", "refs/tags/v1.0.0-rc.*")
+    tags = git("for-each-ref", "--format=%(*objectname) %(refname:short)",
+               "refs/tags/v0.*", "refs/tags/v1.0.0-rc.*", f"refs/tags/{RELEASE}")
     versions = {line.split()[0] for line in tags.splitlines() if len(line.split()) == 2}
     log = git("log", "--first-parent", "--reverse", "--format=%H %ct %P", span)
     mainline = [line.split() for line in log.splitlines()]
@@ -137,7 +139,7 @@ def markdown(rows, evidence, end):
         f"# 工程记录 · V01–V{CHECKPOINTS[end]}", "",
         f"从完整克隆的根目录执行 `python scripts/psp_history.py --through {end}` 可复算下表。"
         "加 `--format csv --output target/psp.csv` 可导出数据。", "",
-        "| 北京日期 | 版本 | 分项 | 合并（含流程） | src 增 / 删 | 估算分钟 | 全套通过 | 专项配对 | 日末主线 |",
+        "| 北京日期 | 版本 | 分项 | 合并（其中未打标签） | src 增 / 删 | 估算分钟 | 全套通过 | 专项配对 | 日末主线 |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for r in rows:
@@ -157,7 +159,7 @@ def markdown(rows, evidence, end):
         "    bar [" + ", ".join(str(r['tests']) for r in rows) + "]",
         "```", "", "## 统计口径", "",
         f"- 范围为 `9c68839..{end}`。按提交时间换算到北京时间，分项只统计发生文件变化的非合并提交。"
-        "合并列括号内列出流程类合并，已包含在总数中。12 月 17、18 日的版本标签之后仍有流程调整，"
+        "合并列括号内列出未打版本标签的合并，包含流程调整和复查，已计入总数。12 月 17、18 日的版本标签之后仍有流程调整，"
         "按当天最后一次主线提交截止。",
         "- 对每次主线变更与第一父提交执行 `git diff -M --numstat`，累计 src 下的生产代码、资源和测试。"
         "V03 原样迁移六个文件计零行。跨版本重复编辑会再次计入，文档和构建产物不计。"
@@ -180,7 +182,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--format", choices=("md", "csv"), default="md")
     parser.add_argument("--output", type=Path, help="UTF-8 output file, defaults to stdout")
-    parser.add_argument("--through", choices=CHECKPOINTS, default=BASELINE, help="Last annotated checkpoint")
+    parser.add_argument("--through", choices=CHECKPOINTS, default=RELEASE, help="Last annotated checkpoint")
     args = parser.parse_args()
     rows, evidence = summarize(args.through)
     if args.format == "csv":

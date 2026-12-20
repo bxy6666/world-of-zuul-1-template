@@ -1,6 +1,39 @@
-# 第七日候选版验收
+# 第七日验收 · 校园迷踪 v1.0.0
 
-2026 年 12 月 20 日在 Windows 使用完整 Temurin JDK 17.0.2。先在个人仓库全新克隆的 V27 分支上验证，构建快照为 [a8dfc30](https://github.com/bxy6666/world-of-zuul-1-template/commit/a8dfc30)。后续图纸及记录随 [PR #69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) 一同检查。正式发布另行安排。
+## V28 正式版
+
+[游戏包与校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) · [启动与存档](CANDIDATE.md) · [PR #73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) · [更新日志](../../CHANGELOG.md)
+
+2026 年 12 月 20 日在 Windows、JDK 17 下复验。下表是正式版本地构建的数据。前一轮候选版的结果单独列在后面。
+
+| 检查 | 结果 |
+| --- | --- |
+| JUnit | 255 项通过，失败、错误和跳过均为 0。其中 22 项检查启动参数及文件副作用 |
+| 静态检查 | Checkstyle 0 违规，SpotBugs 高优先级 0 项。游戏、测试与 Swing 验收程序均通过严格 Javadoc 检查 |
+| JaCoCo | 核心行 730/757（96.43%），核心分支 443/488（90.78%），业务行 985/1025（96.10%）。含桌面绘制和入口的全项目行覆盖率为 1736/2706（64.15%） |
+| 解压验证 | ZIP 的 8 项文件通过 CRC 检查。核对 SHA-256，使用中文及空格路径启动，版本查询输出 `World of Zuul 1.0.0`，未生成存档 |
+| Windows 启动 | `play.cmd` 打开单人菜单，`console.cmd` 可查看帮助并退出，`demo.cmd` 打开两窗。单独运行 `server.cmd` 在本机监听 4242，`client.cmd` 和 `client-2.cmd` 分别打开 Lin、Zhou 的窗口 |
+| 桌面与续玩 | 750×620 窗口下验证 18 号字、取消丢弃、缺件维修和读库失败重试。重启读档后通过密码门禁，28 步探索 11/12，获得三项成就 |
+| 旧档兼容 | 使用 rc.3 运行[前半程](desktop-before.txt)，在配电室存入一号档。以同一玩家和数据库运行 1.0.0 的[后半程](desktop-after.txt)，成功读档并首次通关 |
+
+### 从正式标签复验
+
+在 Windows 的可写目录执行以下命令。桌面测试需要图形会话。压缩包的时间戳和编译环境会影响摘要，自行构建的 ZIP 与本次构建产生的校验文件配对核对。
+
+```powershell
+git clone --branch v1.0.0 https://github.com/bxy6666/world-of-zuul-1-template.git zuul-1.0.0
+Set-Location zuul-1.0.0
+.\scripts\verify.ps1
+.\scripts\verify-desktop.ps1
+java -jar target/zuul-1.0.0.jar --version
+python scripts/candidate.py
+$expected = (Get-Content target/zuul-1.0.0.zip.sha256).Split(' ')[0]
+if ((Get-FileHash target/zuul-1.0.0.zip -Algorithm SHA256).Hash -ne $expected) { throw 'ZIP 校验失败' }
+```
+
+## V25–V27 候选版记录
+
+2026 年 12 月 20 日在 Windows 使用完整 Temurin JDK 17.0.2。先在个人仓库全新克隆的 V27 分支上验证，构建快照为 [a8dfc30](https://github.com/bxy6666/world-of-zuul-1-template/commit/a8dfc30)。后续图纸及记录随 [PR #69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) 一同检查。[复查 #71](https://github.com/bxy6666/world-of-zuul-1-template/pull/71) 扩大了源码标注和 Javadoc 的校验范围。
 
 ## 复验入口
 
@@ -20,7 +53,7 @@ Get-Content target/zuul-1.0.0-rc.3-candidate.zip.sha256
 git status --short
 ```
 
-核对同一次打包输出的两份摘要。生成时间和构建环境会影响归档字节，本机和 GitHub 各自验证。解压到带中文和空格的路径，再按[操作说明](CANDIDATE.md)试用三个入口。图纸单独按[制图说明](../design/uml/README.md)重建。
+核对同一次打包输出的两份摘要。生成时间和构建环境会影响归档字节，本机和 GitHub 各自验证。解压到带中文和空格的路径，再按[候选版操作说明](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/docs/testing/CANDIDATE.md)试用三个入口。图纸单独按[制图说明](../design/uml/README.md)重建。
 
 ## 实际结果
 

@@ -36,9 +36,24 @@ class LaunchArgumentsTest {
     void helpExitsNormallyWithoutCreatingAStore(@TempDir Path dir) throws Exception {
         Result result = run(dir, "--help");
         assertEquals(0, result.status(), result.error());
-        for (String option : List.of("--help", "--solo", "--save", "--demo", "--server", "--desktop")) {
+        for (String option : List.of("--help", "--version", "--solo", "--save", "--demo", "--server", "--desktop")) {
             assertTrue(result.output().contains(option), result.output());
         }
+        assertFalse(result.error().contains("启动参数错误"), result.error());
+        assertEmptyDirectory(dir.resolve("校园 测试"));
+    }
+
+    /**
+     * 直接运行未打包的类时只显示开发版标识，不能创建数据库或开始游戏。
+     *
+     * @param dir 子进程的独立工作目录与输出文件所在位置
+     * @throws Exception 启动进程或检查工作目录失败
+     */
+    @Test
+    void versionQueryDoesNotStartAGame(@TempDir Path dir) throws Exception {
+        Result result = run(dir, "--version");
+        assertEquals(0, result.status(), result.error());
+        assertEquals("World of Zuul 开发版", result.output().strip());
         assertFalse(result.error().contains("启动参数错误"), result.error());
         assertEmptyDirectory(dir.resolve("校园 测试"));
     }
@@ -52,6 +67,7 @@ class LaunchArgumentsTest {
         return Stream.of(
                 Arguments.of("未知模式", List.of("--unknown")),
                 Arguments.of("参数个数", List.of("--help", "extra")),
+                Arguments.of("参数个数", List.of("--version", "extra")),
                 Arguments.of("参数个数", List.of("--save", "Lin")),
                 Arguments.of("玩家名", List.of("--save", "　", FILE)),
                 Arguments.of("玩家名", List.of("--solo", " ", FILE)),
