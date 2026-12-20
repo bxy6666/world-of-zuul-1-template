@@ -88,4 +88,43 @@ public record SaveView(int fontSize, Slot auto, List<Slot> slots, String error) 
                 .mapToObj(i -> entries.getOrDefault(i, new Slot(i, false, true, "", "", ""))).toList();
         return new SaveView(size, rows.get(0), rows.subList(1, 4), error);
     }
+
+    /**
+     * 输出文字版存档面板。
+     *
+     * @param scope 当前模式的保存范围
+     * @return 玩家可读的进度和异常信息
+     */
+    String summary(String scope) {
+        if (!available()) {
+            return error;
+        }
+        StringBuilder text = new StringBuilder("存档 · ").append(scope).append(" · 字号 ").append(fontSize);
+        if (auto.occupied()) {
+            text.append("\n自动档 · ").append(describe(auto));
+        }
+        for (Slot slot : slots) {
+            text.append("\n手动档 ").append(slot.number()).append(" · ").append(describe(slot));
+        }
+        if (!error.isEmpty()) {
+            text.append("\n").append(error);
+        }
+        return text.toString();
+    }
+
+    /**
+     * 区分空位、损坏记录和可恢复的进度。
+     *
+     * @param slot 单个槽位
+     * @return 对应的状态或进度说明
+     */
+    private static String describe(Slot slot) {
+        if (!slot.valid()) {
+            return "无法读取，原数据已保留";
+        }
+        if (!slot.occupied()) {
+            return "空";
+        }
+        return slot.room() + " · " + slot.task() + " · " + slot.time();
+    }
 }
