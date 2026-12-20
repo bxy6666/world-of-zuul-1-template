@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 文字版列表复用桌面摘要，查询不得推进剧情、覆盖档位或切换存档。 */
 class SaveListTest {
+    /** 无数据库时仅列出本局手动档，查询既不触发覆盖确认，也不切换当前进度。 */
     @Test
     void temporarySlotsHaveNoAutomaticProgress() {
         GameEngine game = new GameEngine();
@@ -31,6 +32,12 @@ class SaveListTest {
         assertTrue(game.execute("help save").message().contains("save list"));
     }
 
+    /**
+     * 重启后仅列出当前玩家的档位。损坏档保留原文和时间戳，数据库故障另行提示。
+     *
+     * @param folder 临时目录，库文件名包含中文和空格
+     * @throws Exception 准备损坏档或检查数据库内容失败
+     */
     @Test
     void restartListsOwnProgressAndLeavesBadRecordsUntouched(@TempDir Path folder) throws Exception {
         Path file = folder.resolve("续玩 存档.db");
@@ -68,6 +75,11 @@ class SaveListTest {
         }
     }
 
+    /**
+     * 列表参数无效时提示用法，原有档位摘要保持不变。
+     *
+     * @param input 参数多余、大小写错误或不支持列表的命令
+     */
     @ParameterizedTest
     @ValueSource(strings = {"save list 1", "load list", "save LIST", "save -1"})
     void invalidListSyntaxDoesNotAccessSlots(String input) {

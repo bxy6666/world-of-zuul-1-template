@@ -14,6 +14,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 独立重建引擎和地图，按玩家实际输入验证自动续玩及手动回档。 */
 class EndingTest {
+    /**
+     * 从配电室续玩后保留首次结算，读取通关前的手动档则恢复未结算状态。
+     *
+     * @param directory 多次启动共用的临时存档目录
+     * @throws Exception 写入或恢复游戏进度失败
+     */
     @Test
     void survivesShutdownAtPowerRoomAndFreezesFirstCompletion(@TempDir Path directory) throws Exception {
         Path db = directory.resolve("night.db");
@@ -54,6 +60,7 @@ class EndingTest {
         assertEquals("探索 11/12（91.7%） · 28 步\n耗时 0 分 07 秒\n成就 · 守夜人", legacy.summary());
     }
 
+    /** 将传送室加入通关路线后，应达到十二处全探索并获得校园全览成就。 */
     @Test
     void optionalPortalCanCompleteTheMap() {
         GameEngine game = new GameEngine();
@@ -65,6 +72,7 @@ class EndingTest {
         assertTrue(game.execute("stats").message().contains("100.0%"));
     }
 
+    /** 用可控时钟隔开两段游玩时间，检查离线的两小时不计入总耗时。 */
     @Test
     void elapsedTimeCountsPlayAndExcludesOfflineTime() {
         AtomicLong clock = new AtomicLong();
@@ -82,6 +90,7 @@ class EndingTest {
         assertEquals(63000, second.execute("back").player().journey().millis());
     }
 
+    /** 读空槽或读档后自动保存失败，均保留原来的玩家状态。 */
     @Test
     void anEmptySlotAndFailedLoadAreHarmless() {
         Player start = new Player(CampusMap.standard().start());
@@ -94,6 +103,12 @@ class EndingTest {
         assertSame(start, game.state().player());
     }
 
+    /**
+     * 按玩家隔离手动档，后续自动保存不改变检查点处的房间、背包和历史路线。
+     *
+     * @param dir 两名玩家共用的临时数据库目录
+     * @throws Exception 创建或恢复玩家存档失败
+     */
     @Test
     void manualCheckpointsArePrivateAndDoNotFollowAutosaves(@TempDir Path dir) throws Exception {
         PositionStore store = new PositionStore(dir.resolve("slots.db"));
@@ -110,6 +125,12 @@ class EndingTest {
         assertFalse(later.execute("look").message().contains("lamp"));
     }
 
+    /**
+     * 损坏的手动档不能覆盖当前玩家状态和数据库中的自动档。
+     *
+     * @param dir 存放测试数据库的临时目录
+     * @throws Exception 构造损坏数据或读取自动档失败
+     */
     @Test
     void corruptManualCheckpointDoesNotOverwriteAutosave(@TempDir Path dir) throws Exception {
         Path db = dir.resolve("slots.db");
@@ -126,6 +147,11 @@ class EndingTest {
         assertEquals("lab", store.load("Lin").orElseThrow());
     }
 
+    /**
+     * 无效的统计、存取档和终端操作均不改变初始状态或触发结算。
+     *
+     * @param line 参数错误或未满足前置条件的命令
+     */
     @ParameterizedTest
     @ValueSource(strings = {"stats now", "save 0", "load bad", "use console"})
     void invalidRequestsCannotEndGameOrChangeState(String line) {

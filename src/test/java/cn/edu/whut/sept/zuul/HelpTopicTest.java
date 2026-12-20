@@ -10,9 +10,12 @@ import org.junit.jupiter.api.Test;
 
 /** 确认帮助与分派共享同一次注册，查询本身不触发命令。 */
 class HelpTopicTest {
+    /** 用于检查运行时新增帮助主题的命令表。 */
     private final CommandRegistry registry = CommandRegistry.standard();
+    /** 与测试共用命令表的会话，用于检查查询的副作用。 */
     private final GameEngine engine = new GameEngine(new Room("outside"), registry);
 
+    /** 逐一查询标准命令的帮助，确认玩家状态不变且查询退出命令不会结束游戏。 */
     @Test
     void everyStandardCommandHasAReadOnlyTopic() {
         Player original = engine.state().player();
@@ -27,6 +30,7 @@ class HelpTopicTest {
         assertTrue(engine.execute("help").message().endsWith(registry.names()));
     }
 
+    /** 动态添加的用法可立即查询，重复注册不覆盖原说明，查询也不会执行命令。 */
     @Test
     void lateRegistrationCanProvideUsageWithoutInvokingTheHandler() {
         GameCommand unexpected = (player, input) -> {
@@ -40,6 +44,7 @@ class HelpTopicTest {
         assertEquals("custom", engine.execute("help custom").message());
     }
 
+    /** 拒绝空白说明，未知主题和多余参数不能改变命令表或结束会话。 */
     @Test
     void malformedTopicsNeverRegisterOrRunAnything() {
         String names = registry.names();

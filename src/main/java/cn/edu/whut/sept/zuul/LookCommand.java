@@ -10,9 +10,12 @@ final class LookCommand implements GameCommand {
     }
 
     /**
-     * {@inheritDoc}
      * 无参数时观察整间房。指定名称时按原顺序还原多词名称，同名时优先展示地面物品，
      * 使负重预览与下一条 {@code take} 命令的目标一致。
+     *
+     * @param player 当前玩家，提供所在房间、背包和剩余负重
+     * @param command 可附带物品名称的观察命令
+     * @return 房间清单、目标物品详情或未找到物品的提示，玩家状态保持不变
      */
     @Override
     public CommandResult execute(Player player, Command command) {

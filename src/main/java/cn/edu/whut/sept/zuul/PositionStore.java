@@ -114,6 +114,13 @@ public final class PositionStore {
                 throw new IOException("无法写入游戏进度", failure);
             }
         }, new ManualSlot() {
+            /**
+             * 在同一事务内检查并更新目标手动档，保留无法读取的旧数据。
+             *
+             * @param slot 手动档编号，范围为 1 至 3
+             * @param next 玩家确认保存的进度
+             * @throws IOException 原档无法恢复或数据库写入失败
+             */
             @Override
             public void write(int slot, Player next) throws IOException {
                 try {
@@ -123,6 +130,13 @@ public final class PositionStore {
                 }
             }
 
+            /**
+             * 按本局玩家名和地图还原指定手动档。
+             *
+             * @param slot 要读取的手动档编号
+             * @return 还原后的玩家，槽位未使用时返回空结果
+             * @throws IOException 查询失败或存档无法在本局地图上恢复
+             */
             @Override
             public Optional<Player> read(int slot) throws IOException {
                 try {
@@ -132,6 +146,12 @@ public final class PositionStore {
                 }
             }
 
+            /**
+             * 查询当前玩家的档案摘要，单个坏档仍标记为已占用。
+             *
+             * @return 字号、自动档及三个手动档的状态
+             * @throws IOException 无法查询存档列表
+             */
             @Override
             public SaveView view() throws IOException {
                 try {
@@ -141,6 +161,12 @@ public final class PositionStore {
                 }
             }
 
+            /**
+             * 按玩家名新增或更新字号设置，各槽位共用该偏好。
+             *
+             * @param size 经引擎校验的字号
+             * @throws IOException 数据库无法保存设置
+             */
             @Override
             public void setFontSize(int size) throws IOException {
                 String sql = """
@@ -157,6 +183,11 @@ public final class PositionStore {
                 }
             }
 
+            /**
+             * 说明本地数据库中手动档的保留范围。
+             *
+             * @return 重启后仍可读档的提示
+             */
             @Override
             public String scope() {
                 return "可跨次启动读取";

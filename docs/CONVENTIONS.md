@@ -19,7 +19,7 @@
 
 从 V17 起，每版按[两项专项提交要求](DEVELOPMENT_PLAN.md#每版的设计优化与源码标注)分别验收设计优化和源码标注。审阅本版涉及的包、类、方法与参数，按职责和行为变化更新 Javadoc。对关键代码片段及语句使用 `//` 或 `/* … */` 说明原因。例如，返回多步时要先检查整段路径，以免中途遇到门禁后丢失已经弹出的历史记录。
 
-在 Windows 项目根目录运行 [`.\scripts\verify.ps1`](../scripts/verify.ps1) 执行 Maven 验证和严格 Javadoc 检查。脚本包含私有成员检查，并启用 `-Xdoclint:all -Werror`。在 PR 中记录测试和生成结果，再对照源码人工检查参数单位、失败条件与状态变化是否准确。
+在 Windows 项目根目录运行 [`.\scripts\verify.ps1`](../scripts/verify.ps1) 执行 Maven 验证和严格 Javadoc 检查。脚本与 [GitHub Actions](../.github/workflows/java.yml) 均通过 Maven 获取测试依赖，使用 `-private -Xdoclint:all -Werror` 检查游戏源码、JUnit 测试和桌面验收程序。打开 `target/apidocs/index.html` 可以对照查看命令实现及其测试。评审时还需对照源码检查参数单位、失败条件与状态变化是否准确。
 
 ## 回归测试
 
@@ -31,7 +31,7 @@
 | `RoomTest` | 空出口、有向连接、同方向覆盖 | 不依赖散列表遍历顺序，检查实际目的房间 |
 | `ConsoleTest` | 两词解析、帮助、原五房间往返、失败移动和退出 | 失败后可继续游戏，合法退出停止读取，原地图路线仍可走通 |
 
-V06 起，`Parser` 接受一行文本，保留全部参数。`go` 要求一个方向，`help` 和 `quit` 只接受零参数。测试用 `say` 处理器验证多词及中文输入。控制台测试通过 `StringReader` 和独立输出流运行，输入结束和合法退出都可以结束循环。打包后仍用原始输入文件验证 Main 和实际控制台。
+V06 起，`Parser` 接受一行文本，保留全部参数。`go` 要求一个方向，`quit` 不接受参数。V25 起，`help` 可附带一个命令名，例如 `help back`。测试用 `say` 处理器验证多词及中文输入。控制台测试通过 `StringReader` 和独立输出流运行，输入结束和合法退出都可以结束循环。打包后仍用原始输入文件验证 Main 和实际控制台。
 
 ## 提交前检查
 

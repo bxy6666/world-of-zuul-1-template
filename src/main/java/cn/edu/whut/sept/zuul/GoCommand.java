@@ -16,6 +16,13 @@ final class GoCommand implements GameCommand {
         this.random = random;
     }
 
+    /**
+     * 沿指定出口移动，遇到传送室时先抽取落点，再检查目标房间的门禁。
+     *
+     * @param player 移动前的玩家状态
+     * @param command 仅接受一个方向参数的移动命令
+     * @return 到达后的玩家和场景描述，移动受阻时保留原状态并说明原因
+     */
     @Override
     public CommandResult execute(Player player, Command command) {
         if (command.arguments().isEmpty()) {

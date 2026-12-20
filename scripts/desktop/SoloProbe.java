@@ -28,9 +28,13 @@ import javax.swing.SwingUtilities;
 
 /** 通过 Swing 的真实按钮、输入框和双列清单操作本地会话。截图只绘制组件内容。 */
 public final class SoloProbe {
+    /** 重启、续玩与新游戏共用的玩家姓名。 */
     private static final String NAME = "小林";
+    /** 保存界面验收截图的目录。 */
     private static Path out;
+    /** 从地图组件读取当前快照的字段，用于区分操作前后的界面状态。 */
     private static Field viewField;
+    /** 本次验收独占的临时数据库文件。 */
     private static Path file;
 
     /**
@@ -58,7 +62,11 @@ public final class SoloProbe {
         System.out.println("PASS unreadable database retry, separate database, menu, blocked entry, failed and successful repair, cancellation, resume, slot 1 save and reload, keypad, ending and reset.");
     }
 
-    /** 目录不能当数据库；移开临时目录后可原地重试，失败状态不允许覆盖存档。 */
+    /**
+     * 用同名目录阻止建库，核对继续按钮停用，移开目录后可在原菜单重试。
+     *
+     * @throws Exception 临时目录操作或菜单交互失败
+     */
     private static void unavailableDatabase() throws Exception {
         Path blocked = Files.createDirectory(file.resolveSibling("blocked.db"));
         Main.main(new String[] {"--solo", NAME, blocked.toString()});
@@ -74,7 +82,11 @@ public final class SoloProbe {
         await(() -> window(SoloMenu.class) == null, "exit menu");
     }
 
-    /** 从新游戏走到首次通关，中途执行一次自动续玩和一次手动回档。 */
+    /**
+     * 沿单人路线验收门禁、维修、续玩、手动读档和通关，最后重开游戏核对保留项。
+     *
+     * @throws Exception 路线中的界面交互、存档读写或截图失败
+     */
     private static void run() throws Exception {
         menu(false);
         shot(SoloMenu.class, "01-new-menu");
@@ -197,7 +209,11 @@ public final class SoloProbe {
         close(CampusWindow.class);
     }
 
-    /** 在阶梯教室同时具备地面的笔记和背包中的门禁卡。验证切换列和清除选择时的按钮状态。 */
+    /**
+     * 在阶梯教室切换地面笔记和背包门禁卡，核对清空选中项时的按钮与详情。
+     *
+     * @throws Exception 背包组件操作或截图失败
+     */
     private static void inventorySelection() throws Exception {
         click(CampusWindow.class, "背包");
         await(() -> window(InventoryDialog.class) != null, "open inventory");
@@ -232,11 +248,24 @@ public final class SoloProbe {
         System.out.println("PASS ground and bag deselection, cross-column selection and disabled actions.");
     }
 
+    /**
+     * 按组件名区分地面与背包两列清单。
+     *
+     * @param root 当前背包窗口
+     * @param name 清单组件名
+     * @return 匹配的可见清单，未找到时返回 {@code null}
+     */
     private static JList<?> itemList(Window root, String name) {
         return (JList<?>) find(root, c -> c instanceof JList<?> && name.equals(c.getName()) && c.isShowing());
     }
 
-    /** 随机生成的饼干可能改变列表顺序，按物品标识定位。 */
+    /**
+     * 随机饼干可能改变行序，按物品标识定位要选中的行。
+     *
+     * @param list 地面或背包清单
+     * @param name 物品标识
+     * @throws AssertionError 清单中缺少目标物品
+     */
     private static void selectItem(JList<?> list, String name) {
         for (int i = 0; i < list.getModel().getSize(); i++) {
             if (list.getModel().getElementAt(i) instanceof Item item && name.equals(item.name())) {
@@ -247,6 +276,11 @@ public final class SoloProbe {
         throw new AssertionError("Missing item " + name);
     }
 
+    /**
+     * 确认取消选择后禁用拾取和使用按钮，并清除上一件物品的详情。
+     *
+     * @param root 显示物品详情的背包窗口
+     */
     private static void checkNoSelection(Window root) {
         JButton pickup = button(InventoryDialog.class, "拾取");
         JButton use = button(InventoryDialog.class, "使用");
@@ -256,7 +290,11 @@ public final class SoloProbe {
                 && label.isShowing()) != null, "Stale item details");
     }
 
-    /** 中文全角空格与英文大写参数也应触发确认。取消后再请求一帧，核对引擎实际保留的背包。 */
+    /**
+     * 用全角空格和大写参数触发清空背包确认，取消后再查询任务以核对物品未变。
+     *
+     * @throws Exception 命令输入、确认框操作或截图失败
+     */
     private static void cancelDropAll() throws Exception {
         GameSnapshot before = edt(SoloProbe::view);
         check(!before.inventory().carried().isEmpty(), "Drop confirmation requires a nonempty bag");
@@ -277,11 +315,21 @@ public final class SoloProbe {
         System.out.println("PASS drop U+3000 ALL confirmation and unchanged inventory after cancellation.");
     }
 
+    /**
+     * 在当前游戏窗口查找用于发送命令的输入框。
+     *
+     * @return 可见的命令输入框，未找到时返回 {@code null}
+     */
     private static JTextField commandField() {
         return (JTextField) find(window(CampusWindow.class), c -> c instanceof JTextField && c.isShowing());
     }
 
-    /** 在通关后切换字号，下一次从菜单开新游戏时仍应保留设置。 */
+    /**
+     * 通关后改用 18 号字，核对设置写入时游戏进度不变。
+     *
+     * @param before 修改字号前的通关快照
+     * @throws Exception 存档窗口操作或等待设置生效失败
+     */
     private static void setLargeFont(GameSnapshot before) throws Exception {
         click(CampusWindow.class, "存档");
         click(SaveDialog.class, "18");
@@ -292,7 +340,12 @@ public final class SoloProbe {
         await(() -> window(SaveDialog.class) == null, "return after font change");
     }
 
-    /** 缩到窗口允许的最小尺寸，核对持久化字号、中文开场提示，再实际提交任务查询。 */
+    /**
+     * 缩到最小窗口，检查新游戏沿用 18 号字，且输入区和中文任务反馈仍可见。
+     *
+     * @param before 重新开局后的初始快照
+     * @throws Exception 调整窗口、查询任务或截图失败
+     */
     private static void verifyCompactView(GameSnapshot before) throws Exception {
         check(before.saves().fontSize() == 18, "New game lost the chosen font size");
         edt(() -> {
@@ -323,7 +376,11 @@ public final class SoloProbe {
         });
     }
 
-    /** 把应用自身的窗口内容区设为固定的逻辑尺寸，截取包含反馈区的大地图。 */
+    /**
+     * 按内容区调整地图窗口高度，让反馈区显示整数行文字。
+     *
+     * @throws Exception 事件线程调整布局失败或等待中断
+     */
     private static void enlargeMap() throws Exception {
         edt(() -> {
             Window root = window(CampusWindow.class);
@@ -344,7 +401,13 @@ public final class SoloProbe {
         });
     }
 
-    /** 在真正的存档对话框里按组件名操作第一个槽位，等到引擎回执送达。 */
+    /**
+     * 操作一号手动档，等待存档面板刷新并核对其他两档仍为空。
+     *
+     * @param save 为 {@code true} 时保存，否则读取
+     * @return 操作完成后位于配电室的快照
+     * @throws Exception 存档交互、等待快照或截图失败
+     */
     private static GameSnapshot manual(boolean save) throws Exception {
         GameSnapshot before = edt(SoloProbe::view);
         String choice = save ? "save1" : "load1";
@@ -368,12 +431,25 @@ public final class SoloProbe {
         return after;
     }
 
+    /**
+     * 按组件名定位存档面板中指定槽位的按钮。
+     *
+     * @param name 带槽号的组件名
+     * @return 可见的目标按钮，窗口或按钮未显示时返回 {@code null}
+     */
     private static JButton byName(String name) {
         Window root = window(SaveDialog.class);
         return root == null ? null : (JButton) find(root,
                 c -> c instanceof JButton button && name.equals(button.getName()) && button.isShowing());
     }
 
+    /**
+     * 比较玩家、地点、任务、探索记录、回退路线、物品和结局，允许提示文字与设置变化。
+     *
+     * @param expected 操作前或存档时的快照
+     * @param actual 操作后取得的快照
+     * @param step 进度不符时报告的操作名称
+     */
     private static void sameProgress(GameSnapshot expected, GameSnapshot actual, String step) {
         check(expected.player().equals(actual.player()) && expected.roomId().equals(actual.roomId())
                 && expected.flags().equals(actual.flags()) && expected.visited().equals(actual.visited())
@@ -381,6 +457,12 @@ public final class SoloProbe {
                 && java.util.Objects.equals(expected.ending(), actual.ending()), step + " changed progress");
     }
 
+    /**
+     * 打开本地菜单，等待读档结束后核对能否继续游戏。
+     *
+     * @param saved 是否应有可继续的自动进度
+     * @throws Exception 菜单启动或读取按钮状态失败
+     */
     private static void menu(boolean saved) throws Exception {
         Main.main(new String[] {"--solo", NAME, file.toString()});
         await(() -> button(SoloMenu.class, "新游戏") != null && button(SoloMenu.class, "新游戏").isEnabled(),
@@ -388,17 +470,39 @@ public final class SoloProbe {
         check(edt(() -> button(SoloMenu.class, "继续游戏").isEnabled()) == saved, "Continue state");
     }
 
+    /**
+     * 在事件线程释放窗口并等待它从可见窗口列表中消失。
+     *
+     * @param type 要关闭的窗口类型
+     * @throws Exception 关闭窗口或等待窗口消失失败
+     */
     private static void close(Class<?> type) throws Exception {
         edt(() -> {window(type).dispose(); return null;});
         await(() -> window(type) == null, "close " + type.getName());
     }
 
+    /**
+     * 单击游戏窗口中的操作按钮并核对反馈所处的房间。
+     *
+     * @param label 按钮文字
+     * @param expected 操作后的预期房间标识
+     * @return 点击后收到的新快照
+     * @throws Exception 查找按钮或等候游戏响应失败
+     */
     private static GameSnapshot action(String label, String expected) throws Exception {
         GameSnapshot before = edt(SoloProbe::view);
         click(CampusWindow.class, label);
         return next(before, expected);
     }
 
+    /**
+     * 等待新快照，核对所在房间、游戏是否继续以及是否出现存档错误。
+     *
+     * @param before 前一帧快照，首次进入游戏时为 {@code null}
+     * @param expected 预期房间标识
+     * @return 通过检查的最新快照
+     * @throws Exception 读取地图快照或等待刷新失败
+     */
     private static GameSnapshot next(GameSnapshot before, String expected) throws Exception {
         await(() -> view() != null && view() != before, "arrived at " + expected);
         GameSnapshot after = edt(SoloProbe::view);
@@ -408,22 +512,49 @@ public final class SoloProbe {
         return after;
     }
 
+    /**
+     * 读取地图组件正在显示的游戏状态。
+     *
+     * @return 当前快照，窗口尚未出现或快照未就绪时返回 {@code null}
+     * @throws Exception 无法读取地图组件的快照字段
+     */
     private static GameSnapshot view() throws Exception {
         Window game = window(CampusWindow.class);
         return game == null ? null : (GameSnapshot) viewField.get(find(game, CampusPanel.class::isInstance));
     }
 
+    /**
+     * 等按钮可用后异步触发点击，避免模态对话框阻塞后续操作。
+     *
+     * @param type 按钮所在的窗口类型
+     * @param title 按钮显示文字
+     * @throws Exception 等待按钮可用时事件线程执行失败或等待中断
+     */
     private static void click(Class<?> type, String title) throws Exception {
         await(() -> button(type, title) != null && button(type, title).isEnabled(), "button " + title);
         SwingUtilities.invokeLater(() -> button(type, title).doClick(0));
     }
 
+    /**
+     * 从指定类型的窗口中按显示文字查找按钮。
+     *
+     * @param type 目标窗口类型
+     * @param title 按钮显示文字
+     * @return 首个可见的匹配按钮，未找到时返回 {@code null}
+     */
     private static JButton button(Class<?> type, String title) {
         Window root = window(type);
         return root == null ? null : (JButton) find(root,
             c -> c instanceof JButton button && title.equals(button.getText()) && button.isShowing());
     }
 
+    /**
+     * 按组件树的深度优先顺序查找子组件。
+     *
+     * @param root 开始查找的容器，本身不参与匹配
+     * @param match 组件筛选条件
+     * @return 第一个符合条件的后代组件，未找到时返回 {@code null}
+     */
     private static Component find(Container root, Predicate<Component> match) {
         for (Component c : root.getComponents()) {
             if (match.test(c)) return c;
@@ -435,11 +566,25 @@ public final class SoloProbe {
         return null;
     }
 
+    /**
+     * 查找已显示的指定类型窗口。
+     *
+     * @param type 可接受的窗口类型
+     * @return 首个匹配的可见窗口，未找到时返回 {@code null}
+     */
     private static Window window(Class<?> type) {
         for (Window w : Window.getWindows()) if (type.isInstance(w) && w.isShowing()) return w;
         return null;
     }
 
+    /**
+     * 在事件线程轮询界面条件，轮询间隔由验收线程负责等待。
+     *
+     * @param condition 界面就绪时返回 {@code true} 的检查
+     * @param title 超时信息中显示的操作名称
+     * @throws Exception 条件执行失败或等待中断
+     * @throws AssertionError 轮询期限内条件一直未满足
+     */
     private static void await(Callable<Boolean> condition, String title) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (System.nanoTime() < deadline) {
@@ -449,18 +594,38 @@ public final class SoloProbe {
         throw new AssertionError("Timed out awaiting " + title);
     }
 
-    /** 在 Swing 事件线程读写组件，等待超时视为窗口无响应。 */
+    /**
+     * 将组件操作交给 Swing 事件线程，验收线程最多等待 12 秒。
+     *
+     * @param <T> 操作返回值类型
+     * @param call 在事件线程执行的操作
+     * @return 操作的返回值
+     * @throws Exception 事件处理失败、等待中断或超时
+     */
     private static <T> T edt(Callable<T> call) throws Exception {
         FutureTask<T> task = new FutureTask<>(call);
         SwingUtilities.invokeLater(task);
         return task.get(12, TimeUnit.SECONDS);
     }
 
+    /**
+     * 发现结果偏离预期时立即终止当前验收路线。
+     *
+     * @param passed 是否满足预期
+     * @param message 失败时指出异常现象的文本
+     * @throws AssertionError 验收条件不成立
+     */
     private static void check(boolean passed, String message) {
         if (!passed) throw new AssertionError(message);
     }
 
-    /** 直接绘制真实窗口的内容区，双倍尺寸输出，无外加图题。 */
+    /**
+     * 以双倍分辨率绘制窗口内容区并写入 PNG。
+     *
+     * @param type 要截取的窗口类型
+     * @param name 不含扩展名的截图文件名
+     * @throws Exception 等待窗口、绘制组件或写入图片失败
+     */
     private static void shot(Class<?> type, String name) throws Exception {
         await(() -> window(type) != null, "window " + name);
         Thread.sleep(240);

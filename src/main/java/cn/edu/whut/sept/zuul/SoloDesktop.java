@@ -54,6 +54,11 @@ final class SoloDesktop {
         this.database = database;
         menu = new SoloMenu(name, this::inspect, this::launch);
         menu.addWindowListener(new java.awt.event.WindowAdapter() {
+            /**
+             * 关闭菜单时，若游戏窗口尚未接管会话，则停止接收后台任务。
+             *
+             * @param event 启动菜单已关闭的通知
+             */
             @Override
             public void windowClosed(java.awt.event.WindowEvent event) {
                 // 尚未完成交接时关掉菜单，迟到的查询结果不能再启动游戏窗口。

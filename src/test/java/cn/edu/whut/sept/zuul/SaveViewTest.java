@@ -16,6 +16,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** 对照存档面板显示的信息和实际恢复的世界。 */
 class SaveViewTest {
+    /**
+     * 核对各档的地点、任务与自动档时间格式，覆盖存档后先前取得的摘要不能被改写。
+     *
+     * @param dir 多槽存档的临时目录
+     * @throws Exception 初始化或重开数据库失败
+     */
     @Test
     void eachSummaryReflectsItsOwnTaskAndTimestamp(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("menu.db");
@@ -36,6 +42,12 @@ class SaveViewTest {
         assertEquals("管理办公室", engine.saves().slots().get(0).room());
     }
 
+    /**
+     * 字号跟随玩家，读档和重新开局都保留最新字号，其他玩家仍使用默认值。
+     *
+     * @param dir 两位玩家共用的临时数据库目录
+     * @throws Exception 切换玩家或重置游戏失败
+     */
     @Test
     void personalPreferenceSurvivesReloadAndNewGameWithoutLeaking(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("fonts.db");
@@ -51,6 +63,11 @@ class SaveViewTest {
         assertTrue(store.resume("小周", map).saves().slots().stream().noneMatch(SaveView.Slot::occupied));
     }
 
+    /**
+     * 无效字号命令不得修改当前设置或已有存档。
+     *
+     * @param bad 字号缺失、取值越界或格式错误的命令
+     */
     @ParameterizedTest
     @ValueSource(strings = {"font", "font 17", "font 100", "font 014", "font 14 16", "font abc"})
     void preferencesAreValidatedBeforeAnyChanges(String bad) {
@@ -64,6 +81,12 @@ class SaveViewTest {
         assertEquals(14, new GameEngine().saves().fontSize());
     }
 
+    /**
+     * 房间失效的存档仍占用原槽位，其他槽位和字号设置仍可用。
+     *
+     * @param dir 保存失效房间引用的临时目录
+     * @throws Exception 构造异常档位或打开数据库失败
+     */
     @Test
     void unreadableSaveStaysOccupiedAndOtherSlotsRemainReadable(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("damaged.db");
@@ -84,6 +107,12 @@ class SaveViewTest {
         assertEquals("lab", engine.execute("load 2").room().id());
     }
 
+    /**
+     * 更新失败时保留原字号，设置表丢失时停用存档操作并保留玩家进度。
+     *
+     * @param dir 存放故障模拟库的临时目录
+     * @throws Exception 无法设置触发器或移除设置表
+     */
     @Test
     void failedPreferenceWritesPreserveOldSizeAndMissingTableIsReported(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("readonly.db");

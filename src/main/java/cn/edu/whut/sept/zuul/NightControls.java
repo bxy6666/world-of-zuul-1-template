@@ -61,11 +61,21 @@ final class NightControls {
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.getModel().addChangeListener(event -> tint(button));
         button.addFocusListener(new FocusAdapter() {
+            /**
+             * 按钮获得键盘焦点时按当前状态更新底色。
+             *
+             * @param event 按钮获得焦点的通知
+             */
             @Override
             public void focusGained(FocusEvent event) {
                 tint(button);
             }
 
+            /**
+             * 移除键盘焦点提示，同时保留鼠标悬停或按下时的反馈。
+             *
+             * @param event 按钮失去焦点的通知
+             */
             @Override
             public void focusLost(FocusEvent event) {
                 tint(button);

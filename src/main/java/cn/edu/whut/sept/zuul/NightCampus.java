@@ -21,6 +21,11 @@ final class NightCampus extends JPanel {
         setBackground(SHADE);
     }
 
+    /**
+     * 按窗口比例铺满夜景，重绘时用固定种子保持星空和灯光位置一致。
+     *
+     * @param graphics Swing 提供的开始画面绘图上下文
+     */
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
