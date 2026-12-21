@@ -84,6 +84,7 @@ jobs:
           grep -F 'PASS ground and bag' target/desktop-ui.log
           grep -F 'PASS drop U+3000' target/desktop-ui.log
           grep -F 'PASS minimum window' target/desktop-ui.log
+          grep -F 'PASS command labels, echo, look, items' target/desktop-ui.log
           for log in target/desktop-ui.log target/desktop-after.log; do
             grep -F '已读取手动存档 · 配电室' "$log"
             grep -F '密码错误' "$log"

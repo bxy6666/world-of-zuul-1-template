@@ -6,6 +6,9 @@ import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.Window;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -17,12 +20,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import javax.imageio.ImageIO;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JViewport;
+import javax.swing.KeyStroke;
 import javax.swing.RootPaneContainer;
 import javax.swing.SwingUtilities;
 
@@ -100,8 +105,14 @@ public final class SoloProbe {
         action("东 →", "outside");
         action("南 ↓", "lab");
         action("询问值班员", "lab");
+        click(CampusWindow.class, "放大近景");
+        shot(CampusWindow.class, "15-lab");
         action("东 →", "office");
+        shot(CampusWindow.class, "16-card-on-desk");
         action("拾取门禁卡", "office");
+        shot(CampusWindow.class, "17-card-in-bag");
+        press(CampusWindow.class, KeyEvent.VK_M);
+        await(() -> button(CampusWindow.class, "放大近景") != null, "map restored");
         GameSnapshot beforeRepair = action("东 →", "power");
         GameSnapshot missing = action("维修配电柜", "power");
         check(missing.message().contains("工具箱") && missing.message().contains("保险丝"),
@@ -125,6 +136,9 @@ public final class SoloProbe {
         action("阅读笔记", "theater");
         action("北 ↑", "library");
         action("核对馆藏", "library");
+        click(CampusWindow.class, "放大近景");
+        shot(CampusWindow.class, "18-library");
+        click(CampusWindow.class, "放大地图");
         action("← 西", "activity");
         action("拾取工具箱", "activity");
         action("东 →", "library");
@@ -180,9 +194,12 @@ public final class SoloProbe {
         check(wrong.message().contains("密码错误") && !wrong.flags().contains(Story.Flag.AUTHORIZED),
                 "Leading zeros or invalid code changed authorization");
         click(CampusWindow.class, "输入密码");
-        for (String key : List.of("3", "1", "4", "2")) click(JDialog.class, key);
+        for (int code : new int[] {KeyEvent.VK_8, KeyEvent.VK_DELETE, KeyEvent.VK_3, KeyEvent.VK_NUMPAD1,
+                KeyEvent.VK_5, KeyEvent.VK_BACK_SPACE, KeyEvent.VK_4, KeyEvent.VK_NUMPAD2}) {
+            press(JDialog.class, code);
+        }
         shot(JDialog.class, "04-keypad");
-        click(JDialog.class, "确认");
+        SwingUtilities.invokeLater(() -> ((JDialog) window(JDialog.class)).getRootPane().getDefaultButton().doClick(0));
         GameSnapshot accepted = next(wrong, "data");
         check(accepted.flags().contains(Story.Flag.AUTHORIZED), "Valid code rejected");
         action("进入中央控制室", "control");
@@ -206,7 +223,152 @@ public final class SoloProbe {
         check(restarted.saves().slots().get(0).occupied()
                 && restarted.saves().slots().get(0).room().equals("配电室"), "Reset removed manual progress");
         verifyCompactView(restarted);
+        verifyControls();
         close(CampusWindow.class);
+    }
+
+    /**
+     * 在独立的新局覆盖原实验的显示要求，避免额外步数改变主线结算。
+     *
+     * @throws Exception 窗口操作、命令响应或图片记录失败
+     */
+    private static void verifyControls() throws Exception {
+        enlargeMap();
+        edt(() -> {
+            for (String command : List.of("look", "back", "items", "quest", "talk", "hint", "map", "save",
+                    "stats", "help", "quit", "go east", "go west", "go south")) {
+                var control = (JButton) find(window(CampusWindow.class),
+                        c -> c instanceof JButton b && command.equals(b.getName()) && b.isShowing());
+                check(control != null && command.equals(control.getClientProperty("zuul.command")),
+                        "Missing visible command " + command);
+            }
+            return null;
+        });
+        GameSnapshot observed = action("观察", "outside");
+        check(observed.message().contains("Exits:") && observed.message().contains("lamp (600 g)")
+                && observed.message().contains("campus map (100 g)"), "Missing room or item description");
+        verifyLog("look", observed);
+        shot(CampusWindow.class, "19-look");
+        click(CampusWindow.class, "背包");
+        GameSnapshot items = next(observed, "outside");
+        check(items.message().contains("房间合计 ") && items.message().contains("背包 0 / 10000 g"), "Weight totals");
+        verifyLog("items", items);
+        edt(() -> {
+            JList<?> ground = itemList(window(InventoryDialog.class), "地面物品");
+            selectItem(ground, "lamp");
+            var row = ground.getCellBounds(ground.getSelectedIndex(), ground.getSelectedIndex());
+            ground.dispatchEvent(new MouseEvent(ground, MouseEvent.MOUSE_CLICKED, 0, 0, row.x + 5, row.y + 5,
+                    2, false, MouseEvent.BUTTON1));
+            return null;
+        });
+        GameSnapshot picked = next(items, "outside");
+        check(picked.inventory().carried().stream().anyMatch(i -> i.name().equals("lamp")), "Double-click lost item");
+        verifyLog("take lamp", picked);
+        press(InventoryDialog.class, KeyEvent.VK_ESCAPE);
+        await(() -> window(InventoryDialog.class) == null, "Esc closes backpack");
+        click(CampusWindow.class, "展开记录");
+        await(() -> window(JDialog.class) != null, "full transcript");
+        String copy = edt(() -> ((JTextArea) find(window(JDialog.class), JTextArea.class::isInstance)).getText());
+        check(copy.contains("› items") && copy.contains("› look") && copy.contains("› take lamp")
+                && copy.contains("lamp (600 g)") && copy.contains("背包 0 / 10000 g"), "Transcript missing details");
+        shot(JDialog.class, "24-commands");
+        press(JDialog.class, KeyEvent.VK_ESCAPE);
+        await(() -> window(JDialog.class) == null, "close transcript");
+        click(CampusWindow.class, "动效开");
+        await(() -> button(CampusWindow.class, "动效关") != null, "motion off");
+        GameSnapshot lab = mapClick(377, 713, "lab");
+        verifyLog("go south", lab);
+        press(CampusWindow.class, KeyEvent.VK_D);
+        GameSnapshot office = next(lab, "office");
+        verifyLog("go east", office);
+        click(CampusWindow.class, "路线");
+        GameSnapshot map = next(office, "office");
+        check(map.message().contains("当前位置 管理办公室"), "Missing map summary");
+        edt(() -> {
+            JList<?> stops = (JList<?>) find(window(JDialog.class), JList.class::isInstance);
+            stops.setSelectedIndex(1);
+            return null;
+        });
+        shot(JDialog.class, "20-route");
+        click(JDialog.class, "返回 2 步");
+        GameSnapshot gate = next(map, "outside");
+        verifyLog("back 2", gate);
+        check(gate.history().isEmpty() && gate.message().contains("已返回 2 步"), "Invalid route");
+        GameSnapshot pub = mapClick(158, 436, "pub");
+        GameSnapshot blocked = mapClick(119, 694, "pub");
+        sameProgress(pub, blocked, "Locked building");
+        check(blocked.message().contains("已锁"), "Locked route needs a reason");
+        shot(CampusWindow.class, "21-locked");
+        click(CampusWindow.class, "动效关");
+        click(CampusWindow.class, "放大近景");
+        click(CampusWindow.class, "北 ↑");
+        await(() -> view().message().startsWith("异常传送室 →"), "portal arrival");
+        GameSnapshot arrival = edt(SoloProbe::view);
+        check(List.of("outside", "theater", "lab", "office").contains(arrival.roomId()), "Unsafe portal destination");
+        verifyLog("go north", arrival);
+        shot(CampusWindow.class, "22-portal");
+        GameSnapshot back = action("返回", "pub");
+        verifyLog("back", back);
+        check(back.history().equals(pub.history()), "Portal cannot be a back stop");
+        shot(CampusWindow.class, "23-pub");
+        System.out.println("PASS command labels, echo, look, items, double-click, keyboard, map, locks, portal and back.");
+    }
+
+    /**
+     * 从真实地图控件的尺寸还原一个地标的鼠标位置。
+     *
+     * @param x 设计图横坐标
+     * @param y 设计图纵坐标
+     * @param expected 移动完成或受阻后的位置
+     * @return 反馈快照
+     * @throws Exception 点击或响应失败
+     */
+    private static GameSnapshot mapClick(int x, int y, String expected) throws Exception {
+        GameSnapshot before = edt(SoloProbe::view);
+        edt(() -> {
+            var map = (CampusPanel) find(window(CampusWindow.class), CampusPanel.class::isInstance);
+            double scale = map.scale(1000, 850);
+            int px = (int) (map.getWidth() / 2.0 + (x - 500) * scale);
+            int py = (int) (map.getHeight() / 2.0 + (y - 425) * scale);
+            map.dispatchEvent(new MouseEvent(map, MouseEvent.MOUSE_CLICKED, 0, 0, px, py, 1, false, MouseEvent.BUTTON1));
+            return null;
+        });
+        return next(before, expected);
+    }
+
+    /**
+     * 在无实体键盘的持续集成环境下直接激活 Swing 绑定。
+     *
+     * @param type 目标窗口类型
+     * @param key 按键码
+     * @throws Exception 绑定缺失、失效或响应超时
+     */
+    private static void press(Class<?> type, int key) throws Exception {
+        await(() -> window(type) != null, "key target");
+        edt(() -> {
+            var frame = (RootPaneContainer) window(type);
+            var stroke = KeyStroke.getKeyStroke(key, 0);
+            var listener = frame.getRootPane().getActionForKeyStroke(stroke);
+            if (listener == null) {
+                listener = ((JComponent) frame.getContentPane()).getActionForKeyStroke(stroke);
+            }
+            check(listener != null, "Missing binding " + stroke);
+            listener.actionPerformed(new ActionEvent(frame, ActionEvent.ACTION_PERFORMED, stroke.toString()));
+            return null;
+        });
+    }
+
+    /**
+     * 核对已派发的命令紧接完整反馈。自动保存后缀仅在桌面上省略。
+     *
+     * @param command 已执行的英文命令
+     * @param frame 相应的引擎反馈
+     * @throws Exception 事件线程读取失败
+     */
+    private static void verifyLog(String command, GameSnapshot frame) throws Exception {
+        String log = edt(() -> ((JTextArea) find(window(CampusWindow.class), JTextArea.class::isInstance)).getText());
+        check(log.endsWith("› " + command + "\n" + CampusWindow.feedback(frame.message()).strip())
+                && !log.contains(" · 已保存"), "Command echo or details lost: " + command);
     }
 
     /**
@@ -216,7 +378,7 @@ public final class SoloProbe {
      */
     private static void inventorySelection() throws Exception {
         click(CampusWindow.class, "背包");
-        await(() -> window(InventoryDialog.class) != null, "open inventory");
+        await(() -> window(InventoryDialog.class) != null && view().message().startsWith("房间合计 "), "open inventory");
         edt(() -> {
             Window root = window(InventoryDialog.class);
             // 即使随机饼干与笔记同时出现，也为最长一行留足宽度。
@@ -644,7 +806,8 @@ public final class SoloProbe {
      * @throws Exception 等待窗口、绘制组件或写入图片失败
      */
     private static void shot(Class<?> type, String name) throws Exception {
-        await(() -> window(type) != null, "window " + name);
+        await(() -> window(type) != null && find(window(type),
+                c -> c instanceof NightCampus canvas && !canvas.ready()) == null, "paint " + name);
         Thread.sleep(240);
         BufferedImage png = edt(() -> {
             Container content = ((RootPaneContainer) window(type)).getContentPane();

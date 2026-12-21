@@ -61,4 +61,20 @@ class DesktopInputTest {
         assertEquals("eat cookie", InventoryDialog.action(Inventory.COOKIE));
         assertEquals("", InventoryDialog.action(note));
     }
+
+    /** 只有到站提示末尾的自动保存标记可隐藏，失败、手动存档、指令与多行详情必须保留。 */
+    @Test
+    void desktopPreservesExperimentOutputAndErrors() {
+        assertEquals("到达 校园正门", CampusWindow.feedback("到达 校园正门 · 已保存"));
+        GameEngine engine = new GameEngine();
+        for (String input : new String[] {"help", "help back", "look", "look campus map", "items", "back",
+                "take lamp", "go south", "take battery", "take wire", "drop all", "back list", "save 1"}) {
+            String message = engine.execute(input).message();
+            assertEquals(message, CampusWindow.feedback(message), input);
+        }
+        String failure = "Save failed. Action cancelled. 存档读写失败，进度未变。";
+        assertEquals(failure, CampusWindow.feedback(failure));
+        String guide = new Story(java.util.Set.of(), 0).briefing();
+        assertEquals(guide, CampusWindow.feedback(guide));
+    }
 }
