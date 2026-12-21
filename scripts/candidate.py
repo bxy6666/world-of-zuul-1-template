@@ -14,7 +14,9 @@ VERSION = ElementTree.parse(ROOT / "pom.xml").findtext("{*}version")
 if not VERSION:
     raise SystemExit("Missing project version in pom.xml")
 NAME = f"zuul-{VERSION}"
-ARCHIVE = f"{NAME}-candidate.zip" if "-" in VERSION else f"{NAME}.zip"
+# Keep the V28 desktop update separate from the original archive and its save directory.
+FOLDER = f"{NAME}-desktop" if VERSION == "1.0.0" else NAME
+ARCHIVE = f"{NAME}-candidate.zip" if "-" in VERSION else f"{FOLDER}.zip"
 LAUNCHERS = {
     "play.cmd": "--solo",
     "console.cmd": "",
@@ -85,16 +87,16 @@ def main():
         root = Path(tmp)
         archive = root / ARCHIVE
         with ZipFile(archive, "w", compression=ZIP_DEFLATED) as package:
-            package.write(jar, f"{NAME}/{jar.name}")
-            package.write(ROOT / "docs/testing/CANDIDATE.md", f"{NAME}/README.md")
+            package.write(jar, f"{FOLDER}/{jar.name}")
+            package.write(ROOT / "docs/testing/CANDIDATE.md", f"{FOLDER}/README.md")
             for filename, arguments in LAUNCHERS.items():
-                package.writestr(f"{NAME}/{filename}", launcher(arguments))
+                package.writestr(f"{FOLDER}/{filename}", launcher(arguments))
         with ZipFile(archive) as package:
-            expected = [f"{NAME}/{file}" for file in (jar.name, "README.md", *LAUNCHERS)]
+            expected = [f"{FOLDER}/{file}" for file in (jar.name, "README.md", *LAUNCHERS)]
             if sorted(package.namelist()) != sorted(expected) or package.testzip() is not None:
                 raise RuntimeError("Unexpected files or invalid ZIP checksum")
             package.extractall(root / "校园 测试")
-        verify(root / "校园 测试" / NAME, java)
+        verify(root / "校园 测试" / FOLDER, java)
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         shutil.copyfile(archive, TARGET / archive.name)
         (TARGET / f"{archive.name}.sha256").write_bytes(f"{digest}  {archive.name}\n".encode("ascii"))
