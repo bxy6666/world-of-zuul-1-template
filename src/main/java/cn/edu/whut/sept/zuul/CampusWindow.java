@@ -15,7 +15,6 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -393,10 +392,8 @@ public final class CampusWindow extends JFrame {
      * @return 仅显式点击确认时为真
      */
     private boolean confirmDropAll() {
-        String[] choices = {"确认放下", "取消"};
-        return JOptionPane.showOptionDialog(inventory == null ? this : inventory,
-                "将背包里的全部物品放在这里？", "确认放下", JOptionPane.DEFAULT_OPTION,
-                JOptionPane.WARNING_MESSAGE, null, choices, choices[1]) == 0;
+        return SceneDialogs.confirm(inventory == null ? this : inventory, "确认放下",
+                "将背包里的全部物品放在这里？", current.roomTitle() + "   ·   drop all", "确认放下");
     }
 
     /**
