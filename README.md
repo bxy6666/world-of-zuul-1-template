@@ -2,15 +2,17 @@
 
 深夜停电，校园里只有实验室还亮着一盏应急灯。你需要从值班员那里查清故障，穿过十二个场景寻找维修物资，再用实验笔记和馆藏记录解开最后一道门禁。
 
-**[下载 v1.0.0 游戏包](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip)** · [发布说明与校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) · [更新日志](CHANGELOG.md)
+**[下载桌面优化版 · v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)** · [校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip.sha256) · [游戏指南](docs/testing/CANDIDATE.md) · [更新日志](CHANGELOG.md)
 
-[启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [UML 图集与依据](docs/design/uml/README.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/DAY07.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
+[启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [UML 图集与依据](docs/design/uml/README.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/V28-DESKTOP.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
 
-![校园夜景与实时位置](docs/screenshots/V20-01-campus.png)
+![校园地图、右侧罗盘和底部命令栏](docs/screenshots/V28-campus.jpg)
 
 ## 运行与验证
 
-**直接运行游戏**　安装 Java 17 或更高版本，下载 [zuul-1.0.0.zip](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip)，完整解压到可写目录。Windows 双击 `play.cmd` 打开单人菜单。其他系统在解压目录运行 `java -jar zuul-1.0.0.jar --solo`。想体验文字版可双击 `console.cmd`。[启动、校验与存档说明](docs/testing/CANDIDATE.md)
+**直接运行游戏**　安装 Java 17 或更高版本，完整解压 `zuul-1.0.0-desktop.zip` 到可写目录。进入同名文件夹，Windows 双击 `play.cmd` 打开单人菜单，其他系统运行 `java -jar zuul-1.0.0.jar --solo`。想体验文字版可双击 `console.cmd`。从首发包升级前，请先退出游戏，按[存档与升级](docs/testing/CANDIDATE.md#存档与升级)备份并复制 `data`。
+
+**选择源码**　桌面优化随 V28 更新，使用 [master](https://github.com/bxy6666/world-of-zuul-1-template/tree/master) 构建。发布页的 Source code 和 `v1.0.0` 标签保留 12 月 20 日首发快照。两版 JAR 均显示 1.0.0，下载时请看清压缩包名中的 `-desktop`。
 
 **从源码构建**　使用完整 JDK 17 或更高版本和 Python 3。Windows 在项目根目录执行下列 PowerShell 命令。首次运行需要联网下载构建依赖。
 
@@ -21,9 +23,16 @@ java -jar target/zuul-1.0.0.jar --solo
 
 默认玩家为“小林”，存档写入 `data/campus.db`。**新游戏**从校园正门开始，已有进度时先确认再替换自动档，手动档和字号继续保留。**继续游戏**回到上次停留的地点。切换本地玩家或数据库可执行 `java -jar target/zuul-1.0.0.jar --solo Lin data/night.db`。
 
-从正门向南，点击金色的“询问值班员”。这行按钮会随地点、物品和任务变化。遇到困难可以点“任务”或“提示”，在“背包”里找回遗落的关键道具。若要从文本界面继续同一份进度，先关闭游戏窗口，再用 `java -jar target/zuul-1.0.0.jar --save Lin data/night.db`。无参数运行 JAR 可开启临时控制台游戏。
+在正门点击地图上的计算机实验室，或按 **S** 向南走。抵达后点击金色的“询问值班员”。底栏各项操作都标有对应的英文命令，右侧探索记录显示实际发出的指令和游戏反馈。
 
-[单人菜单](docs/screenshots/V20-02-menu.png) · [存档面板](docs/screenshots/V19-01-saves.png) · [双端验收步骤](docs/testing/DAY05.md) · [五项扩展](docs/requirements/REQUIREMENTS.md#五项重点扩展)
+| 操作 | 鼠标与键盘 | 示例命令 |
+| --- | --- | --- |
+| 移动和返回 | 左击相邻建筑或右侧罗盘，方向键和 WASD 也可移动。右击历史地点预览回程，R 选站，退格键退一步 | `go south`、`map`、`back list`、`back 2` |
+| 观察和背包 | “观察”列出房间详情。B 打开双列背包，双击地面物品拾取，双击随身物品使用或食用 | `look`、`items`、`take lamp`、`eat cookie` |
+| 任务与进度 | E 执行当前操作，Q 查任务，H 看提示。F5 打开存档面板，选择档位后再保存 | `talk`、`quest`、`hint`、`save 2` |
+| 画面和记录 | M 交换地图与近景。F2 输入指令，回车发送，Esc 结束编辑。F3 展开记录，可选中复制 | `help`、`help back`、`stats` |
+
+[单人菜单](docs/screenshots/V28-menu.jpg) · [图书馆近景](docs/screenshots/V28-library.jpg) · [指令与反馈](docs/screenshots/V28-commands.png) · [存档面板](docs/screenshots/V28-saves.png) · [桌面复验](docs/testing/V28-DESKTOP.md)
 
 如果已装 JDK 但默认指向 JRE，可给脚本传入 `-JdkHome`，或在本地 `.jdk-home.local` 文件中写一行 JDK 根路径。脚本结束时会恢复原来的环境变量。Linux 和 macOS 运行 `./mvnw -B -ntp clean verify` 和 `python3 scripts/coverage.py`，再用同一条 Java 命令启动。
 
@@ -49,19 +58,19 @@ java -jar target/zuul-1.0.0.jar --desktop Lin 4242
 1. 在正门输入 `look campus map`，再输入 `take campus map` 和 `items`。检查拾取前后的地面、背包和重量。
 2. 输入 `go south`、`talk`、`go east`，抵达管理办公室。输入 `take keycard` 拿到门禁卡后输入 `save 2`，把当前任务与背包保存在二号档。
 3. 输入 `help back` 查看用法，`back list` 预览两站路线。执行 `back 2` 后回到正门，门禁卡仍在背包。
-4. 输入 `save list` 核对二号档的地点和时间，再输入 `load 2` 回到办公室，用 `quest` 核对任务。桌面也可以打开“存档”选择二号档，再点击地图上的已走地点查看路线。
+4. 输入 `save list` 核对二号档的地点和时间，再输入 `load 2` 回到办公室，用 `quest` 核对任务。桌面也可以打开“存档”选择二号档，再右击地图上的历史地点预览回程。
 
-完整主线包含维修、密码和通关结算。[桌面与控制台复验](docs/testing/DAY06.md)列出了包含谜底的两段输入。
+完整主线包含维修、密码和通关结算。[桌面与控制台复验](docs/testing/V28-DESKTOP.md)列出了包含谜底的两段输入。
 
 ## 五项重点扩展
 
 | 模板编号 | 玩家能观察到的变化 | 实机图 | 关键测试 |
 | --- | --- | --- | --- |
-| 1 · 房间物品 | `look` 检查房间和物品，指定多词名称可看详情 | [地面与背包](docs/screenshots/V24-01-selection.png) | [LookCommandTest](src/test/java/cn/edu/whut/sept/zuul/LookCommandTest.java) |
-| 2、3 · 连续返回 | 可预览、退一站或多站。无效步数保留原路线 | [路线预览](docs/screenshots/V18-01-route.png) | [RoutePreviewTest](src/test/java/cn/edu/whut/sept/zuul/RoutePreviewTest.java) |
-| 5 · 玩家与负重 | 独立背包、拾取预览、全部放下确认和随机魔法饼干 | [超重一克](docs/screenshots/V17-01-inventory.png) | [InventoryBoundaryTest](src/test/java/cn/edu/whut/sept/zuul/InventoryBoundaryTest.java) |
-| 7 · 桌面交互 | 从新游戏到结算可用鼠标完成，支持中文和字号切换 | [最小窗口](docs/screenshots/V24-03-compact.png) | [桌面探针](scripts/desktop/SoloProbe.java) |
-| 8 · 数据与设置 | 自动进度、三个手动档、个人字号，异常槽位单独隔离 | [存档面板](docs/screenshots/V19-01-saves.png) | [ConsoleRestartTest](src/test/java/cn/edu/whut/sept/zuul/ConsoleRestartTest.java) |
+| 1 · 房间物品 | `look` 检查房间和物品，指定多词名称可看详情 | [观察房间](docs/screenshots/V28-look.jpg) | [LookCommandTest](src/test/java/cn/edu/whut/sept/zuul/LookCommandTest.java) |
+| 2、3 · 连续返回 | 可预览、退一站或多站。无效步数保留原路线 | [路线预览](docs/screenshots/V28-route.png) | [RoutePreviewTest](src/test/java/cn/edu/whut/sept/zuul/RoutePreviewTest.java) |
+| 5 · 玩家与负重 | 独立背包、拾取预览、全部放下确认和随机魔法饼干 | [物品详情与两列总重](docs/screenshots/V28-inventory.png) | [InventoryBoundaryTest](src/test/java/cn/edu/whut/sept/zuul/InventoryBoundaryTest.java) |
+| 7 · 桌面交互 | 从新游戏到结算可用鼠标完成，支持中文和字号切换 | [最小窗口](docs/screenshots/V28-compact.jpg) | [桌面探针](scripts/desktop/SoloProbe.java) |
+| 8 · 数据与设置 | 自动进度、三个手动档、个人字号，异常槽位单独隔离 | [存档面板](docs/screenshots/V28-saves.png) | [ConsoleRestartTest](src/test/java/cn/edu/whut/sept/zuul/ConsoleRestartTest.java) |
 
 另保留第 4 项随机传送和本机双窗口位置演示。双窗口中的玩家各有独立背包与进度，尚未实现账号登录和协作大厅。[范围说明](docs/requirements/REQUIREMENTS.md) · [开发安排](docs/DEVELOPMENT_PLAN.md) · [截图索引](docs/screenshots/README.md)
 
@@ -74,13 +83,13 @@ java -jar target/zuul-1.0.0.jar --desktop Lin 4242
 | 想做什么 | 输入与反馈 |
 | --- | --- |
 | 确认目标 | `quest` 查看目标和已获线索，`hint` 连续两次给出方向和具体操作，`talk` 询问当地 NPC。 |
-| 规划路线 | `map` 区分当前位置、已访问和未访问地点。用 `back list` 预览，`back` 返回一站，`back 3` 原路退三站，步数不足或中途受阻会保留原路线。桌面点“路线”或地图上的历史地点选站。传送同时记录入口和落点。 |
+| 规划路线 | `map` 区分当前位置、已访问和未访问地点。用 `back list` 预览，`back` 返回一站，`back 3` 原路退三站，步数不足或中途受阻会保留原路线。桌面点“路线”选站。左击相邻地点优先前进，右击历史地点预览返回。传送时探索记录包含入口与落点，返回一步回到出发地。 |
 | 取件和维修 | 在酒吧 `unlock warehouse` 或 `use keycard`。在配电室 `repair`，成功时只消耗保险丝。误放关键物品时可输入 `recover 物品名` 将它移到脚下，然后拾取。 |
 | 解谜和恢复 | `use notebook` 阅读实验记录，向图书馆管理员核对顺序，在数据中心输入 `unlock 四位数字`。获得权限后在中央控制室输入 `use console`。 |
 | 保存和回档 | `save list` 只读查看当前玩家的槽位。用 `save 1` 到 `save 3` 分别保存，`load 2` 读取二号档并更新自动进度。省略编号默认使用一号档。桌面“存档”面板提供覆盖确认，`font 14`、`font 16` 或 `font 18` 设置本人的记录与输入字号。桌面或 `--save` 模式可跨次启动读取，临时模式仅在本局有效。 |
 | 查看成绩 | `stats` 记录探索率、成功移动步数、在线耗时与成就。通关后可继续探索，首次成绩保持不变。 |
 
-通关无需随机传送或魔法饼干。想核对完整路线，可依次查阅包含谜底的[第一段输入](docs/testing/night-before.txt)和[重启后输入](docs/testing/night-after.txt)。两段均使用同一数据库和玩家名，首段从空存档开始。[实机截图](docs/screenshots/README.md#12-月-17-日--第四日插图)
+通关无需随机传送或魔法饼干。想核对完整路线，可依次查阅包含谜底的[第一段输入](docs/testing/night-before.txt)和[重启后输入](docs/testing/night-after.txt)。两段均使用同一数据库和玩家名，首段从空存档开始。[桌面实机截图](docs/screenshots/README.md)
 
 ## 试一试
 
@@ -89,19 +98,25 @@ java -jar target/zuul-1.0.0.jar --desktop Lin 4242
 | 在正门找物品 | `look`，用 `look campus map` 查看单件详情，然后 `take campus map` 和 `drop campus map` | 桌面可点“背包”选中物品预览重量、拾取、使用或放下。物品名可以带空格。地图从地面移入背包，再放回地面。 |
 | 在实验室检查负重 | 从正门空背包起步，依次输入 `take lamp`、`go south`、`take battery`、`take wire`、`items` | 手电与电池合计 10,000 克。再拿跳线超出 1 克，物品留在实验室。 |
 | 传送后原路返回 | 接着输入 `back`、`go west`、`go north`、`back`、`back` | 从酒吧北侧进入传送室，随机抵达正门、教室、实验室或办公室。两次返回依次抵达酒吧与正门。 |
-| 提升负重 | `drop all` 腾出空间，在五个普通房间用 `look` 找到饼干，执行 `take cookie`、`eat cookie`、`items` | 每局只有一块饼干。食用后负重上限为 15,000 克，重新打开存档仍生效。 |
+| 提升负重 | `drop all` 腾出空间，在起始区域的五个普通房间用 `look` 找到饼干，执行 `take cookie`、`eat cookie`、`items` | 每局只有一块饼干。食用后负重上限为 15,000 克，重新打开存档仍生效。 |
 
-[负重边界](docs/screenshots/V12-01-capacity.png) · [传送与返回](docs/screenshots/V12-02-travel.png) · [饼干效果](docs/screenshots/V12-03-cookie.png)
+[背包与重量](docs/screenshots/V28-inventory.png) · [随机传送](docs/screenshots/V28-portal.jpg) · [返回路线](docs/screenshots/V28-route.png)
+
+## V28 桌面优化 · 12 月 21 日
+
+夜景地图和十二处房间近景随位置、物品和供电状态更新。可关闭动效，保留门禁、道具与任务反馈。[任务 #74](https://github.com/bxy6666/world-of-zuul-1-template/issues/74) · [PR #75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75) · [分项提交](https://github.com/bxy6666/world-of-zuul-1-template/pull/75/commits) · [10 张 UML 和 1 张 ER 图](docs/design/uml/README.md)
+
+Windows JDK 17 本地通过 **258 项测试**，核心行覆盖率 96.43%、分支覆盖率 90.78%，业务行覆盖率 96.12%，含 Swing 的全项目行覆盖率 53.50%。六个 Windows 入口和首发存档续玩均已复验。[完整验收与线上检查状态](docs/testing/V28-DESKTOP.md)
 
 ## 第七日正式发布
 
-本轮增加了命令用法查询、只读存档清单和启动参数校验。控制台里用 `help back` 查返回规则，`save list` 看槽位。在解压目录运行 `java -jar zuul-1.0.0.jar --version` 可核对版本号。
+12 月 20 日[首发包](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip)增加了命令用法查询、只读存档清单和启动参数校验。用 `help back` 查返回规则，`save list` 看槽位，`java -jar zuul-1.0.0.jar --version` 核对版本号。
 
-Windows JDK 17 下通过 255 项测试。核心逻辑行覆盖率 96.43%，分支覆盖率 90.78%，业务行覆盖率 96.10%，全项目行覆盖率 64.15%。六个 Windows 入口和从 rc.3 存档继续通关均已实测。[复验步骤与口径](docs/testing/DAY07.md) · [运行截图](docs/screenshots/README.md#12-月-20-日--第七日插图) · [对照模板与当前设计](docs/design/FINAL.md) · [9 张 UML 和 1 张 ER 图](docs/design/uml/README.md)
+首发快照通过 255 项测试，验证了从 rc.3 存档继续通关。[首发数据与复验步骤](docs/testing/DAY07.md) · [当日截图](docs/screenshots/README.md#12-月-20-日--第七日插图) · [对照模板与当前设计](docs/design/FINAL.md)
 
 | 任务 | 源分支 | 分项提交 | PR | Merge | 主线 CI | 标签 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [V28](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) | [release/v28-final](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v28-final) | [逐项查看](https://github.com/bxy6666/world-of-zuul-1-template/pull/73/commits) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) | **[标签首条](https://github.com/bxy6666/world-of-zuul-1-template/commits/v1.0.0/)** | [主线构建](https://github.com/bxy6666/world-of-zuul-1-template/actions/workflows/java.yml?query=branch%3Amaster) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
+| [V28 首发](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) | [release/v28-final · e7c874f](https://github.com/bxy6666/world-of-zuul-1-template/tree/e7c874f900c11a3b33cdaa8bf0a2a4edaa386509) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/73/commits) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) | **[3459784](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784ad88606610df9356ccc216d837786a4a8)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50616121304) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
 | [V27 复查](https://github.com/bxy6666/world-of-zuul-1-template/issues/70) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [9 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/71/commits) | [#71](https://github.com/bxy6666/world-of-zuul-1-template/pull/71) | **[d98ea21](https://github.com/bxy6666/world-of-zuul-1-template/commit/d98ea21)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50613304167) | — |
 | [V27](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [逐项查看](https://github.com/bxy6666/world-of-zuul-1-template/pull/69/commits) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | **[7be2f7f](https://github.com/bxy6666/world-of-zuul-1-template/commit/7be2f7f)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50574450898) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
 | [V26](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) | [quality/v26-save-overview](https://github.com/bxy6666/world-of-zuul-1-template/tree/quality/v26-save-overview) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/67/commits) | [#67](https://github.com/bxy6666/world-of-zuul-1-template/pull/67) | [3e2aaee](https://github.com/bxy6666/world-of-zuul-1-template/commit/3e2aaeeaebef11602149dba947ab16beec7bbc89) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50571892695) | [v1.0.0-rc.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.2) |
@@ -179,7 +194,7 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
 | V25 | 主题帮助与设计对照 | [#64](https://github.com/bxy6666/world-of-zuul-1-template/issues/64) | [#65](https://github.com/bxy6666/world-of-zuul-1-template/pull/65) | [v1.0.0-rc.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.1) |
 | V26 | 只读槽位清单与过程统计 | [#66](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) | [#67](https://github.com/bxy6666/world-of-zuul-1-template/pull/67) | [v1.0.0-rc.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.2) |
 | V27 | 启动校验、标准 UML 图集与候选包复验 | [#68](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
-| V28 | 版本查询、跨版本续玩和正式包 | [#72](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
+| V28 | 正式发布与[桌面优化](docs/testing/V28-DESKTOP.md) | [#72](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) · [#74](https://github.com/bxy6666/world-of-zuul-1-template/issues/74) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) · [#75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
 
 </details>
 
