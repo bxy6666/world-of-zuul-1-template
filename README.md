@@ -3,7 +3,7 @@
 **World of Zuul** · 软件工程实践一 · Java 17
 
 **[实训报告](REPORT.md)** · [任务对照](#实训任务与实现) · [构建测试](#构建与测试) · [版本演进](#版本演进)<br>
-**[下载游戏](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)** · [快速开始](#快速开始) · [演示路线](#三分钟演示) · [操作手册](docs/testing/CANDIDATE.md)
+**[下载游戏](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)** · [快速开始](#快速开始) · [演示路线](docs/testing/CANDIDATE.md#三分钟演示) · [操作手册](docs/testing/CANDIDATE.md)
 
 深夜，校园突然停电。值班员发现保险丝烧断了，备用零件却锁在地下仓库。你要从正门出发，穿过校园找齐维修物资，再根据实验笔记和馆藏记录解开数据中心的门禁。
 
@@ -39,38 +39,7 @@
 
 默认玩家“小林”的进度保存在 `data/campus.db`。从首发版升级前先退出游戏并[备份存档](docs/testing/CANDIDATE.md#存档与升级)。发布页的 **Source code** 对应首发源码，体验上图的界面请选文件名带 `-desktop` 的压缩包。
 
-[单人菜单](docs/screenshots/V28-menu.jpg) · [实机截图](docs/screenshots/README.md) · [启动问题](docs/testing/CANDIDATE.md#常见启动问题)
-
-## 三分钟演示
-
-双击 `console.cmd` 或运行 `java -jar zuul-1.0.0.jar`，从正门开始。这个模式只保留本局进度，退出后不会改动桌面版存档。按表中顺序逐条输入，可以看到沿原路返回和读取存档的区别。
-
-| 步骤 | 依次输入 | 核对结果 |
-| --- | --- | --- |
-| 拿导览图 | `look campus map` → `take campus map` → `items` | 背包多了一张 100 g 的校园导览图 |
-| 问值班员 | `go south` → `talk` | 实验室的值班员提示往东找门禁卡 |
-| 取卡存档 | `go east` → `take keycard` → `save 2` | 二号档记录办公室和两件物品 |
-| 原路返回 | `back list` → `back 2` → `items` | 回到正门，两件物品仍在，合计 120 g |
-| 读取进度 | `save list` → `load 2` → `quest` | 回到办公室，下一步要打开地下仓库 |
-
-**超重 1 g 会怎样？** 输入 `quit` 退出，重新打开临时文字版。空背包时依次输入 `take lamp`、`go south`、`take battery`、`take wire`、`items`。手电和电池正好装满 10,000 g，跳线仍留在实验室。
-
-<details>
-<summary>查看全部 21 条命令与桌面快捷键</summary>
-
-| 操作 | 输入示例 | 桌面操作 |
-| --- | --- | --- |
-| 行走和回程 | `go south`、`map`、`back`、`back list`、`back 2` | 点击相邻建筑或右侧罗盘，方向键或 WASD 移动，退格键回退，R 选站 |
-| 观察和清点 | `look`、`look campus map`、`items` | 点“观察”，按 B 对照地面与背包。M 切换地图和房间近景 |
-| 携带物品 | `take lamp`、`drop lamp`、`drop all`、`eat cookie` | 双击地面物品拾取，双击背包物品使用或食用，放下用按钮 |
-| 询问和提示 | `talk`、`quest`、`hint` | E 执行当前操作，Q 查任务，H 逐级查看提示 |
-| 解谜和维修 | `unlock warehouse`、`use notebook`、`repair`、`recover keycard` | 按场景提示操作，遗落的任务物品找回后要重新拾取 |
-| 进度和设置 | `save list`、`save 2`、`load 2`、`font 18`、`stats` | F5 打开存档面板，选档后保存。可调整字号和查看成绩 |
-| 帮助和退出 | `help`、`help back`、`quit` | F2 编辑命令，回车发送，Esc 结束编辑，F3 展开记录 |
-
-需要跨次启动保留文字版进度时，在解压目录运行 `java -jar zuul-1.0.0.jar --save Lin data/night.db`。以后使用相同的玩家名和数据库路径。
-
-</details>
+[三分钟演示](docs/testing/CANDIDATE.md#三分钟演示) · [实机截图](docs/screenshots/README.md) · [启动问题](docs/testing/CANDIDATE.md#常见启动问题)
 
 ## 五项重点扩展
 
