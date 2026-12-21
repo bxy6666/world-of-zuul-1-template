@@ -14,8 +14,8 @@
 | **[第六章　校园任务与自主设计](#chapter-6)** | [6.1 新增场景与原有路线](#sec-6-1) · [6.2 对话、任务记录与分级提示](#sec-6-2) · [6.3 门禁、维修与密码解谜](#sec-6-3) · [6.4 随机传送与任务物品找回](#sec-6-4) · [6.5 物品与任务怎样改变场景](#sec-6-5) · [6.6 首次通关、步数与成就](#sec-6-6) · [6.7 本机双客户端实验的范围](#sec-6-7) |
 | **[第七章　代码质量分析与缺陷修正](#chapter-7)** | [7.1 从模板的 Super-Linter 到 Java 专项检查](#sec-7-1) · [7.2 Checkstyle 检出的三处样例问题](#sec-7-2) · [7.3 Javadoc 警告与人工核对](#sec-7-3) · [7.4 SpotBugs 定位夜景绘制中的随机数问题](#sec-7-4) · [7.5 JaCoCo 覆盖率与代码变化](#sec-7-5) · [7.6 探索比例出现 2/1 的原因](#sec-7-6) · [7.7 禁用按钮后仍可覆盖损坏的存档](#sec-7-7) |
 | **[第八章　单元测试设计与系统验证](#chapter-8)** | [8.1 在项目中组织和执行 JUnit 测试](#sec-8-1) · [8.2 无效输入与返回命令的断言](#sec-8-2) · [8.3 用两次错误修改检验负重测试](#sec-8-3) · [8.4 数据库、进程与双客户端的集成测试](#sec-8-4) · [8.5 跨进程通关与桌面复验](#sec-8-5) |
-| **[第九章　Git 与个人软件过程](#chapter-9)** | [9.1 从任务到合并](#sec-9-1) · [9.2 七天迭代与同版优化](#sec-9-2) · [9.3 PSP 估算、缺陷与改进](#sec-9-3) · [9.4 构建记录与发布范围](#sec-9-4) |
-| **[第十章　实践总结与后续改进](#chapter-10)** | [10.1 设计经验](#sec-10-1) · [10.2 局限与下一步验证](#sec-10-2) |
+| **[第九章　Git 版本维护与个人软件过程](#chapter-9)** | [9.1 从本地提交到 GitHub 合并](#sec-9-1) · [9.2 版本、提交和源码规模](#sec-9-2) · [9.3 PSP 估算、缺陷与改进](#sec-9-3) · [9.4 构建记录与发布范围](#sec-9-4) · [9.5 用 Markdown 整理代码、图表与附录](#sec-9-5) |
+| **[第十章　实践总结与后续改进](#chapter-10)** | [10.1 读档前为什么要多走一步](#sec-10-1) · [10.2 局限与下一步验证](#sec-10-2) |
 
 ---
 
@@ -929,26 +929,28 @@ assertEquals(4L, actual.journey().steps());
 
 <a name="chapter-9"></a>
 
-## 第九章　Git 与个人软件过程
+## 第九章　Git 版本维护与个人软件过程
 
 <a name="sec-9-1"></a>
 
-### 9.1 从任务到合并
+### 9.1 从本地提交到 GitHub 合并
 
-所有改动都在个人 Fork `bxy6666/world-of-zuul-1-template` 内完成。主分支为 `master`，短期工作按 V 编号归入版本分支。先用 Issue 写明需求和预期结果，在分支上按模块提交源码、测试及说明，再通过 PR 合入个人主线。阶段版本使用附注标签保留，读者可回到相应提交核对当时的实现。
+回头查一项功能为什么这样改，我通常先看相应的 Issue，找到合并它的 PR，再看其中具体改动了源码的提交。以桌面优化为例，Issue 74 记录了修改范围。同一轮里，地图导航、近景变化、命令回显、测试和标注分别提交到 `release/v28-final`，最后通过 PR 75 合入个人仓库。
 
-以 V28 的桌面优化为例，任务 74 继续使用 `release/v28-final`。导航快照改造、近景变化、命令回显、专项测试和注释分别提交，随后通过 PR 75 合并。合并提交 `7cda0fb` 的第一父提交为首发 `3459784`，第二父提交为分支末次修改 `d4ea25c`。比较两个父提交可以区分原有代码与本次改动。
+`git show -s --format="%h %p" 7cda0fb` 给出两个父提交。第一个 `3459784` 是合并前的主线，第二个 `d4ea25c` 是分支最后一次提交。要核对这一轮给主线增加了什么，可以比较 `3459784` 和 `7cda0fb`。若只看合并前最后一次提交，就容易把先完成的导航和绘图改动漏掉。
 
 <p align="center">
   <img src="docs/report/merge.png" width="756" alt="上图为已合并的 PR 75，下图为主线对应的双亲合并提交和分项记录"><br>
   <strong>图 9-1　桌面优化的合并请求与主线记录</strong>
 </p>
 
-从 V17 到 V28，每版都能分别找到设计改进和源码标注两笔不同的生产代码提交。例如 V24 的 `1cb32a9` 统一输入分词，`b080877` 补充标注。桌面优化另有 `b60b855` 和 `acdfb4d` 分别对应导航规则和源码说明。两类记录分开后，可以单独审查行为的变化，也能核对文档是否跟上代码。
+从 V17 起，设计调整和注释维护分开提交。以 V24 为例，`1cb32a9` 让桌面确认与引擎使用同一套空白分词规则，`b080877` 再补充说明。这样检查全角空格问题时，可以先看行为在哪一次变化，再看注释是否把原因解释清楚。两个提交最终随同一个版本进入主线。
+
+在本地整理改动时，先用 `git diff` 看未暂存的文件，再按模块添加源码与测试，用 `git diff --cached --check` 检查将要提交的内容。提交后推送当前版本分支，合并后同步个人 `master`。附注标签记录验收过的提交，后续桌面调整和报告修改没有移动首发标签。
 
 <a name="sec-9-2"></a>
 
-### 9.2 七天迭代与同版优化
+### 9.2 版本、提交和源码规模
 
 **表 9-1　按北京时间和实际验收点统计的工程记录**
 
@@ -965,34 +967,42 @@ assertEquals(4L, actual.journey().steps());
 | 12 月 21 日 | V28　桌面优化 | 20 / 1 | 2 010 / 1 063 | 120 | 258 |
 | **截至桌面优化** | **仍为 V28** | **157 / 35** | **13 692 / 2 280** | **2 550** | **258** |
 
-“分项”只统计模板之后且发生文件变化的非合并提交，包含文档、测试和配置。“合并”单列，包含流程调整和复查。七个里程碑对应七天集中开发。第二天拆出地图、存储及通信验证，因此有五个版本，第三天将关联紧密的玩法合在三个版本中。28 个标签与 35 次合并分别记录验收点和实际合并次数。
+表中“分项”统计模板之后实际改动过文件的非合并提交，包括源码、测试、文档和配置。“合并”另计。第二天把建图、存储和通信分别验收，做了五个版本。第三天的返回和传送共用移动历史，放在同一版完成，当天共三版。七个里程碑对应七天的集中开发，28 个标签记录各次验收。
 
-源码变化按主线提交与第一父提交之间的 `git diff -M --numstat` 累加，范围为 `src` 下的生产代码、资源和测试。纯移动按重命名识别，二进制图像不计行数。重复编辑会重复计入增删，净增 11 412 行。该数值包含测试和资源，不能当作生产 Java 文件长度。
+每次统计主线与第一个父提交之间 `src` 的差异，使用 `git diff -M --numstat` 识别纯移动的文件。13 692 行增加量减去 2 280 行删除量，净增 11 412 行。这里包括生产源码、测试和文本资源，重复修改同一行也会多次记入增删。表内截止到桌面优化，后续编写报告的提交另计。
 
 <p align="center">
   <img src="docs/report/regression.svg" width="805" alt="从十二月十四日到二十一日，完整回归通过项数依次为 18、68、109、138、194、224、255、258"><br>
   <strong>图 9-2　2026 年 12 月 14 日至 21 日各次完整回归的通过项数</strong>
 </p>
 
-每天取阶段末次完整套件，不能把八个点相加。12 月 18 日从 138 增至 194，净增 56 项，对应物品预览、回程、槽位和界面操作等改动。12 月 21 日只增加 3 项 JUnit，但另外核对了实机交互和旧档续玩。衡量这一轮的风险需要同时阅读桌面验收结果。
+折线上的每个点是当天最后一次完整回归的结果。12 月 18 日从 138 项增加到 194 项，增加的 56 项涉及物品预览、返回路线、分槽存档和桌面操作。12 月 21 日套件只多了 3 项，同一天还做了独立窗口和旧档续玩的检查。后两项没有加进 JUnit 次数。
 
 <a name="sec-9-3"></a>
 
 ### 9.3 PSP 估算、缺陷与改进
 
-个人软件过程（PSP）记录分为计划、规模、缺陷和复验四部分。**个人回顾估计，整个实践投入周期约 10 天。** 这个估计只反映日历尺度上的大致跨度。Git 可核验的集中开发期为 12 月 14 至 20 日，12 月 21 日另有同版优化。表 9-1 只列能够由提交和验收资料复算的日期。
+从准备工程、编程到复验和整理报告，回顾起来大约用了 10 天。能从 Git 逐日查到的集中开发时间是 12 月 14 日至 20 日，12 月 21 日又做了同版桌面优化。表 9-1 按实际有记录的日期列出。
 
-七天的任务估算合计 2 430 分钟，桌面优化另估 120 分钟，共 42 小时 30 分钟。这个数来自开发前的估算。没有连续记录每次开始、暂停、恢复与结束的时间，因此无法可靠计算净工时、估算偏差、每小时产出或平均修复用时。提交间隔和构建耗时都没有代替个人工时。
+个人软件过程（PSP）记录中，七天计划合计 2 430 分钟，桌面优化另估 120 分钟，折合 42 小时 30 分钟。这是事前估算。开发时没有持续记下每次暂停和恢复的时间，一段提交间隔里可能同时包括编程、等待构建和离开电脑的时间。因此没有用 Git 时间戳倒推净工时，也没有计算估算偏差。
 
-缺陷记录能支持另一种分析。单槽损坏导致菜单整体关闭、缺失背包被误判为旧档、损坏存档被二次覆盖，分别出现在展示、解析和写入环节。它们共享一个前提，系统必须分清“没有记录”和“有记录但不可用”。后续每增加一种存档状态，都应同时检查列表能否区分、读取是否明确、写入是否保留原数据。时间日志则需在任务开始时建立，修复完成时记录发现阶段、修复时长和回归用例。
+回看存档相关的三次修复，最初只处理了坏档让菜单打不开的问题。之后才发现，读取时可能把字段缺失的新档认作旧档，写入时又可能把坏档当成空槽。三个问题分别出在列表、读取和覆盖操作中。以后再改存档格式，我会在动手前先把空槽、可用旧档、可用新档和损坏记录列成四行，给每一行写出这三种操作的预期结果。
 
 <a name="sec-9-4"></a>
 
 ### 9.4 构建记录与发布范围
 
-首发提交 `3459784` 在 GitHub Actions 的 Java 17 主线构建成功。桌面优化的 PR 75 和合并提交没有对应运行记录，当时手动触发返回 HTTP 422。因此第八章的 258 项测试及质量数据来自本地复验。
+首发主线提交 `3459784` 有 GitHub Actions 的 Java 17 成功记录。桌面优化的 PR 75 与合并提交未查到对应运行，当时手动触发返回 HTTP 422。第七、八章中桌面优化版的 258 项测试及其覆盖率来自本地 Windows 复验。
 
-发布页保留原版 `zuul-1.0.0.zip` 和同版优化包 `zuul-1.0.0-desktop.zip`，各有单独的校验文件。两者的版本命令都返回 1.0.0。复现当前插图应选择带 `-desktop` 的包。标签自动生成的源码包仍对应首发。
+发布页保留了首发包 `zuul-1.0.0.zip` 和桌面优化包 `zuul-1.0.0-desktop.zip`。二者查询版本都显示 1.0.0。要复现第五、六章的截图，应选后者。按标签下载的源码仍对应首次发布。
+
+<a name="sec-9-5"></a>
+
+### 9.5 用 Markdown 整理代码、图表与附录
+
+仓库根目录的 `README.md` 介绍怎样启动游戏，和它同级的 `REPORT.md` 用来说明怎样完成改造。报告用二级标题分章、三级标题分节。标题前单独写短锚点，目录用页内链接指向它。例如表 4-3 所在小节的锚点为 `sec-4-6`。修改小节标题时，只要保留这个名称，原来的目录链接仍然有效。
+
+方法名与命令使用行内代码，完整片段放入标明 `java` 的代码块，避免注解、尖括号和缩进被当成排版符号。原地图用表格表示，可以沿一行直接找出口。类之间的引用用 UML 表示，可以看到谁持有房间对象。图源、截图与正文用相对路径关联，图题统一排在图下。源码、测试、提交和规范网站的链接集中放在附录。
 
 <a name="chapter-10"></a>
 
@@ -1000,19 +1010,19 @@ assertEquals(4L, actual.journey().steps());
 
 <a name="sec-10-1"></a>
 
-### 10.1 设计经验
+### 10.1 读档前为什么要多走一步
 
-这次实践中，最值得回看的三个结果是帮助列表里无法执行的 `look`、单向尽头的 `2/1`，以及从控制台仍能覆盖的二号坏档。三者都可以在画面看起来合理时发生。只看一张帮助截图、走一遍常规路线或确认错误框出现，都无法确定功能正确。
+整理通关脚本时，最值得保留的一步是从配电室往西走到办公室。它把路线绕长了一步，却让读档有了可观察的结果。如果保存和读取时都站在配电室，就算把读取按钮的处理代码删掉，前后两张位置截图还是一样的。走到办公室再读，画面必须回到配电室，步数也必须退回 21。
 
-我由此调整了检查程序的顺序。增加命令时，先确认名称、帮助和行为是否来自同一个注册条目。修改地图时，先区分整张地图具有的连接、玩家真正访问过的地点和当前还可以返回的路径。处理存档时，除了观察本次提示，还要退出程序、重新启动并核对持久化内容。
+同一个问题也出现在 `back` 上。从实验室北门走回正门和沿来路退回正门，玩家看到的建筑相同。再查一次来路，前者多出一条实验室，后者已经没有历史。写测试时多检查这一个结果，就能区分两段看起来都正确的程序。
 
-代码标注也因此有了更具体的目标。对 `back` 而言，有价值的信息是“检查完整路线后才修改历史”。对读档而言，是“自动档写回失败时继续使用原状态”。这两句话都可以直接转成测试条件，后续改动也能据此判断哪些行为必须保留。
+这也是我对注释写法感受最深的地方。`return false` 本身不难读，难的是知道它在 `processCommand` 中代表“继续游戏”，在别的方法里却可能代表“操作失败”。原版 `quit` 的说明需要改，是因为照着旧说明写测试会去等一个根本不会出现的确认步骤。以后修改一个方法，我会先检查调用者怎样解释它的返回值，再一起改注释和用例。
 
 <a name="sec-10-2"></a>
 
 ### 10.2 局限与下一步验证
 
-**表 10-1　后续改进的优先顺序**
+**表 10-1　下一轮改动与检查方法**
 
 | 优先处理的问题 | 现有局限 | 可验证的下一步 |
 | --- | --- | --- |
@@ -1021,7 +1031,7 @@ assertEquals(4L, actual.journey().steps());
 | 个人过程度量 | 有任务估算，缺少逐次净工时 | 从第一项任务开始记录中断和修复时间，在日末核对缺项 |
 | 多人能力 | 只在本机同步位置，各玩家进度独立 | 先界定共享物品归属，再验证两人同时拾取时只有一人成功 |
 
-本次交付保留了模板的基本路线和文字交互，完成了可独立通关、可重启恢复的单人游戏。判断这次改造是否有效，可以回到开头的三个问题。失败的移动不会写入历史，传送后能回到真实出发地，必要的保存失败时仍保留上一份已确认的进度。
+下一步最适合先补桌面测试。可以让同一局从实验室分别经北侧出口和返回操作回到正门，核对按钮发出的命令、`back list` 的输出和重启后的来路。这个用例可以沿用现有地图和存档，也能直接检查罗盘、回程窗口和命令输入是否仍然一致。
 
 ---
 
@@ -1042,7 +1052,7 @@ git switch --detach 7cda0fba4433d133f16163fbc17452267d3a3bb4
 python scripts/psp_history.py --through v1.0.0
 ```
 
-仅复跑第八章的两段通关路线时，在上述构建完成后执行下面的命令。使用独立的新数据库，以免已有存档改变起点。脚本输出中的耗时会随运行速度变化。
+仅复跑第八章的两段通关路线时，在上述构建完成后执行下面的命令。使用新的数据库，以免已有存档改变起点。脚本输出中的耗时会随运行速度变化。
 
 ```powershell
 $jar = 'target/zuul-1.0.0.jar'
@@ -1055,22 +1065,25 @@ Get-Content docs/testing/desktop-after.txt  | java -jar $jar --save Lin $db
 
 | 核对内容 | 对应材料 |
 | --- | --- |
-| 样例与任务 | [课程模板](https://github.com/wutaise/world-of-zuul-1-template) · [个人仓库](https://github.com/bxy6666/world-of-zuul-1-template) · [原始六类源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/9c688399fe804257567817fe9840b65fcbd81d23/src/cn/edu/whut/sept/zuul) · [原版运行记录](docs/testing/BASELINE.md) |
+| 样例与任务 | [原始任务书](https://github.com/bxy6666/world-of-zuul-1-template/blob/9c688399fe804257567817fe9840b65fcbd81d23/README.md) · [课程模板](https://github.com/wutaise/world-of-zuul-1-template) · [个人仓库](https://github.com/bxy6666/world-of-zuul-1-template) · [原始六类源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/9c688399fe804257567817fe9840b65fcbd81d23/src/cn/edu/whut/sept/zuul) · [原版运行记录](docs/testing/BASELINE.md) |
 | 设计演进 | [原始设计](docs/design/ORIGINAL.md) · [早期重构](docs/design/REFACTOR.md) · [当前设计](docs/design/FINAL.md) · [UML 与 ER 图源、渲染说明](docs/design/uml/README.md) |
 | 编码与标注 | [编码约定](docs/CONVENTIONS.md) · [六类标注提交](https://github.com/bxy6666/world-of-zuul-1-template/commit/c9f8ede) · [Java 17 参数说明修复](https://github.com/bxy6666/world-of-zuul-1-template/commit/8bb1ca5) · [当前包说明](src/main/java/cn/edu/whut/sept/zuul/package-info.java) |
 | 命令模式 | [处理接口](src/main/java/cn/edu/whut/sept/zuul/GameCommand.java) · [注册表](src/main/java/cn/edu/whut/sept/zuul/CommandRegistry.java) · [引擎](src/main/java/cn/edu/whut/sept/zuul/GameEngine.java) · [注册测试](src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java) · [帮助测试](src/test/java/cn/edu/whut/sept/zuul/HelpTopicTest.java) |
 | 功能与场景 | [需求对照](docs/requirements/REQUIREMENTS.md) · [校园地图](docs/design/MAP.md) · [地图数据](src/main/resources/campus.json) · [游戏源码](src/main/java/cn/edu/whut/sept/zuul) · [实机截图](docs/screenshots/README.md) |
+| 改造提交 | [命令注册](https://github.com/bxy6666/world-of-zuul-1-template/commit/bcfadaf) · [分离输入与会话](https://github.com/bxy6666/world-of-zuul-1-template/commit/47b24f3) · [地图装载](https://github.com/bxy6666/world-of-zuul-1-template/commit/b6c65cd) · [玩家与来路](https://github.com/bxy6666/world-of-zuul-1-template/commit/ef7f97a) · [接入 look](https://github.com/bxy6666/world-of-zuul-1-template/commit/34e29e3) |
 
 ### A.3 测试、版本和过程记录
 
 | 核对内容 | 对应材料 |
 | --- | --- |
+| 质量复查 | [六类告警、运行差异及测试输出](docs/report/quality-review.txt) · [项目规则](config/checkstyle.xml) · [夜景告警 58](https://github.com/bxy6666/world-of-zuul-1-template/issues/58) · [修复与像素测试](https://github.com/bxy6666/world-of-zuul-1-template/commit/cf99b8b) |
 | 复验数据 | [测试源码](src/test/java/cn/edu/whut/sept/zuul) · [35 类结果明细](docs/report/junit.csv) · [覆盖率计算](scripts/coverage.py) · [桌面验收程序](scripts/desktop/SoloProbe.java) |
 | 通关过程 | [保存前输入](docs/testing/desktop-before.txt) · [重启后输入](docs/testing/desktop-after.txt) · [首发验收](docs/testing/DAY07.md) · [优化版验收](docs/testing/V28-DESKTOP.md) |
 | 缺陷回归 | [地图边界 52](https://github.com/bxy6666/world-of-zuul-1-template/issues/52) · [单槽隔离 44](https://github.com/bxy6666/world-of-zuul-1-template/issues/44) · [旧档判别 46](https://github.com/bxy6666/world-of-zuul-1-template/issues/46) · [覆盖保护 55](https://github.com/bxy6666/world-of-zuul-1-template/issues/55) · [全角空格 62](https://github.com/bxy6666/world-of-zuul-1-template/issues/62) |
 | 版本过程 | [七天计划](docs/DEVELOPMENT_PLAN.md) · [版本演进](README.md#版本演进) · [合并记录](docs/MERGES.md) · [里程碑](https://github.com/bxy6666/world-of-zuul-1-template/milestones?state=closed) · [版本标签](https://github.com/bxy6666/world-of-zuul-1-template/tags) |
 | 代表性 PR | [样例标注 8](https://github.com/bxy6666/world-of-zuul-1-template/pull/8) · [命令重构 10](https://github.com/bxy6666/world-of-zuul-1-template/pull/10) · [首发 73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) · [桌面优化 75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75) |
 | 工程记录 | [个人过程](docs/psp/README.md) · [历史复算程序](scripts/psp_history.py) · [构建工作流](.github/workflows/java.yml) · [首发主线检查](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50616121304) · [正式发布页](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) |
+| 断言与条件 | [多步返回](src/test/java/cn/edu/whut/sept/zuul/BackCommandTest.java) · [负重边界](src/test/java/cn/edu/whut/sept/zuul/InventoryBoundaryTest.java) · [单槽写入](src/test/java/cn/edu/whut/sept/zuul/NumberedSaveTest.java) · [进程重启](src/test/java/cn/edu/whut/sept/zuul/ConsoleRestartTest.java) |
 
 ## 附录 B　参考资料与制图依据
 
@@ -1080,3 +1093,4 @@ Get-Content docs/testing/desktop-after.txt  | java -jar $jar --save Lin $db
 4. PlantUML 官方文档，[类图](https://plantuml.com/class-diagram)、[组件图](https://plantuml.com/component-diagram)、[活动图](https://plantuml.com/activity-diagram-beta)、[时序图](https://plantuml.com/sequence-diagram)、[信息工程 ER 图](https://plantuml.com/ie-diagram)。图源用官方发行版 1.2026.10 在本地渲染，ER 图单独采用信息工程记法。
 5. 英国国家统计局，[条形图](https://service-manual.ons.gov.uk/data-visualisation/chart-types/bar-charts)、[折线图](https://service-manual.ons.gov.uk/data-visualisation/chart-types/line-chart)及[坐标轴与网格线](https://service-manual.ons.gov.uk/data-visualisation/guidance/axes-and-gridlines)。图 7-1 使用零起点和相同的百分比尺度，图 9-2 按日期等距排列。两图原始计数分别见表 7-3、表 9-1。
 6. 英国政府分析职能部门，[统计图可读性指南](https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/)。图号与图题置于图外，直接标记数值和类别，正文同时解释图中差异。
+7. Checkstyle 的 [NeedBraces 规则](https://checkstyle.org/checks/blocks/needbraces.html)、SpotBugs 的 [DMI 告警说明](https://spotbugs.readthedocs.io/en/stable/bugDescriptions.html#dmi-random-object-created-and-used-only-once-dmi-random-used-only-once)和 JaCoCo 的[覆盖率计数定义](https://www.jacoco.org/jacoco/trunk/doc/counters.html)。第七章将工具说明与本项目的规则文件、构建日志和回归断言对照。
