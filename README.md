@@ -4,7 +4,7 @@
 
 **[下载桌面优化版 · v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)** · [校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip.sha256) · [游戏指南](docs/testing/CANDIDATE.md) · [更新日志](CHANGELOG.md)
 
-[启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [UML 图集与依据](docs/design/uml/README.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/V28-DESKTOP.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
+**[实训报告](REPORT.md)** · [启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [UML 图集与依据](docs/design/uml/README.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/V28-DESKTOP.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
 
 ![校园地图、右侧罗盘和底部命令栏](docs/screenshots/V28-campus.jpg)
 
