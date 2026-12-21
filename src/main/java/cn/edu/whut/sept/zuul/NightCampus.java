@@ -123,6 +123,15 @@ class NightCampus extends JPanel {
     }
 
     /**
+     * 仅在当前资源已解码后允许保存插画截图。
+     *
+     * @return 是否已有画面
+     */
+    boolean ready() {
+        return picture != null;
+    }
+
+    /**
      * 切换动效。静态模式仍会响应地图状态和窗口尺寸变化。
      *
      * @param enabled 是否开启动效
@@ -143,6 +152,17 @@ class NightCampus extends JPanel {
     }
 
     /**
+     * 根据场景类型选择铺满或等比例完整显示。
+     *
+     * @param width 插画设计宽度
+     * @param height 插画设计高度
+     * @return 设计单位到组件像素的转换比例
+     */
+    double scale(int width, int height) {
+        return Math.max((double) getWidth() / width, (double) getHeight() / height);
+    }
+
+    /**
      * 铺满画布，保留主体的宽高比，插画与粒子使用同一坐标系。
      *
      * @param graphics Swing 画笔
@@ -150,20 +170,23 @@ class NightCampus extends JPanel {
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
-        if (picture == null || getWidth() <= 0 || getHeight() <= 0) {
+        if (getWidth() <= 0 || getHeight() <= 0) {
             return;
         }
         Graphics2D g = (Graphics2D) graphics.create();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            int width = picture.getWidth() / 2;
-            int height = picture.getHeight() / 2;
-            double scale = Math.max((double) getWidth() / width, (double) getHeight() / height);
-            g.translate((getWidth() - width * scale) * (requested.equals("cover") ? .74 : .5),
-                    (getHeight() - height * scale) * .49);
+            boolean cover = requested.equals("cover");
+            int width = cover ? 1300 : 1000;
+            int height = cover ? 800 : requested.equals("atlas") ? 850 : 900;
+            double scale = scale(width, height);
+            g.translate((getWidth() - width * scale) * (cover ? .74 : .5),
+                    (getHeight() - height * scale) * .5);
             g.scale(scale, scale);
-            g.drawImage(picture, 0, 0, width, height, null);
+            if (picture != null) {
+                g.drawImage(picture, 0, 0, width, height, null);
+            }
             effects(g, motion ? (System.nanoTime() - epoch) / 1e9 : 0);
         } finally {
             g.dispose();
