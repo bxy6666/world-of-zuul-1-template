@@ -6,6 +6,8 @@ World of Zuul  /  样例与扩展工程复查记录
 
 9c68839  9c688399fe804257567817fe9840b65fcbd81d23
 c9f8ede  c9f8ede22e667f4288d93580d2df7b9ed2bbb278
+f26a50c  f26a50cc2252af0ff9c06697a44a61023535a92d
+8bb1ca5  8bb1ca5df607b6e747204513c2417992a0d6d0d5
 f10aedf  f10aedfcaba692be8e42058d931c51c285119433
 cf99b8b  cf99b8b46961da545f3229a7c9929ad76af92cd3
 3459784  3459784ad88606610df9356ccc216d837786a4a8
@@ -65,6 +67,14 @@ error: warnings found and -Werror specified
 c9f8ede    Checkstyle 9.3    7 files
 [INFO] You have 0 Checkstyle violations.
 Javadoc warnings = 0
+
+V06    JDK 17.0.2    相同 doclint 参数检查生产源码
+f26a50c    Javadoc warnings = 4
+src\main\java\cn\edu\whut\sept\zuul\Command.java:13: warning: no @param for word
+src\main\java\cn\edu\whut\sept\zuul\Command.java:13: warning: no @param for arguments
+src\main\java\cn\edu\whut\sept\zuul\GameState.java:13: warning: no @param for room
+src\main\java\cn\edu\whut\sept\zuul\GameState.java:13: warning: no @param for finished
+8bb1ca5    Javadoc warnings = 0
 
 2. 控制台输入的对照结果
 前两组运行 javac --release 17 编译的 Main，第三组运行打包后的 JAR。
