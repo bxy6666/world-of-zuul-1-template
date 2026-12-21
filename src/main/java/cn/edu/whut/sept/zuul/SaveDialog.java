@@ -78,8 +78,7 @@ final class SaveDialog extends JDialog {
         for (int size : List.of(14, 16, 18)) {
             JButton option = choice(String.valueOf(size), "font", size);
             if (size == view.fontSize()) {
-                option.setBackground(CampusWindow.AMBER);
-                option.setForeground(CampusWindow.PANEL);
+                NightControls.emphasize(option, true);
             }
             option.setEnabled(ready);
             fonts.add(option);
