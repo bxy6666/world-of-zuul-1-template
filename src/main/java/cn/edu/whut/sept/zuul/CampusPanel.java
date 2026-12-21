@@ -22,7 +22,14 @@ import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
 import javax.swing.SwingUtilities;
 
-/** 在校园鸟瞰图上投影真实出口、个人行程与同伴。地标坐标只用于显示，不能决定通行。 */
+/**
+ * 在校园鸟瞰图上投影真实出口、个人行程与同伴。
+ *
+ * <p>地标坐标用于绘制和命中测试，能否直接前往取决于快照的出口。
+ * 对于既是相邻出口又在历史中的地点，左键沿出口行走并压入新记录，
+ * 右键打开返回预览，确认后才消耗返回栈。进入传送室时只发送方向，
+ * 预览过程不调用随机数生成器。</p>
+ */
 final class CampusPanel extends NightCampus {
     /** Swing 序列化版本。 */
     private static final long serialVersionUID = 1L;

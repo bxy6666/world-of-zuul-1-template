@@ -179,7 +179,7 @@ final class NightControls {
     /** 在高分屏上按矢量轮廓绘制按钮，禁用状态不用系统的浅色浮雕文字。 */
     private static final class NightButtonUI extends BasicButtonUI {
         /**
-         * 先画底色与焦点环，图标及文本仍使用 Swing 自身的布局和裁切逻辑。
+         * 先画底色与焦点环。带命令的按钮分行绘制，其余按钮沿用 Swing 布局。
          *
          * @param graphics 当前按钮的画笔
          * @param component 当前按钮

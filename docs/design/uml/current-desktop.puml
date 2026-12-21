@@ -1,0 +1,44 @@
+@startuml
+!include theme.iuml
+hide circle
+hide empty members
+class CampusWindow {
+  +display(view : GameSnapshot) : void
+  -submit(command : String) : void
+}
+class GameSnapshot {
+  +exits() : Map<String, String>
+  ~directionTo(destination : String) : String
+}
+class SceneActions {
+  ~refresh(state : GameSnapshot) : void
+  ~activate() : void
+}
+class CampusStage {
+  ~display(view : GameSnapshot) : void
+  ~swap() : void
+  ~motion(enabled : boolean) : void
+}
+class CompassPad {
+  ~display(view : GameSnapshot) : void
+}
+class CampusPanel {
+  ~display(snapshot : GameSnapshot) : void
+}
+class RoomScene {
+  ~display(view : GameSnapshot) : void
+}
+class NightCampus {
+  ~scene(name : String) : void
+  ~ready() : boolean
+  ~motion(enabled : boolean) : void
+}
+CampusWindow -right-> "0..1" GameSnapshot : current
+CampusWindow *-- "1" CampusStage : stage
+CampusWindow *-- "1" SceneActions : scene
+CampusStage *-- "1" CompassPad : compass
+CampusStage *-- "1" RoomScene : room
+CampusStage --> "1" CampusPanel : map
+CampusPanel --|> NightCampus
+RoomScene --|> NightCampus
+@enduml
