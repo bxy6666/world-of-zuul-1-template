@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** 校园停电事件中的门禁、馆藏和维修规则。 */
 final class PuzzleCommands {
@@ -51,8 +52,18 @@ final class PuzzleCommands {
      * @return 拒绝原因，空串表示可以进入
      */
     static String boundary(Player player, Room room) {
-        var flags = player.story().done();
-        return switch (room.id()) {
+        return boundary(player.story().done(), room.id());
+    }
+
+    /**
+     * 地图预览与引擎共用门禁条件。预览只接受任务标记和目标标识。
+     *
+     * @param flags 已完成的任务节点
+     * @param destination 目标房间标识
+     * @return 进入限制，没有门禁时返回空串
+     */
+    static String boundary(Set<Story.Flag> flags, String destination) {
+        return switch (destination) {
             case "warehouse" -> flags.contains(OPENED) ? "" : "仓库已锁。带门禁卡到酒吧，输入 unlock warehouse。";
             case "data" -> flags.contains(POWERED) ? "" : "数据中心停电，请先修复配电室。";
             case "control" -> flags.contains(AUTHORIZED) ? "" : "控制室尚未授权。请在数据中心解开密码。";
