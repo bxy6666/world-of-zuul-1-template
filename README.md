@@ -1,6 +1,9 @@
-# World of Zuul · 校园迷踪
+# 校园迷踪
 
-**[实训报告](REPORT.md)**　·　[任务对照](#实训任务与实现)　·　**[下载桌面版](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)**　·　[快速开始](#快速开始)　·　[三分钟演示](#三分钟演示)　·　[构建与测试](#构建与测试)　·　[版本演进](#版本演进)
+**World of Zuul** · 软件工程实践一 · Java 17
+
+**[实训报告](REPORT.md)** · [任务对照](#实训任务与实现) · [构建测试](#构建与测试) · [版本演进](#版本演进)<br>
+**[下载游戏](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)** · [快速开始](#快速开始) · [演示路线](#三分钟演示) · [操作手册](docs/testing/CANDIDATE.md)
 
 深夜，校园突然停电。值班员发现保险丝烧断了，备用零件却锁在地下仓库。你要从正门出发，穿过校园找齐维修物资，再根据实验笔记和馆藏记录解开数据中心的门禁。
 
@@ -10,7 +13,7 @@
 
 ## 实训任务与实现
 
-[《代码规范与标注》实训报告](REPORT.md)按十章整理了从阅读原版到验证改动的过程。[查看课程原文](#课程任务书)
+[《代码规范与标注》实训报告](REPORT.md)分十章记录了原版的运行结果、改造过程和测试依据。[查看课程原文](#课程任务书)
 
 | 课程要求 | 主要改动与检查 | 源码与验证 |
 | --- | --- | --- |
@@ -36,7 +39,7 @@
 
 默认玩家“小林”的进度保存在 `data/campus.db`。从首发版升级前先退出游戏并[备份存档](docs/testing/CANDIDATE.md#存档与升级)。发布页的 **Source code** 对应首发源码，体验上图的界面请选文件名带 `-desktop` 的压缩包。
 
-[操作手册](docs/testing/CANDIDATE.md) · [实机截图](docs/screenshots/README.md) · [启动问题](docs/testing/CANDIDATE.md#常见启动问题)
+[单人菜单](docs/screenshots/V28-menu.jpg) · [实机截图](docs/screenshots/README.md) · [启动问题](docs/testing/CANDIDATE.md#常见启动问题)
 
 ## 三分钟演示
 
@@ -47,7 +50,7 @@
 | 拿导览图 | `look campus map` → `take campus map` → `items` | 背包多了一张 100 g 的校园导览图 |
 | 问值班员 | `go south` → `talk` | 实验室的值班员提示往东找门禁卡 |
 | 取卡存档 | `go east` → `take keycard` → `save 2` | 二号档记录办公室和两件物品 |
-| 沿来路返回 | `back list` → `back 2` → `items` | 回到正门，两件物品仍在，合计 120 g |
+| 原路返回 | `back list` → `back 2` → `items` | 回到正门，两件物品仍在，合计 120 g |
 | 读取进度 | `save list` → `load 2` → `quest` | 回到办公室，下一步要打开地下仓库 |
 
 **超重 1 g 会怎样？** 输入 `quit` 退出，重新打开临时文字版。空背包时依次输入 `take lamp`、`go south`、`take battery`、`take wire`、`items`。手电和电池正好装满 10,000 g，跳线仍留在实验室。
@@ -123,7 +126,7 @@ java -jar target/zuul-1.0.0.jar --solo
 | [12 月 19 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/6?closed=1) | V21–V24 | 边界回归、跨进程读档、质量检查与候选包 | [v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.8.0...v0.9.0) |
 | [12 月 20 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/7) | V25–V28 | 帮助查询、只读列档、UML 图集、验收与正式发布 | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.9.0...v1.0.0) |
 
-2026 年 12 月 21 日的[桌面优化](https://github.com/bxy6666/world-of-zuul-1-template/pull/75)和[报告初稿](https://github.com/bxy6666/world-of-zuul-1-template/pull/77)继续使用 V28 分支。`v1.0.0` 标签固定在 12 月 20 日的[首发提交](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784)，[当前桌面版源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/7cda0fba4433d133f16163fbc17452267d3a3bb4)包含新的地图、近景和命令栏。
+2026 年 12 月 21 日的[桌面优化](https://github.com/bxy6666/world-of-zuul-1-template/pull/75)、[报告初稿](https://github.com/bxy6666/world-of-zuul-1-template/pull/77)及[本次修订](https://github.com/bxy6666/world-of-zuul-1-template/pull/79)沿用 V28 分支。`v1.0.0` 标签固定在 12 月 20 日的[首发提交](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784)，[当前桌面版源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/7cda0fba4433d133f16163fbc17452267d3a3bb4)包含新的地图、近景和命令栏。
 
 <details>
 <summary>展开逐版记录，查看任务、合并请求和对应源码</summary>
