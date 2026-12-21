@@ -1,8 +1,10 @@
 # 第七日验收 · 校园迷踪 v1.0.0
 
+> 本页记录 V25–V28（截至 12 月 20 日的 v1.0.0 首发标签）的实测结果。当前界面和下载包见[桌面优化验收](V28-DESKTOP.md)与[操作手册](CANDIDATE.md)。
+
 ## V28 正式版
 
-[游戏包与校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) · [启动与存档](CANDIDATE.md) · [PR #73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) · [更新日志](../../CHANGELOG.md)
+[游戏包与校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) · [首发操作手册](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0/docs/testing/CANDIDATE.md) · [PR #73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) · [更新日志](../../CHANGELOG.md)
 
 2026 年 12 月 20 日在 Windows、JDK 17 下复验。下表是正式版本地构建的数据。前一轮候选版的结果单独列在后面。
 
