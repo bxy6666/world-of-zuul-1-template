@@ -7,14 +7,14 @@
 | 正文章节 | 小节 |
 | --- | --- |
 | **[第一章　实训目标与项目范围](#chapter-1)** | [1.1 从一条移动命令开始](#sec-1-1) · [1.2 选题与交付边界](#sec-1-2) · [1.3 版本依据与运行环境](#sec-1-3) |
-| **[第二章　样例工程的结构与行为](#chapter-2)** | [2.1 编译与原版实测](#sec-2-1) · [2.2 六个类如何协作](#sec-2-2) · [2.3 五个房间与八条出口](#sec-2-3) · [2.4 输入循环与异常路径](#sec-2-4) |
+| **[第二章　样例结构与运行行为](#chapter-2)** | [2.1 编译与原版实测](#sec-2-1) · [2.2 六个类如何协作](#sec-2-2) · [2.3 五个房间与八条出口](#sec-2-3) · [2.4 输入循环与异常路径](#sec-2-4) |
 | **[第三章　编码规范与源码标注](#chapter-3)** | [3.1 从包说明到关键语句](#sec-3-1) · [3.2 注释如何说明行为](#sec-3-2) · [3.3 编码约定与验证](#sec-3-3) |
-| **[第四章　从条件分派到命令模式](#chapter-4)** | [4.1 复现新增命令的两处修改风险](#sec-4-1) · [4.2 设计取舍与职责迁移](#sec-4-2) · [4.3 实现及新命令接入](#sec-4-3) · [4.4 如何验证扩展没有遗漏](#sec-4-4) · [4.5 地图、交互和状态的进一步解耦](#sec-4-5) |
-| **[第五章　五项功能扩展的实现](#chapter-5)** | [5.1 房间物品与观察命令](#sec-5-1) · [5.2 单步、连续与多步返回](#sec-5-2) · [5.3 玩家快照、负重与魔法饼干](#sec-5-3) · [5.4 桌面交互与指令一致性](#sec-5-4) · [5.5 自动进度、手动存档与用户设置](#sec-5-5) |
-| **[第六章　校园主线与自主设计](#chapter-6)** | [6.1 把十二处场景连成一次调查](#sec-6-1) · [6.2 门禁、维修与线索解谜](#sec-6-2) · [6.3 可选探索与误操作恢复](#sec-6-3) · [6.4 场景变化与操作反馈](#sec-6-4) · [6.5 成绩与本机通信实验](#sec-6-5) |
-| **[第七章　测试设计、质量与缺陷修复](#chapter-7)** | [7.1 测试层次与复验结果](#sec-7-1) · [7.2 边界条件与端到端验证](#sec-7-2) · [7.3 覆盖率与静态检查](#sec-7-3) · [7.4 两个影响玩家进度的缺陷](#sec-7-4) |
-| **[第八章　Git 版本维护与个人软件过程](#chapter-8)** | [8.1 从任务到合并](#sec-8-1) · [8.2 七天迭代与同版优化](#sec-8-2) · [8.3 PSP 估算、缺陷与改进](#sec-8-3) · [8.4 构建记录与发布范围](#sec-8-4) |
-| **[第九章　实践总结与后续改进](#chapter-9)** | [9.1 从三个失败现象得到的设计经验](#sec-9-1) · [9.2 局限与下一步验证](#sec-9-2) |
+| **[第四章　命令分派重构](#chapter-4)** | [4.1 复现分派缺陷](#sec-4-1) · [4.2 设计取舍与职责迁移](#sec-4-2) · [4.3 实现及新命令接入](#sec-4-3) · [4.4 扩展性测试](#sec-4-4) · [4.5 其他职责的拆分](#sec-4-5) |
+| **[第五章　五项功能扩展](#chapter-5)** | [5.1 房间物品与观察命令](#sec-5-1) · [5.2 连续与多步返回](#sec-5-2) · [5.3 玩家快照、负重与魔法饼干](#sec-5-3) · [5.4 桌面交互与指令一致性](#sec-5-4) · [5.5 存档与用户设置](#sec-5-5) |
+| **[第六章　校园主线与自主设计](#chapter-6)** | [6.1 十二处场景](#sec-6-1) · [6.2 门禁、维修与线索解谜](#sec-6-2) · [6.3 探索与物品找回](#sec-6-3) · [6.4 场景变化与操作反馈](#sec-6-4) · [6.5 结算与本机通信](#sec-6-5) |
+| **[第七章　测试与缺陷修复](#chapter-7)** | [7.1 测试层次与复验结果](#sec-7-1) · [7.2 边界与通关验证](#sec-7-2) · [7.3 覆盖率与静态检查](#sec-7-3) · [7.4 两项缺陷复盘](#sec-7-4) |
+| **[第八章　Git 与个人软件过程](#chapter-8)** | [8.1 从任务到合并](#sec-8-1) · [8.2 七天迭代与同版优化](#sec-8-2) · [8.3 PSP 估算、缺陷与改进](#sec-8-3) · [8.4 构建记录与发布范围](#sec-8-4) |
+| **[第九章　实践总结与后续改进](#chapter-9)** | [9.1 设计经验](#sec-9-1) · [9.2 局限与下一步验证](#sec-9-2) |
 
 ---
 
@@ -75,7 +75,7 @@
 
 <a name="chapter-2"></a>
 
-## 第二章　样例工程的结构与行为
+## 第二章　样例结构与运行行为
 
 <a name="sec-2-1"></a>
 
@@ -224,11 +224,11 @@ V06 出现过一次有代表性的差异。37 项测试已经通过，本机 JDK
 
 <a name="chapter-4"></a>
 
-## 第四章　从条件分派到命令模式
+## 第四章　命令分派重构
 
 <a name="sec-4-1"></a>
 
-### 4.1 复现新增命令的两处修改风险
+### 4.1 复现分派缺陷
 
 模板的 `Game.processCommand()` 先拒绝未知命令，再依次比较命令词。以下为该方法的实际分派片段。
 
@@ -303,7 +303,7 @@ registry.register("look", new LookCommand(), "look [物品名] · 查看场景�
 
 <a name="sec-4-4"></a>
 
-### 4.4 如何验证扩展没有遗漏
+### 4.4 扩展性测试
 
 `CommandRegistryTest` 使用只在测试中存在的 `echo`。下面的测试片段依次完成注册、名称检查和回显检查。
 
@@ -319,7 +319,7 @@ assertEquals("hello", registry.dispatch(new Player(start), new Command("echo", L
 
 <a name="sec-4-5"></a>
 
-### 4.5 地图、交互和状态的进一步解耦
+### 4.5 其他职责的拆分
 
 <p align="center">
   <img src="docs/design/uml/current-components.svg" width="610" alt="桌面、控制台和回环服务通过会话引擎共享命令与地图，持久化适配器连接 SQLite"><br>
@@ -340,7 +340,7 @@ assertEquals("hello", registry.dispatch(new Player(start), new Command("echo", L
 
 <a name="chapter-5"></a>
 
-## 第五章　五项功能扩展的实现
+## 第五章　五项功能扩展
 
 <a name="sec-5-1"></a>
 
@@ -361,7 +361,7 @@ assertEquals("hello", registry.dispatch(new Player(start), new Command("echo", L
 
 <a name="sec-5-2"></a>
 
-### 5.2 单步、连续与多步返回
+### 5.2 连续与多步返回
 
 返回使用按时间排序的出发地列表，末端作栈顶。成功移动才压入出发地，重复经过同一个地点也保留每一次记录。`back` 与 `back 1` 含义相同，`back list` 从近到远显示路线。预览只读，确认后才消耗相应步数。
 
@@ -437,7 +437,7 @@ return new Player(name, history.get(target), history.subList(0, target), invento
 
 <a name="sec-5-5"></a>
 
-### 5.5 自动进度、手动存档与用户设置
+### 5.5 存档与用户设置
 
 无参数控制台保留临时游戏。需要跨进程继续时，控制台使用 `--save`，桌面使用 `--solo`，两者指定相同玩家名和数据库文件。玩家名区分本地记录，不承担身份认证。
 
@@ -471,7 +471,7 @@ return new Player(name, history.get(target), history.subList(0, target), invento
 
 <a name="sec-6-1"></a>
 
-### 6.1 把十二处场景连成一次调查
+### 6.1 十二处场景
 
 扩图时保留了表 2-3 中全部旧出口。原来从正门到办公室的路线仍然有效，熟悉样例的人可以从旧地图直接开始。新增地点各有用途，玩家走错方向也能从门禁反馈中知道下一步去哪里。
 
@@ -509,7 +509,7 @@ return new Player(name, history.get(target), history.subList(0, target), invento
 
 <a name="sec-6-3"></a>
 
-### 6.3 可选探索与误操作恢复
+### 6.3 探索与物品找回
 
 从酒吧向北进入异常传送室，系统会在正门、阶梯教室、实验室和办公室中抽取一处。`GoCommand` 先确认真正的落点，再用与普通移动相同的门禁规则检查。地图加载时拒绝连锁传送等不合法配置。测试注入固定的随机源，能重复检查同一条路径。
 
@@ -537,20 +537,20 @@ return new Player(name, history.get(target), history.subList(0, target), invento
 
 <a name="sec-6-5"></a>
 
-### 6.5 成绩与本机通信实验
+### 6.5 结算与本机通信
 
 <p align="center">
   <img src="docs/report/ending.png" width="370" alt="首次结算显示探索十一处、二十八步及点亮校园、档案解谜者、守夜人三项成就"><br>
   <strong>图 6-4　桌面自动验收路线的首次通关结果</strong>
 </p>
 
-这条路线经过 11 个场景，未进入异常传送室，探索率为 11 ÷ 12 ≈ 91.7%。28 步计入实际行走和返回，查询、拾取与对话不计步。通关获得“点亮校园”“档案解谜者”“守夜人”。另外两项“饼干猎人”和“校园全览”分别需要吃掉饼干和访问全部地点。图中耗时来自自动操作，不能用来估算普通玩家的游戏时长。
+这条路线经过 11 个场景，未进入异常传送室，探索率为 11 ÷ 12 ≈ 91.7%。这两段脚本一共发出 29 条移动命令。保存一号档前走了 21 步，重启后特意绕行的 1 步随读档撤销，从一号档到控制室又走 7 步，结算为 21 + 7 = 28 步。查询、拾取与对话不计步。通关获得“点亮校园”“档案解谜者”“守夜人”。另外两项“饼干猎人”和“校园全览”分别需要吃掉饼干和访问全部地点。图中耗时来自自动操作，不能用来估算普通玩家的游戏时长。
 
 另一个实验验证同一套规则能否服务两个独立窗口。`GameServer` 监听本机回环地址，客户端发送玩家名和命令，服务端按会话执行并广播位置快照。小林向南到实验室，小周向东到教室，两端可看到相同的位置表，各自保留独立的背包、主线和存档。此实验验证了通信与状态隔离，完整的多人登录及合作机制留作后续工作。
 
 <a name="chapter-7"></a>
 
-## 第七章　测试设计、质量与缺陷修复
+## 第七章　测试与缺陷修复
 
 <a name="sec-7-1"></a>
 
@@ -574,7 +574,7 @@ return new Player(name, history.get(target), history.subList(0, target), invento
 
 <a name="sec-7-2"></a>
 
-### 7.2 边界条件与端到端验证
+### 7.2 边界与通关验证
 
 **表 7-2　从输入到可观察结果的代表性用例**
 
@@ -617,7 +617,7 @@ return new Player(name, history.get(target), history.subList(0, target), invento
 
 <a name="sec-7-4"></a>
 
-### 7.4 两个影响玩家进度的缺陷
+### 7.4 两项缺陷复盘
 
 **案例一　探索两个房间，为什么会显示 2/1？**
 
@@ -629,7 +629,7 @@ return new Player(name, history.get(target), history.subList(0, target), invento
 
 最初发现一个损坏槽位会让整个存档菜单失效。把禁用范围缩到坏档后，桌面可以操作其他槽位。但直接从控制台发出 `save 2` 仍有机会覆盖坏档。跨进程测试把二号档的 `progress` 改成单个左花括号，时间戳设为 17。修复前，尝试保存后原位置由 `lab` 变成了 `outside`。即使游戏还能继续，这份原始数据也已丢失。
 
-`PositionStore.writeManual` 现在在同一个事务里先恢复目标槽位以验证原内容，再写入刚确认的玩家快照。若解析或写入出错就回滚。下面是对应的实际片段。
+`PositionStore.writeManual` 现在在同一个事务里先读取并校验目标槽位的原内容，再写入刚确认的玩家快照。若解析或写入出错就回滚。下面是对应的实际片段。
 
 ```java
 connection.setAutoCommit(false);
@@ -657,7 +657,7 @@ try {
 
 <a name="chapter-8"></a>
 
-## 第八章　Git 版本维护与个人软件过程
+## 第八章　Git 与个人软件过程
 
 <a name="sec-8-1"></a>
 
@@ -728,9 +728,9 @@ try {
 
 <a name="sec-9-1"></a>
 
-### 9.1 从三个失败现象得到的设计经验
+### 9.1 设计经验
 
-这次实践中，最值得回看的三个结果是帮助列表里无法执行的 `look`、单向尽头的 `2/1`，以及提示失败后仍被改写的二号档。三者都可以在画面看起来合理时发生。只看一张帮助截图、走一遍常规路线或确认错误框出现，都无法确定功能正确。
+这次实践中，最值得回看的三个结果是帮助列表里无法执行的 `look`、单向尽头的 `2/1`，以及从控制台仍能覆盖的二号坏档。三者都可以在画面看起来合理时发生。只看一张帮助截图、走一遍常规路线或确认错误框出现，都无法确定功能正确。
 
 我由此调整了检查程序的顺序。增加命令时，先确认名称、帮助和行为是否来自同一个注册条目。修改地图时，先区分整张地图具有的连接、玩家真正访问过的地点和当前还可以返回的路径。处理存档时，除了观察本次提示，还要退出程序、重新启动并核对持久化内容。
 
@@ -750,3 +750,61 @@ try {
 | 多人能力 | 只在本机同步位置，各玩家进度独立 | 先界定共享物品归属，再验证两人同时拾取时只有一人成功 |
 
 本次交付保留了模板的基本路线和文字交互，完成了可独立通关、可重启恢复的单人游戏。判断这次改造是否有效，可以回到开头的三个问题。失败的移动不会写入历史，传送后能回到真实出发地，必要的保存失败时仍保留上一份已确认的进度。
+
+---
+
+## 附录 A　复现与核查入口
+
+### A.1 运行和复验
+
+直接体验可下载[桌面优化包](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)，对照[校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip.sha256)，完整解压后启动 `play.cmd`。需要 Java 17 或更新版本。命令模式和本机演示见[游戏操作手册](docs/testing/CANDIDATE.md)。
+
+从源码复验时，在装有完整 JDK 17、Git 和 Python 3 的 Windows 环境中打开 PowerShell。下面使用固定代码快照，在新目录执行。桌面检查需要可用的图形会话。
+
+```powershell
+git clone https://github.com/bxy6666/world-of-zuul-1-template.git zuul-review
+Set-Location zuul-review
+git switch --detach 7cda0fba4433d133f16163fbc17452267d3a3bb4
+.\scripts\verify.ps1
+.\scripts\verify-desktop.ps1
+python scripts/psp_history.py --through v1.0.0
+```
+
+仅复跑第七章的两段通关路线时，在上述构建完成后执行下面的命令。使用独立的新数据库，以免已有存档改变起点。脚本输出中的耗时会随运行速度变化。
+
+```powershell
+$jar = 'target/zuul-1.0.0.jar'
+$db = "target/check-$([guid]::NewGuid()).db"
+Get-Content docs/testing/desktop-before.txt | java -jar $jar --save Lin $db
+Get-Content docs/testing/desktop-after.txt  | java -jar $jar --save Lin $db
+```
+
+### A.2 源码、设计与图源
+
+| 核对内容 | 对应材料 |
+| --- | --- |
+| 样例与任务 | [课程模板](https://github.com/wutaise/world-of-zuul-1-template) · [个人仓库](https://github.com/bxy6666/world-of-zuul-1-template) · [原始六类源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/9c688399fe804257567817fe9840b65fcbd81d23/src/cn/edu/whut/sept/zuul) · [原版运行记录](docs/testing/BASELINE.md) |
+| 设计演进 | [原始设计](docs/design/ORIGINAL.md) · [早期重构](docs/design/REFACTOR.md) · [当前设计](docs/design/FINAL.md) · [UML 与 ER 图源、渲染说明](docs/design/uml/README.md) |
+| 编码与标注 | [编码约定](docs/CONVENTIONS.md) · [六类标注提交](https://github.com/bxy6666/world-of-zuul-1-template/commit/c9f8ede) · [Java 17 参数说明修复](https://github.com/bxy6666/world-of-zuul-1-template/commit/8bb1ca5) · [当前包说明](src/main/java/cn/edu/whut/sept/zuul/package-info.java) |
+| 命令模式 | [处理接口](src/main/java/cn/edu/whut/sept/zuul/GameCommand.java) · [注册表](src/main/java/cn/edu/whut/sept/zuul/CommandRegistry.java) · [引擎](src/main/java/cn/edu/whut/sept/zuul/GameEngine.java) · [注册测试](src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java) · [帮助测试](src/test/java/cn/edu/whut/sept/zuul/HelpTopicTest.java) |
+| 功能与场景 | [需求对照](docs/requirements/REQUIREMENTS.md) · [校园地图](docs/design/MAP.md) · [地图数据](src/main/resources/campus.json) · [游戏源码](src/main/java/cn/edu/whut/sept/zuul) · [实机截图](docs/screenshots/README.md) |
+
+### A.3 测试、版本和过程记录
+
+| 核对内容 | 对应材料 |
+| --- | --- |
+| 复验数据 | [测试源码](src/test/java/cn/edu/whut/sept/zuul) · [35 类结果明细](docs/report/junit.csv) · [覆盖率计算](scripts/coverage.py) · [桌面验收程序](scripts/desktop/SoloProbe.java) |
+| 通关过程 | [保存前输入](docs/testing/desktop-before.txt) · [重启后输入](docs/testing/desktop-after.txt) · [首发验收](docs/testing/DAY07.md) · [优化版验收](docs/testing/V28-DESKTOP.md) |
+| 缺陷回归 | [地图边界 52](https://github.com/bxy6666/world-of-zuul-1-template/issues/52) · [单槽隔离 44](https://github.com/bxy6666/world-of-zuul-1-template/issues/44) · [旧档判别 46](https://github.com/bxy6666/world-of-zuul-1-template/issues/46) · [覆盖保护 55](https://github.com/bxy6666/world-of-zuul-1-template/issues/55) · [全角空格 62](https://github.com/bxy6666/world-of-zuul-1-template/issues/62) |
+| 版本过程 | [七天计划](docs/DEVELOPMENT_PLAN.md) · [版本演进](README.md#版本演进) · [合并记录](docs/MERGES.md) · [里程碑](https://github.com/bxy6666/world-of-zuul-1-template/milestones?state=closed) · [版本标签](https://github.com/bxy6666/world-of-zuul-1-template/tags) |
+| 代表性 PR | [样例标注 8](https://github.com/bxy6666/world-of-zuul-1-template/pull/8) · [命令重构 10](https://github.com/bxy6666/world-of-zuul-1-template/pull/10) · [首发 73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) · [桌面优化 75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75) |
+| 工程记录 | [个人过程](docs/psp/README.md) · [历史复算程序](scripts/psp_history.py) · [构建工作流](.github/workflows/java.yml) · [首发主线检查](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50616121304) · [正式发布页](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) |
+
+## 附录 B　参考资料与制图依据
+
+1. 《软件工程实践课程说明（2026 秋季）》及《c7-样例工程结构基本说明》。教材第 152 页图 7-1 用于核对样例类之间的关系，第 179 页小结用于对照职责划分、耦合与内聚。
+2. Oracle，[JDK 17 文档注释规范](https://docs.oracle.com/en/java/javase/17/docs/specs/javadoc/doc-comment-spec.html)。第三章对照说明位置、摘要、参数、返回值和异常标记。
+3. OMG，[UML 2.5.1 规范正文](https://www.omg.org/spec/UML/2.5.1/PDF)。类、接口、依赖和关联参照第 7、9、10、11 章，活动节点参照第 15 章，生命线、消息与组合片段参照第 17 章。
+4. PlantUML 官方文档，[类图](https://plantuml.com/class-diagram)、[组件图](https://plantuml.com/component-diagram)、[活动图](https://plantuml.com/activity-diagram-beta)、[时序图](https://plantuml.com/sequence-diagram)、[信息工程 ER 图](https://plantuml.com/ie-diagram)。图源用官方发行版 1.2026.10 在本地渲染，ER 图单独采用信息工程记法。
+5. 英国国家统计局，[条形图](https://service-manual.ons.gov.uk/data-visualisation/chart-types/bar-charts)、[折线图](https://service-manual.ons.gov.uk/data-visualisation/chart-types/line-chart)及[坐标轴与网格线](https://service-manual.ons.gov.uk/data-visualisation/guidance/axes-and-gridlines)。图 7-1 使用零起点和相同的百分比尺度，图 8-2 按日期等距排列。两图原始计数分别见表 7-3、表 8-1。
+6. 英国政府分析职能部门，[统计图可读性指南](https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/)。图号与图题置于图外，直接标记数值和类别，正文同时解释图中差异。
