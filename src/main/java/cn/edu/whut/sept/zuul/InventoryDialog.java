@@ -159,14 +159,19 @@ final class InventoryDialog extends JDialog {
      * @param frame 服务器或本地确认的状态
      */
     void refresh(GameSnapshot frame) {
-        items = frame.inventory();
-        title.setText(frame.roomTitle() + "     ·     背包  " + Inventory.weight(items.carried())
-                + " / " + items.capacity() + " g");
+        String reply = CampusWindow.feedback(frame.message());
+        feedback.setText(reply.lines().findFirst().orElse(""));
+        feedback.setToolTipText(reply);
+        InventoryView next = frame.inventory();
+        title.setText(frame.roomTitle() + "     ·     地面  " + Inventory.weight(next.ground())
+                + " g     ·     背包  " + Inventory.weight(next.carried()) + " / " + next.capacity() + " g");
+        if (next.equals(items)) {
+            return;
+        }
+        items = next;
         ground.setListData(items.ground().toArray(Item[]::new));
         bag.setListData(items.carried().toArray(Item[]::new));
         clearDetails();
-        feedback.setText(frame.message().lines().findFirst().orElse(""));
-        feedback.setToolTipText(frame.message());
         clear.setEnabled(!items.carried().isEmpty());
         recover.setEnabled(!items.misplaced().isEmpty());
     }

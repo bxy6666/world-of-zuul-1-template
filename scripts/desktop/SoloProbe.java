@@ -545,7 +545,24 @@ public final class SoloProbe {
     private static JButton button(Class<?> type, String title) {
         Window root = window(type);
         return root == null ? null : (JButton) find(root,
-            c -> c instanceof JButton button && title.equals(button.getText()) && button.isShowing());
+            c -> c instanceof JButton button && (title.equals(button.getText())
+                    || directionName(title).equals(button.getName())) && button.isShowing());
+    }
+
+    /**
+     * 罗盘展示目的地名称，通过稳定的命令名定位对应方向。
+     *
+     * @param title 线路表中的方向标签
+     * @return 方向命令，普通按钮返回非命令标记
+     */
+    private static String directionName(String title) {
+        return switch (title) {
+            case "← 西" -> "go west";
+            case "东 →" -> "go east";
+            case "北 ↑" -> "go north";
+            case "南 ↓" -> "go south";
+            default -> "#";
+        };
     }
 
     /**

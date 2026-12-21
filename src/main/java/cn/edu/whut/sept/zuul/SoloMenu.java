@@ -115,7 +115,7 @@ final class SoloMenu extends JFrame {
     void ready(String room) {
         retry = false;
         saved = !room.isEmpty();
-        status.setText(saved ? "自动存档  ·  " + room : "暂无自动存档");
+        status.setText(saved ? "上次停留  ·  " + room : " ");
         start.setText("新游戏");
         start.setEnabled(true);
         resume.setEnabled(saved);

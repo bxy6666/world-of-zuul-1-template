@@ -2,16 +2,17 @@ package cn.edu.whut.sept.zuul;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.LinkedHashMap;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -19,6 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
@@ -30,15 +32,15 @@ public final class CampusWindow extends JFrame {
     /** Swing 组件的序列化版本。 */
     private static final long serialVersionUID = 1L;
     /** 操作区的深色背景。 */
-    static final Color PANEL = new Color(0x101c2d);
+    static final Color PANEL = NightControls.INK;
     /** 主要文字颜色。 */
-    static final Color TEXT = new Color(0xe7eff8);
+    static final Color TEXT = NightControls.TEXT;
     /** 次级文字颜色。 */
-    static final Color SUBTLE = new Color(0x9cb3c9);
+    static final Color SUBTLE = NightControls.MUTED;
     /** 玩家标识与提交按钮的强调色。 */
-    static final Color AMBER = new Color(0xffcf80);
+    static final Color AMBER = NightControls.GOLD;
     /** 可交互控件的背景。 */
-    static final Color CONTROL = new Color(0x243b54);
+    static final Color CONTROL = NightControls.SLATE;
     /** 非阻塞命令发送回调。 */
     private final transient Consumer<String> send;
     /** 断开连接及释放外部资源的回调。 */
@@ -57,6 +59,12 @@ public final class CampusWindow extends JFrame {
     private final LinkedHashMap<String, JButton> buttons = new LinkedHashMap<>();
     /** 场景快捷操作共用文本命令的提交入口。 */
     private final SceneActions scene = new SceneActions(this::submit);
+    /** 切换近景与地图时保留当前操作区。 */
+    private final CampusStage stage;
+    /** 顶部常驻当前目标，避免移动反馈刷掉线索。 */
+    private final JLabel objective = label("", 15, AMBER);
+    /** 动效开关只影响当前窗口。 */
+    private boolean motion = true;
     /** 当前可见的物品窗口。 */
     private transient InventoryDialog inventory;
     /** 当前可见的存档管理窗口。 */
@@ -95,71 +103,92 @@ public final class CampusWindow extends JFrame {
             }
         });
         map.walk(this::submit);
-        add(map, BorderLayout.CENTER);
-        add(controls(solo ? "进度自动保存到本机" : endpoint), BorderLayout.EAST);
+        getContentPane().setBackground(PANEL);
+        add(header(endpoint), BorderLayout.NORTH);
+        stage = new CampusStage(map, new CompassPad(this::action), journal());
+        add(stage, BorderLayout.CENTER);
+        add(toolbar(), BorderLayout.SOUTH);
+        bindKeys();
         setActive(false);
         setMinimumSize(new Dimension(750, 620));
-        setSize(1020, 686);
+        Dimension desktop = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+                .getMaximumWindowBounds().getSize();
+        setSize(Math.min(1190, desktop.width), Math.min(828, desktop.height));
         setLocationByPlatform(true);
     }
 
     /**
-     * 生成操作区，保留反馈面板的伸缩空间，窄窗口仍可使用全部命令。
+     * 地名与任务放在同一行，次要信息集中在右上角。
      *
-     * @param endpoint 连接地址
-     * @return 侧边操作面板
+     * @param endpoint 服务地址，单人模式为空
+     * @return 顶部状态栏
      */
-    private JPanel controls(String endpoint) {
-        JPanel side = new JPanel(new BorderLayout(0, 12));
-        side.setBackground(PANEL);
-        side.setPreferredSize(new Dimension(348, 0));
-        side.setBorder(new EmptyBorder(16, 16, 16, 16));
-        JPanel top = transparent(new BorderLayout(0, 9));
-        JPanel header = transparent(new BorderLayout(0, 5));
-        header.add(identity, BorderLayout.NORTH);
-        location.setFont(location.getFont().deriveFont(Font.BOLD));
-        JPanel place = transparent(new BorderLayout(4, 0));
-        place.add(location, BorderLayout.CENTER);
-        JPanel menu = transparent(new GridLayout(1, 2, 4, 0));
-        menu.add(action("帮助", "help"));
-        menu.add(action("退出", "quit"));
-        place.add(menu, BorderLayout.EAST);
-        header.add(place, BorderLayout.CENTER);
-        JLabel server = label(endpoint, 12, SUBTLE);
-        server.setToolTipText(endpoint);
-        header.add(server, BorderLayout.SOUTH);
-        top.add(header, BorderLayout.NORTH);
-        JPanel direction = transparent(new GridLayout(3, 3, 4, 4));
-        direction.setPreferredSize(new Dimension(0, 108));
-        direction.add(new JLabel());
-        direction.add(action("北 ↑", "go north"));
-        direction.add(new JLabel());
-        direction.add(action("← 西", "go west"));
-        JLabel center = label("移动", 13, SUBTLE);
-        center.setHorizontalAlignment(JLabel.CENTER);
-        direction.add(center);
-        direction.add(action("东 →", "go east"));
-        direction.add(new JLabel());
-        direction.add(action("南 ↓", "go south"));
-        direction.add(new JLabel());
-        top.add(direction, BorderLayout.CENTER);
-        JPanel utility = transparent(new GridLayout(3, 3, 5, 4));
-        utility.add(action("观察 look", "look"));
-        utility.add(action("返回 back", "back"));
-        utility.add(action("背包", "items"));
-        utility.add(action("任务", "quest"));
-        utility.add(action("对话", "talk"));
-        utility.add(action("提示", "hint"));
-        utility.add(action("路线", "map"));
-        utility.add(action("存档", "save"));
-        utility.add(action("成绩", "stats"));
-        top.add(utility, BorderLayout.SOUTH);
-        JPanel actions = transparent(new BorderLayout(0, 8));
-        actions.add(top, BorderLayout.NORTH);
-        actions.add(scene, BorderLayout.SOUTH);
-        side.add(actions, BorderLayout.NORTH);
+    private JPanel header(String endpoint) {
+        JPanel row = transparent(new BorderLayout(16, 0));
+        row.setBorder(new EmptyBorder(7, 16, 7, 13));
+        location.setFont(font(22).deriveFont(Font.BOLD));
+        row.add(location, BorderLayout.WEST);
+        row.add(objective, BorderLayout.CENTER);
+        JPanel tools = transparent(new BorderLayout(9, 0));
+        identity.setToolTipText(endpoint);
+        identity.setPreferredSize(new Dimension(70, 41));
+        identity.setHorizontalAlignment(JLabel.RIGHT);
+        tools.add(identity, BorderLayout.WEST);
+        JPanel switches = transparent(new GridLayout(1, 3, 5, 0));
+        JButton animate = NightControls.button("动效开", false, null);
+        animate.setFont(font(14));
+        animate.setToolTipText("切换场景和地图动效");
+        animate.addActionListener(event -> toggleMotion(animate));
+        switches.add(animate);
+        switches.add(action("帮助", "help"));
+        switches.add(action("退出", "quit"));
+        tools.add(switches, BorderLayout.EAST);
+        row.add(tools, BorderLayout.EAST);
+        return row;
+    }
 
-        JPanel log = transparent(new BorderLayout(0, 6));
+    /**
+     * 关闭环境动画时仍会显示最近确认的房间和物品。
+     *
+     * @param toggle 开关按钮
+     */
+    private void toggleMotion(JButton toggle) {
+        motion = !motion;
+        stage.motion(motion);
+        toggle.setText(motion ? "动效开" : "动效关");
+    }
+
+    /**
+     * 把九种常用操作和场景主操作放在底边，窗口变窄时图标和短标签仍保持完整。
+     *
+     * @return 固定高度的底部操作栏
+     */
+    private JPanel toolbar() {
+        JPanel row = transparent(new BorderLayout(11, 0));
+        row.setBorder(new EmptyBorder(10, 12, 11, 12));
+        JPanel tools = transparent(new GridLayout(1, 9, 5, 0));
+        for (String[] item : new String[][] {{"观察", "look"}, {"返回", "back"}, {"背包", "items"},
+                {"任务", "quest"}, {"对话", "talk"}, {"提示", "hint"}, {"路线", "map"},
+                {"存档", "save"}, {"成绩", "stats"}}) {
+            JButton tool = action(item[0], item[1]);
+            tool.setIcon(new ActionIcon(item[1]));
+            tool.setBorder(new EmptyBorder(4, 2, 4, 2));
+            tools.add(tool);
+        }
+        row.add(tools, BorderLayout.CENTER);
+        scene.setPreferredSize(new Dimension(154, 65));
+        row.add(scene, BorderLayout.EAST);
+        return row;
+    }
+
+    /**
+     * 记录区吸收垂直方向的剩余空间，底部命令行始终可见。
+     *
+     * @return 操作反馈与命令输入
+     */
+    private JPanel journal() {
+        JPanel side = transparent(new BorderLayout(0, 6));
+        JPanel log = transparent(new BorderLayout(0, 4));
         JLabel caption = label("探索记录", 13, AMBER);
         caption.setLabelFor(history);
         log.add(caption, BorderLayout.NORTH);
@@ -169,8 +198,8 @@ public final class CampusWindow extends JFrame {
         history.setBackground(PANEL);
         history.setForeground(TEXT);
         history.setFont(font(14));
-        JScrollPane scroll = new JScrollPane(history);
-        scroll.setBorder(null);
+        JScrollPane scroll = NightControls.scroll(history);
+        scroll.getVerticalScrollBar().setUnitIncrement(18);
         log.add(scroll, BorderLayout.CENTER);
         side.add(log, BorderLayout.CENTER);
 
@@ -184,6 +213,8 @@ public final class CampusWindow extends JFrame {
         input.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(CONTROL), new EmptyBorder(7, 8, 7, 8)));
         input.addActionListener(event -> submitInput());
+        input.registerKeyboardAction(event -> map.requestFocusInWindow(),
+                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_FOCUSED);
         command.add(input, BorderLayout.CENTER);
         command.add(action("发送", ""), BorderLayout.EAST);
         side.add(command, BorderLayout.SOUTH);
@@ -236,24 +267,13 @@ public final class CampusWindow extends JFrame {
      * @return 已注册的按钮
      */
     private JButton action(String title, String command) {
-        JButton button = new JButton(title);
+        JButton button = NightControls.button(title, command.isEmpty(), null);
         button.setFont(font(14));
-        button.setContentAreaFilled(false);
-        button.setOpaque(true);
-        button.setBorder(new EmptyBorder(7, 6, 7, 6));
-        button.setForeground(command.isEmpty() ? PANEL : TEXT);
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setName(command);
+        if (!command.isEmpty()) {
+            NightControls.command(button, command);
+        }
         button.setToolTipText(command.isEmpty() ? "发送当前命令" : command);
-        button.getModel().addChangeListener(event -> {
-            Color base = command.isEmpty() ? AMBER : CONTROL;
-            if (!button.isEnabled()) {
-                button.setBackground(PANEL);
-            } else if (button.getModel().isRollover() || button.hasFocus()) {
-                button.setBackground(base.brighter());
-            } else {
-                button.setBackground(base);
-            }
-        });
         button.addActionListener(event -> {
             if (command.isEmpty()) {
                 submitInput();
@@ -262,10 +282,12 @@ public final class CampusWindow extends JFrame {
                 saves.setVisible(true);
                 saves = null;
             } else if ("map".equals(command)) {
+                submit("map");
                 RouteDialog.open(this, current.history(), steps -> submit("back " + steps));
             } else if ("items".equals(command)) {
                 inventory = new InventoryDialog(this, this::submit);
                 inventory.refresh(current);
+                submit("items");
                 inventory.setVisible(true);
                 inventory = null;
             } else {
@@ -276,12 +298,55 @@ public final class CampusWindow extends JFrame {
         return button;
     }
 
+    /** 地图操作不会抢走正在编辑的命令，Esc 可从命令行返回游戏。 */
+    private void bindKeys() {
+        map.setFocusable(true);
+        for (String[] binding : new String[][] {{"UP", "go north"}, {"DOWN", "go south"},
+                {"LEFT", "go west"}, {"RIGHT", "go east"}, {"W", "go north"}, {"A", "go west"},
+                {"S", "go south"}, {"D", "go east"}, {"B", "items"}, {"Q", "quest"},
+                {"H", "hint"}, {"R", "map"}, {"BACK_SPACE", "back"}, {"F5", "save"}}) {
+            JButton button = buttons.get(binding[1]);
+            bind(binding[0], () -> button.doClick(0));
+            if (!binding[1].startsWith("go ")) {
+                button.setToolTipText(button.getText() + "  ·  " + binding[0]);
+            }
+        }
+        bind("M", stage::swap);
+        bind("E", scene::activate);
+        bind("F2", () -> input.requestFocusInWindow());
+    }
+
+    /**
+     * 文本编辑期间保留字母、光标和删除键的原有用途。
+     *
+     * @param stroke 键名
+     * @param action 非输入状态的操作
+     */
+    private void bind(String stroke, Runnable action) {
+        getRootPane().registerKeyboardAction(event -> {
+            if (!ended && current != null && !input.isFocusOwner()) {
+                action.run();
+            }
+        }, KeyStroke.getKeyStroke(stroke), JComponent.WHEN_IN_FOCUSED_WINDOW);
+    }
+
+    /**
+     * 去掉重复的自动保存成功提示，保留手动存取和所有异常反馈。
+     *
+     * @param message 原始命令反馈
+     * @return 探索记录中的文字
+     */
+    static String feedback(String message) {
+        return message.endsWith(" · 已保存") ? message.substring(0, message.length() - " · 已保存".length()) : message;
+    }
+
     /** 读取一行命令，空白输入不产生网络请求。 */
     private void submitInput() {
         String command = input.getText().strip();
         if (!command.isEmpty() && input.isEnabled()) {
             input.setText("");
             submit(command);
+            input.requestFocusInWindow();
         }
     }
 
@@ -308,7 +373,6 @@ public final class CampusWindow extends JFrame {
             }
             append("› " + command);
             send.accept(command);
-            input.requestFocusInWindow();
         }
     }
 
@@ -359,7 +423,7 @@ public final class CampusWindow extends JFrame {
      */
     private void append(String message) {
         if (message != null && !message.isBlank()) {
-            history.append(message.strip() + "\n");
+            history.append((history.getDocument().getLength() == 0 ? "" : "\n") + message.strip());
             int length = history.getDocument().getLength();
             if (length > 24000) {
                 history.replaceRange("", 0, length - 16000);
@@ -412,20 +476,19 @@ public final class CampusWindow extends JFrame {
                 inventory.refresh(view);
             }
         }
-        map.display(view);
+        stage.display(view);
         map.route(view.history(), steps -> submit("back " + steps));
         location.setText(view.roomTitle());
-        boolean portal = "pub".equals(view.roomId()) && view.directions().contains("north");
-        JButton north = buttons.get("go north");
-        north.setText(portal ? "传送 ↑" : "北 ↑");
-        north.getAccessibleContext().setAccessibleDescription(
-                portal ? "从酒吧向北进入传送室，随机抵达其他地点" : "向北移动");
-        identity.setText(view.player() + "  ·  " + (view.finished() ? "已退出" : solo ? "单人游戏" : "在线"));
-        identity.setForeground(view.finished() ? SUBTLE : AMBER);
-        append(view.message());
+        String target = new Story(view.flags(), 0).objective();
+        objective.setText(view.finished() ? "" : target);
+        objective.setToolTipText(target);
+        identity.setText(view.finished() ? "已退出" : view.player());
+        identity.setToolTipText(view.player() + (solo ? " · 单人游戏" : " · 在线"));
+        append(feedback(view.message()));
         ended = view.finished();
         setActive(!ended);
         scene.refresh(view);
+        buttons.get("back").setEnabled(!ended && !view.history().isEmpty());
         buttons.forEach((key, button) -> {
             if (key.startsWith("go ")) {
                 button.setEnabled(!ended && view.directions().contains(key.substring(3)));
