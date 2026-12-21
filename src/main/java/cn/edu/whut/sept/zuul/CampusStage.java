@@ -94,7 +94,7 @@ final class CampusStage extends JPanel {
         int gap = side < 315 ? 9 : 13;
         int inner = side - gap * 2;
         int pad = Math.max(138, Math.min(h / 4, 166));
-        int preview = Math.min(h - pad - 167, Math.min((int) (inner * .82), h * 43 / 100));
+        int preview = Math.min(h - pad - 170, Math.min((int) (inner * .82), h * 43 / 100));
         preview = Math.max(98, preview);
         int top = preview + 8;
         var main = closeUp ? room : map;

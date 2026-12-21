@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -190,7 +191,14 @@ public final class CampusWindow extends JFrame {
         JPanel log = transparent(new BorderLayout(0, 4));
         JLabel caption = label("探索记录", 13, AMBER);
         caption.setLabelFor(history);
-        log.add(caption, BorderLayout.NORTH);
+        JPanel heading = transparent(new BorderLayout());
+        heading.add(caption);
+        JButton expand = NightControls.button("展开记录", false, this::showHistory);
+        expand.setFont(font(12));
+        expand.setBorder(new EmptyBorder(2, 7, 2, 7));
+        expand.setToolTipText("展开记录  ·  F3");
+        heading.add(expand, BorderLayout.EAST);
+        log.add(heading, BorderLayout.NORTH);
         history.setEditable(false);
         history.setLineWrap(true);
         history.setWrapStyleWord(true);
@@ -313,6 +321,7 @@ public final class CampusWindow extends JFrame {
         bind("M", stage::swap);
         bind("E", scene::activate);
         bind("F2", () -> input.requestFocusInWindow());
+        bind("F3", this::showHistory);
     }
 
     /**
@@ -337,6 +346,30 @@ public final class CampusWindow extends JFrame {
      */
     static String feedback(String message) {
         return message.endsWith(" · 已保存") ? message.substring(0, message.length() - " · 已保存".length()) : message;
+    }
+
+    /** 长清单可在独立窗口中选择和复制，阅读时新消息不会改变当前滚动位置。 */
+    private void showHistory() {
+        JDialog dialog = new JDialog(this, "探索记录", true);
+        dialog.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        JPanel panel = new JPanel(new BorderLayout(0, 12));
+        panel.setBorder(new EmptyBorder(18, 20, 18, 20));
+        panel.setBackground(PANEL);
+        JTextArea transcript = new JTextArea(history.getText());
+        transcript.setEditable(false);
+        transcript.setLineWrap(true);
+        transcript.setWrapStyleWord(true);
+        transcript.setFont(history.getFont());
+        transcript.setForeground(TEXT);
+        transcript.setBackground(PANEL);
+        transcript.setCaretPosition(transcript.getDocument().getLength());
+        panel.add(NightControls.scroll(transcript));
+        panel.add(NightControls.button("返回游戏", false, dialog::dispose), BorderLayout.SOUTH);
+        dialog.setContentPane(panel);
+        dialog.setSize(Math.min(getWidth() - 70, 724), Math.min(getHeight() - 70, 596));
+        dialog.setLocationRelativeTo(this);
+        NightControls.dismissible(dialog);
+        dialog.setVisible(true);
     }
 
     /** 读取一行命令，空白输入不产生网络请求。 */

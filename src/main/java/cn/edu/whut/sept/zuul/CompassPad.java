@@ -109,6 +109,14 @@ final class CompassPad extends JPanel {
             g.setFont(CampusWindow.font(11));
             g.drawString("西", -r + 4, 4);
             g.drawString("东", r - 15, 4);
+            if (!exits.get("north").isVisible()) {
+                g.setColor(GOLD);
+                g.drawString("北", -6, -r - 8);
+            }
+            if (!exits.get("south").isVisible()) {
+                g.setColor(MUTED);
+                g.drawString("南", -6, r + 17);
+            }
         } finally {
             g.dispose();
         }

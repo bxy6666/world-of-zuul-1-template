@@ -125,6 +125,16 @@ final class RoomScene extends NightCampus {
         }
     }
 
+    /**
+     * 移走任务物品的地点还需等到空桌面图块就绪。
+     *
+     * @return 背景和当前地点必需的图块是否都可用
+     */
+    @Override
+    boolean ready() {
+        return super.ready() && (patch == null || cleared != null);
+    }
+
     /** 关闭窗口后不再切换场景。 */
     @Override
     public void removeNotify() {
