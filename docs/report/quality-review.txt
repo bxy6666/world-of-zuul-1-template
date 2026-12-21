@@ -201,3 +201,29 @@ if (extra > 0)
 [INFO] BUILD SUCCESS
 
 两次有意改错均在临时目录中完成，恢复后与原源码逐字节相同。两次失败不计入正式缺陷和 258 项回归。
+
+6. V28 桌面源码在空构建目录的复验
+2026-12-21    Windows    Temurin 17.0.2    scripts/verify.ps1
+取 39d1aad 的 src、config、scripts、pom.xml 和 Maven Wrapper，游戏源码与 7cda0fb 相同。
+[INFO] Tests run: 258, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+[INFO] BugInstance size is 0
+[INFO] BUILD SUCCESS
+Core lines             730/757    96.43%  >= 90% PASS
+Core branches          443/488    90.78%  >= 80% PASS
+Business lines         991/1031   96.12%  >= 80% PASS
+Business branches      544/607    89.62%  informational
+Project lines         1572/2946   53.36%  informational
+Project branches       879/1507   58.33%  informational
+Javadoc OK: target/apidocs/index.html
+
+按 jacoco.xml 中 sourcefile/name 和 line/nr 对齐，比较 ci 是否大于零。
+两份数据有 2946 个相同的行号键。仅 CampusPanel.java 的下列四行执行情况不同。
+行号    首次复查 ci    本次复验 ci
+517          7              0
+518         14              0
+519          6              0
+520         14              0
+CampusPanel.java 覆盖行数从 220/251 变为 216/251。
+第 515 至 516 行读取距到站时刻的时间，判断 seconds > 0 && age < 1。
+单独运行 scripts/verify-desktop.ps1 通过。跨进程按 desktop-before.txt 和 desktop-after.txt 输入，最终 28 步，探索 11/12，三项成就。
