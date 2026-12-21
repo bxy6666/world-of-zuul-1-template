@@ -2,6 +2,8 @@
 
 每个版本的任务估算在 Issue 中记录，PR 保留差异与验收结果。个人工时按实际开始、结束和中断计算，工具运行耗时单列，未记录的值不得按零统计。日期使用北京时间。
 
+七日数据以 [v1.0.0 首发标签](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0)为界。12 月 21 日的[桌面优化](#2026-12-21-桌面优化)单列，仍属于 V28。
+
 ## 首日任务表
 
 | 版本 | 任务 | 估算（分钟） | 本人净工时 | 检查依据 |
@@ -135,3 +137,28 @@ python scripts/psp_history.py --through v1.0.0 --format csv --output target/psp.
 ```
 
 V17 起每次核对 R07 与 R05 是否指向本次分支中不同的生产源码提交。脚本只检查引用、范围和改动路径，具体代码仍要查看链接中的差异。测试数取各日末次完整套件，不能逐版相加。
+
+## 2026-12-21 桌面优化
+
+[任务 #74](https://github.com/bxy6666/world-of-zuul-1-template/issues/74) · [PR #75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75) · [分项提交](https://github.com/bxy6666/world-of-zuul-1-template/pull/75/commits) · [验收与复现步骤](../testing/V28-DESKTOP.md)
+
+| 核对项 | 记录 |
+| --- | --- |
+| 版本与投入 | 沿用 V28 的 `release/v28-final`。任务估算 120 分钟，个人实际工时和中断时间未记录，无法计算估算偏差。 |
+| R07 设计优化 | [b60b855](https://github.com/bxy6666/world-of-zuul-1-template/commit/b60b855) 由快照提供相邻出口和门禁信息，地图、罗盘和文字命令共用移动规则。 |
+| R05 代码标注 | [acdfb4d](https://github.com/bxy6666/world-of-zuul-1-template/commit/acdfb4d) 说明原有命令入口、返回栈和桌面重绘的职责，核对参数和失败时的状态。 |
+| 规模 | 以首发合并 [3459784](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784) 为基线，生产 Java 增 1,890 行、删 1,061 行，JUnit 增 120 行、删 2 行。`src` 共增 2,010 行、删 1,063 行，另有 15 张 JPEG。独立桌面验收程序在 `scripts` 下，增 185 行、删 5 行。 |
+| 验收 | 本地 258 项 JUnit 全通过。复验命令、鼠标与快捷键的一致性，验证旧档、六个启动入口和主线通关。桌面验收程序另起 JVM，结果与 JaCoCo 分开记录。 |
+
+### 复核办法
+
+首发标签对应 137 次非合并提交、34 次合并、28 个版本标签。复算上表时，用下列命令单独查看优化改动。第二个参数指向本轮最后一笔涉及 `src` 的提交，之后的文档与打包修改不改变这份统计。
+
+```powershell
+git diff --shortstat 3459784 acdfb4d -- src
+git diff --shortstat 3459784 acdfb4d -- src/main/java
+git diff --shortstat 3459784 acdfb4d -- src/test/java
+git diff --shortstat 3459784 acdfb4d -- scripts/desktop/SoloProbe.java
+```
+
+实测发现相邻地点也可能出现在历史路线中。左键优先沿相邻出口前进，右键才在该地点预选回程。回归时分别检查位置、剩余历史和累计步数，避免只看图上的落点。对照首发手册还发现同一版本号下的包名容易混淆，优化包和解压目录均加入 `-desktop`，手册说明旧档迁移方法。

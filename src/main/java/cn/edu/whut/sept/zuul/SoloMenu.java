@@ -47,11 +47,14 @@ final class SoloMenu extends JFrame {
 
         JPanel copy = new JPanel(new BorderLayout(0, 7));
         copy.setOpaque(false);
-        copy.add(label("停 电 之 夜", 21, GOLD), BorderLayout.NORTH);
-        JLabel title = label("校园迷踪", 60, TEXT);
-        title.setFont(title.getFont().deriveFont(Font.BOLD));
+        JLabel chapter = label("停  电  之  夜     /     WORLD OF ZUUL", 14, GOLD);
+        chapter.setFont(chapter.getFont().deriveFont(Font.BOLD));
+        copy.add(chapter, BorderLayout.NORTH);
+        JLabel title = label("校园迷踪", 66, TEXT);
+        Font display = new Font("Noto Serif SC", Font.BOLD, 66);
+        title.setFont(display.canDisplayUpTo("校园迷踪") == -1 ? display : title.getFont().deriveFont(Font.BOLD));
         copy.add(title, BorderLayout.CENTER);
-        copy.add(label("找到停电的源头，重新点亮校园。", 17, TEXT), BorderLayout.SOUTH);
+        copy.add(label("找到停电的源头，重新点亮校园。", 16, TEXT), BorderLayout.SOUTH);
 
         start = button("新游戏", true, () -> {
             if (retry) {
@@ -83,12 +86,12 @@ final class SoloMenu extends JFrame {
         GridBagConstraints place = new GridBagConstraints();
         place.weightx = 1;
         place.anchor = GridBagConstraints.WEST;
-        place.insets = new Insets(0, 82, 0, 0);
-        menu.setPreferredSize(new Dimension(280, menu.getPreferredSize().height));
+        place.insets = new Insets(0, 68, 0, 0);
+        menu.setPreferredSize(new Dimension(286, menu.getPreferredSize().height));
         cover.add(menu, place);
 
         setMinimumSize(new Dimension(680, 520));
-        setSize(1000, 620);
+        setSize(1060, 684);
         setLocationRelativeTo(null);
         busy("正在读取进度…");
     }
@@ -112,7 +115,7 @@ final class SoloMenu extends JFrame {
     void ready(String room) {
         retry = false;
         saved = !room.isEmpty();
-        status.setText(saved ? "自动存档  ·  " + room : "暂无自动存档");
+        status.setText(saved ? "上次停留  ·  " + room : " ");
         start.setText("新游戏");
         start.setEnabled(true);
         resume.setEnabled(saved);

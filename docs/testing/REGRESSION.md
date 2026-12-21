@@ -1,5 +1,7 @@
 # V03　迁移后的行为回归
 
+> 以下命令使用 [v0.1.0-dev.3 的源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0-dev.3)和当时的 JAR 名称。运行当前版本请参考[游戏指南](CANDIDATE.md)。
+
 ## 运行方法
 
 安装 JDK 17，将 JAVA_HOME 指向 JDK 根目录。首次构建需要网络下载 Maven 3.9.12 和依赖。Windows 使用下列命令，Linux 和 macOS 使用 `./mvnw` 替换 `.\mvnw.cmd`。

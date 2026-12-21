@@ -2,7 +2,7 @@
 
 在实验室拾取一件物品后，玩家可以回到正门、关闭游戏，再从桌面继续。三次操作要求保存不同的数据。移动要记住来路，拾取要同时更新背包和地面，重启要从数据库重建整局进度。项目把这些变化收拢到同一份玩家快照，供控制台和图形界面复用。
 
-[原始六类与 UML](ORIGINAL.md) · [早期重构与本机通信](REFACTOR.md) · [校园地图](MAP.md) · [验收路线](../testing/DAY06.md)
+[原始六类与 UML](ORIGINAL.md) · [早期重构与本机通信](REFACTOR.md) · [校园地图](MAP.md) · [桌面验收](../testing/V28-DESKTOP.md)
 
 ## 从模板六个类到当前实现
 
@@ -26,6 +26,18 @@
 - **输入和反馈**　控制台打印 `CommandResult` 的消息。[SoloDesktop](../../src/main/java/cn/edu/whut/sept/zuul/SoloDesktop.java) 把已提交的玩家状态、背包、进度摘要和操作消息装入 [GameSnapshot](../../src/main/java/cn/edu/whut/sept/zuul/GameSnapshot.java)。窗口从快照绘制地图、路线和按钮。
 - **位置演示**　[GameServer](../../src/main/java/cn/edu/whut/sept/zuul/GameServer.java) 只监听 `127.0.0.1`。客户端先发玩家名，再逐行发送命令。服务端逐行返回 JSON 快照。在线位置可见，背包、任务和存档属于本人，演示不包含账号认证和组队协作。
 - **存储选择**　无参控制台使用空的自动保存回调和进程内手动槽位。持久化模式通过 [PositionStore](../../src/main/java/cn/edu/whut/sept/zuul/PositionStore.java) 注入保存回调和 `ManualSlot` 实现。测试可单独替换回调，模拟写入失败。
+
+## 从地图操作到命令回显
+
+![V28 桌面窗口、快照、地图和房间近景的关系](uml/current-desktop.svg)
+
+[PlantUML 图源](uml/current-desktop.puml) · [场景与出口](MAP.md) · [命令回显实测](../screenshots/V28-commands.png)
+
+以从正门进入实验室为例，点实验室、点罗盘南侧、按向下方向键和输入 `go south` 都进入 [CampusWindow.submit](../../src/main/java/cn/edu/whut/sept/zuul/CampusWindow.java)。地图先用 `GameSnapshot.directionTo` 确认相邻出口，不能依据画面距离直接跳到目的地。窗口回显实际提交的命令，再用引擎确认的快照刷新位置、物品、任务和返回路线。取消覆盖或全部放下时没有命令发出。
+
+[CampusStage](../../src/main/java/cn/edu/whut/sept/zuul/CampusStage.java) 在大图与预览之间切换同一对画布。地图和 [RoomScene](../../src/main/java/cn/edu/whut/sept/zuul/RoomScene.java) 继承 [NightCampus](../../src/main/java/cn/edu/whut/sept/zuul/NightCampus.java)。图片在后台解码，最后一次请求决定可见场景。图像缓存最多保留五张近期原图，每个画布另存一份按显示尺寸缩放的底图。关掉动效后，灯光、地图位置、门禁和物件仍按快照更新。
+
+输入框获得焦点时，字母、方向键和退格由输入框处理。按 Esc 后恢复移动快捷键。探索记录只省略到站消息末尾的自动保存标志。手动存取、错误提示、房间描述、两列物品总重和帮助列表均可展开查看。
 
 ## 核心 UML 与命令扩展
 

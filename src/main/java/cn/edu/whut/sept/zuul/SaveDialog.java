@@ -5,16 +5,12 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.Window;
-import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.KeyStroke;
 import javax.swing.border.EmptyBorder;
 
 /** 展示当前玩家独立的自动档、手动档和显示偏好。 */
@@ -54,10 +50,9 @@ final class SaveDialog extends JDialog {
         close.addActionListener(event -> dispose());
         controls.add(close, BorderLayout.EAST);
         root.add(footer, BorderLayout.SOUTH);
-        root.registerKeyboardAction(event -> dispose(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
-                JComponent.WHEN_IN_FOCUSED_WINDOW);
+        NightControls.dismissible(this);
         setContentPane(root);
-        refresh(current.saves(), "读取手动档会更新自动进度，其他槽位保持不变。");
+        refresh(current.saves(), "读取手动档将更新自动进度。");
         setMinimumSize(new Dimension(740, 510));
         setSize(786, 548);
         setLocationRelativeTo(owner);
@@ -78,8 +73,7 @@ final class SaveDialog extends JDialog {
         for (int size : List.of(14, 16, 18)) {
             JButton option = choice(String.valueOf(size), "font", size);
             if (size == view.fontSize()) {
-                option.setBackground(CampusWindow.AMBER);
-                option.setForeground(CampusWindow.PANEL);
+                NightControls.emphasize(option, true);
             }
             option.setEnabled(ready);
             fonts.add(option);
@@ -139,6 +133,8 @@ final class SaveDialog extends JDialog {
     private JButton choice(String text, String verb, int number) {
         JButton button = InventoryDialog.button(text);
         button.setName(verb + number);
+        NightControls.command(button, verb + " " + number);
+        button.setPreferredSize(new Dimension(75, 43));
         button.getAccessibleContext().setAccessibleName(text + " " + number);
         button.addActionListener(event -> submit.accept(verb + " " + number));
         return button;
@@ -152,9 +148,7 @@ final class SaveDialog extends JDialog {
      * @return 玩家是否明确同意
      */
     static boolean overwrite(Window owner, SaveView.Slot slot) {
-        String[] actions = {"确认覆盖", "取消"};
-        return JOptionPane.showOptionDialog(owner, "替换手动档 " + slot.number() + " 中的进度？\n"
-                + slot.room() + "   ·   " + slot.task() + "\n" + slot.time(), "覆盖存档",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, actions, actions[1]) == 0;
+        return SceneDialogs.confirm(owner, "覆盖存档", "替换手动档 " + slot.number() + " 中的进度？",
+                slot.room() + "   ·   " + slot.task() + "   ·   " + slot.time(), "确认覆盖");
     }
 }

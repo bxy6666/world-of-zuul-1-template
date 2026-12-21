@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,8 +24,18 @@ class CampusPanelTest {
      */
     @Test
     void restoresTheSameSkyAndBuildingsAfterResize() throws Exception {
+        var ref = new java.util.concurrent.atomic.AtomicReference<CampusPanel>();
+        SwingUtilities.invokeAndWait(() -> ref.set(new CampusPanel()));
+        CampusPanel map = ref.get();
+        // 真实插画在后台解码。固定动效时间后比较缩放前后的静态图层。
+        var ready = new java.util.concurrent.atomic.AtomicBoolean();
+        for (int retry = 0; retry < 200 && !ready.get(); retry++) {
+            Thread.sleep(15);
+            SwingUtilities.invokeAndWait(() -> ready.set(map.ready()));
+        }
+        assertTrue(ready.get());
         SwingUtilities.invokeAndWait(() -> {
-            CampusPanel map = new CampusPanel();
+            map.motion(false);
             int[] original = paint(map, 800, 660);
             assertTrue(Arrays.stream(original).distinct().limit(50).count() == 50);
             paint(map, 520, 360);
@@ -90,5 +101,48 @@ class CampusPanelTest {
         } finally {
             pen.dispose();
         }
+    }
+
+    /**
+     * 只有相邻地标能产生方向命令。缩放后点击地名与建筑等价，双击的第二次事件不重复发送。
+     *
+     * @throws Exception 事件线程调度失败
+     */
+    @Test
+    void clicksRespectTheConfirmedExitsAndDisabledState() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            CampusPanel map = new CampusPanel();
+            var sent = new java.util.ArrayList<String>();
+            map.walk(sent::add);
+            GameEngine game = new GameEngine();
+            Player player = game.state().player();
+            map.display(GameSnapshot.from(player, Map.of(), "", false, game.saves()));
+            paint(map, 500, 425);
+            click(map, 188, 331, 1);
+            click(map, 188, 331, 2);
+            click(map, 317, 222, 1);
+            click(map, 432, 114, 1);
+            assertEquals(List.of("go south", "go east"), sent);
+            game.execute("go west");
+            map.display(GameSnapshot.from(game.state().player(), Map.of(), "", false, game.saves()));
+            assertTrue(hover(map, 58, 345).contains("已锁"));
+            click(map, 57, 92, 1);
+            assertEquals("go north", sent.get(2));
+            map.setEnabled(false);
+            click(map, 57, 92, 1);
+            assertEquals(3, sent.size());
+        });
+    }
+
+    /**
+     * 派发一次地图左键操作。
+     *
+     * @param map 受测地图
+     * @param x 横坐标
+     * @param y 纵坐标
+     * @param count 点击序号
+     */
+    private static void click(CampusPanel map, int x, int y, int count) {
+        map.dispatchEvent(new MouseEvent(map, MouseEvent.MOUSE_CLICKED, 0, 0, x, y, count, false, MouseEvent.BUTTON1));
     }
 }

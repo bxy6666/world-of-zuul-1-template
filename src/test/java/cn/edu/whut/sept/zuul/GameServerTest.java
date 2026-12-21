@@ -44,6 +44,9 @@ class GameServerTest {
         try (GameServer server = startServer(); Client alice = new Client(server.port(), "alice")) {
             GameSnapshot first = alice.expect("outside", Map.of("alice", "outside"));
             assertEquals("校园正门", first.roomTitle());
+            assertEquals(Map.of("south", "lab", "east", "theater", "west", "pub"), first.exits());
+            assertEquals("south", first.directionTo("lab"));
+            assertEquals("", first.directionTo("office"));
             assertEquals(Set.of("east", "west", "south"), Set.copyOf(first.directions()));
 
             try (Client bob = new Client(server.port(), "bob")) {
@@ -60,7 +63,10 @@ class GameServerTest {
 
                 bob.send("go west");
                 Map<String, String> split = Map.of("alice", "lab", "bob", "pub");
-                bob.expect("pub", split);
+                GameSnapshot pub = bob.expect("pub", split);
+                assertEquals("north", pub.directionTo("portal"));
+                assertTrue(PuzzleCommands.boundary(pub.flags(), pub.exits().get("south")).contains("已锁"));
+                assertEquals("", pub.directionTo("lab"));
                 alice.expect("lab", split);
 
                 bob.send("quit");

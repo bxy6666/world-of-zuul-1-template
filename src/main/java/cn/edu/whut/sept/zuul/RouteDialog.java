@@ -5,18 +5,15 @@ import java.awt.Color;
 import java.awt.Dialog;
 import java.awt.Font;
 import java.awt.Window;
-import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.function.IntConsumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 
 /**
@@ -50,22 +47,22 @@ final class RouteDialog {
     static void open(Window owner, List<String> history, int selected, IntConsumer onBack) {
         JDialog dialog = new JDialog(owner, "返回路线", Dialog.ModalityType.DOCUMENT_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-        Color background = new Color(0x101c2d);
-        Color surface = new Color(0x192d44);
-        Color text = new Color(0xe7eff8);
-        Color amber = new Color(0xffcf80);
+        Color background = NightControls.INK;
+        Color surface = NightControls.SLATE;
+        Color text = NightControls.TEXT;
+        Color amber = NightControls.GOLD;
         Font font = new Font("Microsoft YaHei", Font.PLAIN, 15);
         JPanel content = new JPanel(new BorderLayout(0, 14));
         content.setBorder(BorderFactory.createEmptyBorder(20, 22, 18, 22));
         content.setBackground(background);
-        JLabel route = new JLabel("暂无返回记录，离开起点后再来看看。");
+        JLabel route = new JLabel("没有可返回的房间。");
         route.setForeground(text);
         route.setFont(font.deriveFont(Font.BOLD));
         content.add(route, BorderLayout.NORTH);
 
         String[] rows = new String[history.size()];
         for (int i = 0; i < rows.length; i++) {
-            rows[i] = "    " + (i + 1) + " 步       " + stop(history, i + 1);
+            rows[i] = "    back " + (i + 1) + "       " + stop(history, i + 1);
         }
         JList<String> stops = new JList<>(rows);
         stops.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -81,20 +78,13 @@ final class RouteDialog {
 
         JPanel controls = new JPanel(new BorderLayout(18, 0));
         controls.setOpaque(false);
-        JButton cancel = new JButton(rows.length > 0 ? "取消" : "关闭");
-        cancel.setFont(font);
-        cancel.setBackground(surface);
-        cancel.setForeground(text);
-        cancel.addActionListener(event -> dialog.dispose());
+        JButton cancel = NightControls.button(rows.length > 0 ? "取消" : "关闭", false, dialog::dispose);
         controls.add(cancel, BorderLayout.WEST);
         if (rows.length > 0) {
-            JScrollPane scroll = new JScrollPane(stops);
-            scroll.setBorder(null);
+            JScrollPane scroll = NightControls.scroll(stops);
             content.add(scroll, BorderLayout.CENTER);
-            JButton confirm = new JButton();
-            confirm.setFont(font.deriveFont(Font.BOLD));
-            confirm.setBackground(amber);
-            confirm.setForeground(background);
+            JButton confirm = NightControls.button("", true, null);
+            confirm.setPreferredSize(new java.awt.Dimension(160, 44));
             controls.add(confirm, BorderLayout.EAST);
             // 行号从零开始，命令步数从一开始。取消选择时不能发出 back 0。
             stops.addListSelectionListener(event -> {
@@ -103,6 +93,7 @@ final class RouteDialog {
                 if (count > 0) {
                     route.setText(summary(history, count));
                     confirm.setText("返回 " + count + " 步");
+                    NightControls.command(confirm, "back " + count);
                 }
             });
             stops.setSelectedIndex(selected - 1);
@@ -113,8 +104,7 @@ final class RouteDialog {
             dialog.getRootPane().setDefaultButton(confirm);
         }
         content.add(controls, BorderLayout.SOUTH);
-        content.registerKeyboardAction(event -> dialog.dispose(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
-                JComponent.WHEN_IN_FOCUSED_WINDOW);
+        NightControls.dismissible(dialog);
         dialog.setContentPane(content);
         dialog.pack();
         dialog.setMinimumSize(dialog.getSize());
