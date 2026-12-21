@@ -25,8 +25,14 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 /**
- * 校园探险桌面窗口。地图和操作区只呈现服务端确认的状态，不在本地推断移动结果。
- * 窗口的构造、消息更新及关闭回调均使用 Swing 事件派发线程。
+ * 校园探险桌面窗口。单人和本机双窗口演示共用同一套键鼠与命令入口。
+ *
+ * <p>按钮上的英文代表对应操作。带参数的按钮在选择物品或档位后确定参数。
+ * {@link #submit(String)} 在用户确认后回显命令，结果由 {@link #display(GameSnapshot)}
+ * 更新。读取长记录、切换近景等纯界面操作不会向游戏引擎发送命令。</p>
+ *
+ * <p>窗口构造、消息更新及关闭回调均在 Swing 事件派发线程执行。
+ * 网络与数据库工作由调用方的后台线程完成。</p>
  */
 public final class CampusWindow extends JFrame {
     /** Swing 组件的序列化版本。 */
@@ -183,6 +189,7 @@ public final class CampusWindow extends JFrame {
 
     /**
      * 记录区吸收垂直方向的剩余空间，底部命令行始终可见。
+     * 记录和输入共用玩家的字号设置，长文本可交给 {@link #showHistory()} 显示。
      *
      * @return 操作反馈与命令输入
      */
