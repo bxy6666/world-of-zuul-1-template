@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 387" width="900" height="387" role="img" aria-labelledby="title description">
+<title id="title">三种代码范围的行覆盖率与分支覆盖率</title>
+<desc id="description">核心逻辑行覆盖率 96.43%，分支覆盖率 90.78%。业务代码行覆盖率 96.12%，分支覆盖率 89.62%。全项目行覆盖率 53.50%，分支覆盖率 58.33%</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" fill="#19344b">
+<path d="M197 56 L197 361" stroke="#435e70" stroke-width="2" fill="none"/>
+<text x="197" y="37" text-anchor="middle" font-size="20" fill="#435e70" font-weight="400">0%</text>
+<path d="M312 56 L312 361" stroke="#d4e1e7" stroke-width="1.2" fill="none"/>
+<text x="312" y="37" text-anchor="middle" font-size="20" fill="#435e70" font-weight="400">20%</text>
+<path d="M427 56 L427 361" stroke="#d4e1e7" stroke-width="1.2" fill="none"/>
+<text x="427" y="37" text-anchor="middle" font-size="20" fill="#435e70" font-weight="400">40%</text>
+<path d="M542 56 L542 361" stroke="#d4e1e7" stroke-width="1.2" fill="none"/>
+<text x="542" y="37" text-anchor="middle" font-size="20" fill="#435e70" font-weight="400">60%</text>
+<path d="M657 56 L657 361" stroke="#d4e1e7" stroke-width="1.2" fill="none"/>
+<text x="657" y="37" text-anchor="middle" font-size="20" fill="#435e70" font-weight="400">80%</text>
+<path d="M772 56 L772 361" stroke="#d4e1e7" stroke-width="1.2" fill="none"/>
+<text x="772" y="37" text-anchor="middle" font-size="20" fill="#435e70" font-weight="400">100%</text>
+<text x="13" y="111" text-anchor="start" font-size="22" fill="#19344b" font-weight="600">核心逻辑</text>
+<text x="180" y="92" text-anchor="end" font-size="20" fill="#435e70" font-weight="400">行</text>
+<rect x="198" y="73" width="553.4914" height="24" fill="#00786b"/>
+<text x="763.491" y="92" text-anchor="start" font-size="21" fill="#00786b" font-weight="600">96.43%</text>
+<text x="180" y="130" text-anchor="end" font-size="20" fill="#435e70" font-weight="400">分支</text>
+<rect x="198" y="111" width="520.9775" height="24" fill="#264a70"/>
+<text x="730.977" y="130" text-anchor="start" font-size="21" fill="#264a70" font-weight="600">90.78%</text>
+<text x="13" y="215" text-anchor="start" font-size="22" fill="#19344b" font-weight="600">业务代码</text>
+<text x="180" y="196" text-anchor="end" font-size="20" fill="#435e70" font-weight="400">行</text>
+<rect x="198" y="177" width="551.6916" height="24" fill="#00786b"/>
+<text x="761.692" y="196" text-anchor="start" font-size="21" fill="#00786b" font-weight="600">96.12%</text>
+<text x="180" y="234" text-anchor="end" font-size="20" fill="#435e70" font-weight="400">分支</text>
+<rect x="198" y="215" width="514.3213" height="24" fill="#264a70"/>
+<text x="724.321" y="234" text-anchor="start" font-size="21" fill="#264a70" font-weight="600">89.62%</text>
+<text x="13" y="319" text-anchor="start" font-size="22" fill="#19344b" font-weight="600">全项目</text>
+<text x="180" y="300" text-anchor="end" font-size="20" fill="#435e70" font-weight="400">行</text>
+<rect x="198" y="281" width="306.6035" height="24" fill="#00786b"/>
+<text x="516.604" y="300" text-anchor="start" font-size="21" fill="#00786b" font-weight="600">53.50%</text>
+<text x="180" y="338" text-anchor="end" font-size="20" fill="#435e70" font-weight="400">分支</text>
+<rect x="198" y="319" width="334.3849" height="24" fill="#264a70"/>
+<text x="544.385" y="338" text-anchor="start" font-size="21" fill="#264a70" font-weight="600">58.33%</text>
+</g>
+</svg>
