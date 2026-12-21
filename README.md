@@ -1,14 +1,27 @@
 # World of Zuul · 校园迷踪
 
-深夜停电，校园里只有实验室还亮着一盏应急灯。你需要从值班员那里查清故障，穿过十二个场景寻找维修物资，再用实验笔记和馆藏记录解开最后一道门禁。
+**[实训报告](REPORT.md)**　·　**[下载桌面版](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)**　·　[快速开始](#快速开始)　·　[三分钟演示](#三分钟演示)　·　[构建与测试](#构建与测试)　·　[版本演进](#版本演进)
 
-**[下载桌面优化版 · v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip)** · [校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip.sha256) · [游戏指南](docs/testing/CANDIDATE.md) · [更新日志](CHANGELOG.md)
+深夜，校园突然停电。实验室的保险丝烧断了，备用零件却锁在地下仓库。你要从正门出发，穿过校园找齐维修物资，再根据实验笔记和馆藏记录解开数据中心的门禁。
 
-**[实训报告](REPORT.md)** · [启动游戏](#运行与验证) · [五项重点扩展](#五项重点扩展) · [演示路线](#三分钟演示) · [UML 图集与依据](docs/design/uml/README.md) · [当前架构与类图](docs/design/FINAL.md) · [测试与质量](docs/testing/V28-DESKTOP.md) · [合并记录](docs/MERGES.md) · [版本演进](#版本演进) · [PSP](docs/psp/README.md)
+软件工程实践一 · 代码规范与标注。本项目从 [World of Zuul 课程模板](https://github.com/bxy6666/world-of-zuul-1-template/tree/9c688399fe804257567817fe9840b65fcbd81d23) 的 5 个房间扩展到 12 个场景。文字版和 Swing 桌面版共用同一套 Java 引擎。在正门点击地图上的实验室，右侧记录会显示 `go south`。
 
-![校园地图、右侧罗盘和底部命令栏](docs/screenshots/V28-campus.jpg)
+[![校园正门夜景，地图右侧为房间近景和方向罗盘，底栏列出可用命令](docs/screenshots/V28-campus.jpg)](docs/screenshots/V28-campus.jpg)
 
-## 运行与验证
+## 实训任务与实现
+
+| 课程要求 | 在游戏里做了什么 | 源码与验证 |
+| --- | --- | --- |
+| [阅读样例与 UML](REPORT.md#chapter-2) | 沿 `go south` 追踪六个类的调用，核对原地图的八条出口 | [原版运行](docs/testing/BASELINE.md) · [六类关系图](docs/design/uml/original-classes.svg) |
+| [源码标注](REPORT.md#chapter-3) | 补充包、类、方法和参数说明，删去 `quit` 注释中多写的确认步骤 | [六类标注](https://github.com/bxy6666/world-of-zuul-1-template/commit/c9f8ede) · [编码约定](docs/CONVENTIONS.md) |
+| [设计缺陷与重构](REPORT.md#chapter-4) | 拆开命令分派和输入循环，修正多词参数截断，载入地图时检查不可达房间 | [命令注册表](src/main/java/cn/edu/whut/sept/zuul/CommandRegistry.java) · [地图测试](src/test/java/cn/edu/whut/sept/zuul/CampusMapTest.java) |
+| [五项功能扩展](#五项重点扩展) | 把物品、返回、玩家负重、桌面操作和存档串成一条停电调查路线 | [功能实现](REPORT.md#chapter-5) · [校园主线](REPORT.md#chapter-6) |
+| [代码质量分析](REPORT.md#chapter-7) | 用同一组规则对比标注前后的告警，修复夜景重绘时反复创建随机数生成器的问题 | [告警与修复](REPORT.md#sec-7-4) · [缩放回归](src/test/java/cn/edu/whut/sept/zuul/CampusPanelTest.java) |
+| [单元与系统测试](REPORT.md#chapter-8) | 检查超重 1 g、回退失败、坏档保护和跨进程续玩 | [JUnit 源码](src/test/java/cn/edu/whut/sept/zuul) · [桌面验收](docs/testing/V28-DESKTOP.md) |
+
+**从一条 `look` 命令看重构**　在模板中只把 `look` 加进 `CommandWords`，帮助页就会列出它，输入后却只得到下一个提示符。原因是 `Game.processCommand()` 还缺一个分支。现在 [`LookCommand`](src/main/java/cn/edu/whut/sept/zuul/LookCommand.java) 负责观察，`CommandRegistry` 把名称、处理器和用法登记在一起。[注册测试](src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java) 用临时命令 `echo` 验证识别、执行、帮助同步生效。[查看三组对照实验](REPORT.md#sec-4-1) · [重构前后的类图](docs/design/uml/README.md)
+
+## 快速开始
 
 **直接运行游戏**　安装 Java 17 或更高版本，完整解压 `zuul-1.0.0-desktop.zip` 到可写目录。进入同名文件夹，Windows 双击 `play.cmd` 打开单人菜单，其他系统运行 `java -jar zuul-1.0.0.jar --solo`。想体验文字版可双击 `console.cmd`。从首发包升级前，请先退出游戏，按[存档与升级](docs/testing/CANDIDATE.md#存档与升级)备份并复制 `data`。
 
@@ -102,55 +115,13 @@ java -jar target/zuul-1.0.0.jar --desktop Lin 4242
 
 [背包与重量](docs/screenshots/V28-inventory.png) · [仓库门禁](docs/screenshots/V28-locked.jpg) · [随机传送](docs/screenshots/V28-portal.jpg) · [返回路线](docs/screenshots/V28-route.png)
 
-## V28 桌面优化 · 12 月 21 日
+## 构建与测试
 
-夜景地图和十二处房间近景随位置、物品和供电状态更新。可关闭动效，保留门禁、道具与任务反馈。[任务 #74](https://github.com/bxy6666/world-of-zuul-1-template/issues/74) · [PR #75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75) · [分项提交](https://github.com/bxy6666/world-of-zuul-1-template/pull/75/commits) · [10 张 UML 和 1 张 ER 图](docs/design/uml/README.md)
-
-Windows JDK 17 本地通过 **258 项测试**，核心行覆盖率 96.43%、分支覆盖率 90.78%，业务行覆盖率 96.12%，含 Swing 的全项目行覆盖率 53.50%。六个 Windows 入口和首发存档续玩均已复验。[完整验收与线上检查状态](docs/testing/V28-DESKTOP.md)
-
-## 第七日正式发布
-
-12 月 20 日[首发包](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip)增加了命令用法查询、只读存档清单和启动参数校验。用 `help back` 查返回规则，`save list` 看槽位，`java -jar zuul-1.0.0.jar --version` 核对版本号。
-
-首发快照通过 255 项测试，验证了从 rc.3 存档继续通关。[首发数据与复验步骤](docs/testing/DAY07.md) · [当日截图](docs/screenshots/README.md#12-月-20-日--第七日插图) · [对照模板与当前设计](docs/design/FINAL.md)
-
-| 任务 | 源分支 | 分项提交 | PR | Merge | 主线 CI | 标签 |
-| --- | --- | --- | --- | --- | --- | --- |
-| [V28 首发](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) | [release/v28-final · e7c874f](https://github.com/bxy6666/world-of-zuul-1-template/tree/e7c874f900c11a3b33cdaa8bf0a2a4edaa386509) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/73/commits) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) | **[3459784](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784ad88606610df9356ccc216d837786a4a8)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50616121304) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
-| [V27 复查](https://github.com/bxy6666/world-of-zuul-1-template/issues/70) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [9 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/71/commits) | [#71](https://github.com/bxy6666/world-of-zuul-1-template/pull/71) | **[d98ea21](https://github.com/bxy6666/world-of-zuul-1-template/commit/d98ea21)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50613304167) | — |
-| [V27](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [release/v27-verification · 0bfd269](https://github.com/bxy6666/world-of-zuul-1-template/tree/0bfd2693195d684c6fe78c97d52932de7f33aaec) | [15 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/69/commits) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | **[7be2f7f](https://github.com/bxy6666/world-of-zuul-1-template/commit/7be2f7f)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50574450898) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
-| [V26](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) | [quality/v26-save-overview](https://github.com/bxy6666/world-of-zuul-1-template/tree/quality/v26-save-overview) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/67/commits) | [#67](https://github.com/bxy6666/world-of-zuul-1-template/pull/67) | [3e2aaee](https://github.com/bxy6666/world-of-zuul-1-template/commit/3e2aaeeaebef11602149dba947ab16beec7bbc89) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50571892695) | [v1.0.0-rc.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.2) |
-| [V25](https://github.com/bxy6666/world-of-zuul-1-template/issues/64) | [docs/v25-project-showcase](https://github.com/bxy6666/world-of-zuul-1-template/tree/docs/v25-project-showcase) | [5 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/65/commits) | [#65](https://github.com/bxy6666/world-of-zuul-1-template/pull/65) | [a6856f2](https://github.com/bxy6666/world-of-zuul-1-template/commit/a6856f21fc57046ec600c274959e3ffe9dccec1b) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50571123042) | [v1.0.0-rc.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.1) |
-
-## 第六日合并记录
-
-V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆盖率 90.21%，业务行覆盖率 95.87%，全项目行覆盖率 63.52%。桌面与控制台各用 28 步通关，探索 11/12。Windows 另验三个启动脚本。
-
-[复验命令与质量数据](docs/testing/DAY06.md) · [桌面操作对照图](docs/screenshots/README.md#12-月-19-日--第六日插图) · [合并与分项推送](docs/MERGES.md) · [缺陷记录](docs/psp/README.md#2026-12-19-开发记录)
-
-| 任务 | 源分支 | 分项提交 | PR | Merge | 主线 CI | 标签 |
-| --- | --- | --- | --- | --- | --- | --- |
-| [V24](https://github.com/bxy6666/world-of-zuul-1-template/issues/60) | [release/v24-candidate](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v24-candidate) | [10 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/63/commits) | [#63](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) | [72fab92](https://github.com/bxy6666/world-of-zuul-1-template/commit/72fab924a6569733f61013a90ea8d2ed00d3f404) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50453231187) | [v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0) |
-| [V23](https://github.com/bxy6666/world-of-zuul-1-template/issues/57) | [quality/v23-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/quality/v23-verification) | [7 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/59/commits) | [#59](https://github.com/bxy6666/world-of-zuul-1-template/pull/59) | [095effe](https://github.com/bxy6666/world-of-zuul-1-template/commit/095effef1756e295169119483ddb645a66db1cf9) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50451279873) | [v0.9.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0-dev.3) |
-| [V22](https://github.com/bxy6666/world-of-zuul-1-template/issues/54) | [test/v22-save-restart](https://github.com/bxy6666/world-of-zuul-1-template/tree/test/v22-save-restart) | [4 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/56/commits) | [#56](https://github.com/bxy6666/world-of-zuul-1-template/pull/56) | [64d7d1c](https://github.com/bxy6666/world-of-zuul-1-template/commit/64d7d1c0c73e3da750ea5d54d793fa7dd80049ce) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50448181501) | [v0.9.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0-dev.2) |
-| [V21](https://github.com/bxy6666/world-of-zuul-1-template/issues/51) | [test/v21-map-boundaries](https://github.com/bxy6666/world-of-zuul-1-template/tree/test/v21-map-boundaries) | [4 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/53/commits) | [#53](https://github.com/bxy6666/world-of-zuul-1-template/pull/53) | [408dbcc](https://github.com/bxy6666/world-of-zuul-1-template/commit/408dbcc340d660f2bc627623b86443cd5da032ff) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50446632999) | [v0.9.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0-dev.1) |
-
-## 第五日合并记录
-
-[全部分支合并与推送检查](docs/MERGES.md) · [查看 GitHub 已合并 PR](https://github.com/bxy6666/world-of-zuul-1-template/pulls?q=is%3Apr+is%3Amerged)
-
-点 **Merge** 一列的提交号，可以直接在 GitHub 核对两条父提交。点分项数量查看该分支每次提交的变更。
-
-| 任务 | 源分支 | 分项提交 | PR | Merge | 主线 CI | 标签 |
-| --- | --- | --- | --- | --- | --- | --- |
-| [V20](https://github.com/bxy6666/world-of-zuul-1-template/issues/47) | [feature/v20-solo-desktop](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v20-solo-desktop) | [10 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/48/commits) | [#48](https://github.com/bxy6666/world-of-zuul-1-template/pull/48) | [e6c3762](https://github.com/bxy6666/world-of-zuul-1-template/commit/e6c3762cd459b21ab167f8a1539e7ad744005ef5) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50207460914) | [v0.8.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0) |
-| [V19](https://github.com/bxy6666/world-of-zuul-1-template/issues/43) | [feature/v19-save-slots](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v19-save-slots) | [8 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/45/commits) | [#45](https://github.com/bxy6666/world-of-zuul-1-template/pull/45) | [0510466](https://github.com/bxy6666/world-of-zuul-1-template/commit/0510466904a2636c1254a6244bc502e3f785ede8) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50205470973) | [v0.8.0-dev.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0-dev.3) |
-| [V18](https://github.com/bxy6666/world-of-zuul-1-template/issues/41) | [feature/v18-return-route](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v18-return-route) | [4 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/42/commits) | [#42](https://github.com/bxy6666/world-of-zuul-1-template/pull/42) | [5146d06](https://github.com/bxy6666/world-of-zuul-1-template/commit/5146d06398e5aeb81ed3765e21dd6b3850a46185) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50204685962) | [v0.8.0-dev.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0-dev.2) |
-| [V17](https://github.com/bxy6666/world-of-zuul-1-template/issues/39) | [feature/v17-inventory](https://github.com/bxy6666/world-of-zuul-1-template/tree/feature/v17-inventory) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/40/commits) | [#40](https://github.com/bxy6666/world-of-zuul-1-template/pull/40) | [170f3e7](https://github.com/bxy6666/world-of-zuul-1-template/commit/170f3e7382a3c8647a88c3b70a0d84957ae5dd80) | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50204214403) | [v0.8.0-dev.1](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0-dev.1) |
+V28 桌面版在 Windows、JDK 17 下通过 **258 项 JUnit 测试**。核心逻辑行覆盖率 96.43%，分支覆盖率 90.78%。包含 Swing 绘制的全项目行覆盖率为 53.50%。[本地复验步骤与结果](docs/testing/V28-DESKTOP.md) · [覆盖范围说明](REPORT.md#sec-7-5)
 
 ## 版本演进
 
-[开发分支](https://github.com/bxy6666/world-of-zuul-1-template/branches/all) · [已合并 PR](https://github.com/bxy6666/world-of-zuul-1-template/pulls?q=is%3Apr+is%3Amerged) · [提交历史](https://github.com/bxy6666/world-of-zuul-1-template/commits/master/) · [构建与测试](https://github.com/bxy6666/world-of-zuul-1-template/actions) · [全部标签](https://github.com/bxy6666/world-of-zuul-1-template/tags)
+[七天开发计划](docs/DEVELOPMENT_PLAN.md) · [个人过程与缺陷记录](docs/psp/README.md) · [分支与合并提交](docs/MERGES.md) · [更新日志](CHANGELOG.md) · [全部标签](https://github.com/bxy6666/world-of-zuul-1-template/tags)
 
 | 里程碑 | 迭代 | 完成内容 | 阶段标签 | 代码变化 |
 | --- | --- | --- | --- | --- |
@@ -161,6 +132,8 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
 | [12 月 18 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/5?closed=1) | V17–V20 | 物品预览、路线回退、多存档与全鼠标通关 | [v0.8.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.5.0...v0.8.0) |
 | [12 月 19 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/6?closed=1) | V21–V24 | 边界回归、跨进程读档、质量检查与候选包 | [v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.8.0...v0.9.0) |
 | [12 月 20 日](https://github.com/bxy6666/world-of-zuul-1-template/milestone/7) | V25–V28 | 帮助查询、只读列档、UML 图集、验收与正式发布 | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) | [对比上版](https://github.com/bxy6666/world-of-zuul-1-template/compare/v0.9.0...v1.0.0) |
+
+12 月 21 日的[桌面优化](https://github.com/bxy6666/world-of-zuul-1-template/pull/75)和[实训报告](https://github.com/bxy6666/world-of-zuul-1-template/pull/77)继续使用 V28 分支。`v1.0.0` 标签固定在 12 月 20 日的[首发提交](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784)，[当前桌面版源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/7cda0fba4433d133f16163fbc17452267d3a3bb4)包含新的地图、近景和命令栏。
 
 <details>
 <summary>展开逐版记录，查看任务、合并请求和对应源码</summary>
@@ -198,41 +171,42 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
 
 </details>
 
-下方保留教师模板的任务原文。
+## 课程任务书
 
----
+<details>
+<summary>展开查看教师模板中的任务目的、要求与输出</summary>
 
-# 软件工程实训任务一：代码规范与标注
+### 软件工程实训任务一：代码规范与标注
 
-## 任务目的
+#### 任务目的
 * 理解软件代码规范的重要性
 * 理解代码变化对软件质量带来的影响
 * 掌握基于Git的个人代码版本维护方法
 * 掌握MarkDown文件编写方法
 
-## 任务内容
+#### 任务内容
 * 阅读、理解和标注样例代码
 * 分析和学习代码质量特征、设计方法和编程风格
 * 运用所学方法，对开源代码进行标注
 * 对样例工程进行简单功能扩充和维护
 
-## 任务要求
+#### 任务要求
 1. 阅读和描述样例工程
     * fork样例工程，并clone到本地仓库；
     * 在本地开发环境上运行样例工程，理解样例工程的代码逻辑；
     * 精读样例工程软件代码，描述代码结构及部件组成；
     * 以UML图描述样例工程的组成及结构图（类及类之间的关系）
         * 可结合markdown语法和mermaid插件绘制所需图形
-    
+
 2. 标注样例工程中的代码
     * 基于javadoc规范标注代码，对包、类、方法、代码片段、参数和语句等代码层次进行注释（可参考Game类的标注样例）；
     * 注释后的代码提交到本地代码库后，同步推送到远程代码仓库；
     * 可参考ESLint、github/super-linter等开发插件了解关于代码规范的相关知识；
-    
+
 3. 扩充和维护样例工程
     * 对样例代码中的功能设计进行分析，找出若干设计缺陷和改进点，并进行修正或扩充，并集成到工程代码中；
     * 可借助代码质量分析工具或代码规范检查工具对代码质量进行分析，发现潜在问题；
-    
+
     > 提示：样例工程的代码结构存在一些可以改进的功能点，可参考下列说明进行改进：
     >
     > 在Game类的processCommand()方法中，当用户输入的命令被辨认出来以后，有一系列的if语句用来分派程序到不同的地方去执行。从面向对象的设计原则来看，这种解决方案不太好，因为每当要加入一个新的命令时，就得在这一堆if语句中再加入一个if分支，最终会导致这个方法的代码膨胀得极其臃肿。如何改进程序中的这个设计，使得命令的处理更模块化，且新命令的加入能更轻松？请描述你的解决思路，并对你的解决方案进行实现和测试。
@@ -243,7 +217,7 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
     > 可供参考的结构优化或功能扩充项包括但不限于以下内容：
     >
     > 1. 扩展游戏，使得一个房间里可以存放任意数量的物件，每个物件可以有一个描述和一个重量值，玩家进入一个房间后，可以通过“look”命令查看当前房间的信息以及房间内的所有物品信息；
-    > 2. 在游戏中实现一个“back”命令，玩家输入该命令后会把玩家带回上一个房间； 
+    > 2. 在游戏中实现一个“back”命令，玩家输入该命令后会把玩家带回上一个房间；
     > 3. 在游戏中实现一个更高级的“back”命令，重复使用它就可以逐层回退几个房间，直到把玩家带回到游戏的起点；
     > 4. 在游戏中增加具有传输功能的房间，每当玩家进入这个房间，就会被随机地传输到另一个房间；
     > 5. 在游戏中新建一个独立的Player类用来表示玩家，并实现下列功能需求：
@@ -261,7 +235,9 @@ V24 的 224 项测试全部通过，核心逻辑行覆盖率 96.22%、分支覆�
     * 针对功能改进和扩充，在项目结构中编写单元测试用例，对代码执行单元测试；
 
 
-## 任务输出
+#### 任务输出
 1. 以UML图表示的样例工程软件结构；
 2. 在所有源代码文件中完成源代码标注和扩充，并通过git提交到代码库；；
 3. 每位同学在项目根目录下创建一个名称为REPORT.md的文件（与README.md文件同级），以markdown语法格式编写本实训任务的报告，主要包含样例工程的代码结构分析（可以用UML类图及文字进行说明），以及自己改进的功能实现说明；
+
+</details>
