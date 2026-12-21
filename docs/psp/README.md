@@ -54,7 +54,7 @@ V09 双端移动与服务器重启恢复实测通过。68 项自动化测试通�
 
 各行按相邻版本的 `git diff --shortstat` 统计 src 下的代码、资源与测试。测试数为该版本全套用例数。个人实际工时及修复时长待本人核实。
 
-V11 在本机 Java 17 启动打包产物时发现默认随机算法不可用。改用 java.util.Random 后，重启游戏仍能从传送落点依次退回酒吧和正门。V12 以两个桌面客户端核对位置，复验超重拒绝、全部丢弃和饼干消耗。[版本、Issue 和 PR](../../README.md#版本演进) · [操作截图](../screenshots/README.md)
+V11 在本机 Java 17 启动打包产物时发现默认随机算法不可用。改用 java.util.Random 后，重启游戏仍能从传送落点依次退回酒吧和正门。V12 以两个桌面客户端核对位置，复验超重拒绝、全部丢弃和饼干消耗。[版本、Issue 和 PR](../../CHANGELOG.md#版本演进) · [操作截图](../screenshots/README.md)
 
 ## 2026-12-17 开发记录
 
@@ -69,7 +69,7 @@ V11 在本机 Java 17 启动打包产物时发现默认随机算法不可用。�
 
 Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓库和活动中心取件。重启服务器后在配电室续玩，26 步通关。两进程控制台用例跳过了首次试修，读取手动存档后以 24 步通关。两条路线均访问 11 处地点，另有测试覆盖经过传送室的 12 处全探索路线。游戏内计时来自自动操作，不计入个人开发工时。
 
-[验收输入](../testing/night-before.txt) · [重启后输入](../testing/night-after.txt) · [操作截图](../screenshots/README.md) · [版本与合并记录](../../README.md#版本演进)
+[验收输入](../testing/night-before.txt) · [重启后输入](../testing/night-after.txt) · [操作截图](../screenshots/README.md) · [版本与合并记录](../../CHANGELOG.md#版本演进)
 
 ## 2026-12-18 开发记录
 
@@ -87,7 +87,7 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 | [#44](https://github.com/bxy6666/world-of-zuul-1-template/issues/44) | V19 桌面评审发现单槽异常被用作全局禁用条件 | [47cbf0a](https://github.com/bxy6666/world-of-zuul-1-template/commit/47cbf0a) 区分数据库不可用与单档损坏。令三号档引用无效房间，另两档仍可用，改为 16 号字并读回一号档成功。 |
 | [#46](https://github.com/bxy6666/world-of-zuul-1-template/issues/46) | V20 恢复验收发现缺少背包的新版进度被当作纯历史旧档 | [2a9f0ca](https://github.com/bxy6666/world-of-zuul-1-template/commit/2a9f0ca) 保留已有剧情和旅程的异常数据。先复现原断言失败，再核对拒绝恢复后原 JSON 逐字未变，纯历史档仍可升级。 |
 
-[双端操作与结果](../testing/DAY05.md) · [关键截图](../screenshots/README.md) · [版本和任务](../../README.md#版本演进)
+[双端操作与结果](../testing/DAY05.md) · [关键截图](../screenshots/README.md) · [版本和任务](../../CHANGELOG.md#版本演进)
 
 ## 2026-12-19 开发记录
 
