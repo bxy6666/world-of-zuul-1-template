@@ -5,16 +5,22 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.Window;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 /** 物品操作只发送命令，列表以引擎回传的实际结果为准。 */
@@ -76,9 +82,15 @@ final class InventoryDialog extends JDialog {
             actions.add(action);
         }
         NightControls.emphasize(move, true);
+        NightControls.command(clear, "drop all");
+        NightControls.command(recover, "recover …");
+        actions.setPreferredSize(new Dimension(0, 46));
         footer.add(actions);
         panel.add(footer, BorderLayout.SOUTH);
         setContentPane(panel);
+        NightControls.dismissible(this);
+        quickAction(ground, move);
+        quickAction(bag, use);
         ground.addListSelectionListener(event -> select(ground, bag));
         bag.addListSelectionListener(event -> select(bag, ground));
         move.addActionListener(event -> sendIfSelected(
@@ -93,6 +105,35 @@ final class InventoryDialog extends JDialog {
     }
 
     /**
+     * 地面列表双击或回车拾取，背包中只执行使用或食用。空白区域和无效选择不能提交命令。
+     *
+     * @param list 允许快捷操作的清单
+     * @param action 复用已有的拾取或使用按钮
+     */
+    private static void quickAction(JList<Item> list, JButton action) {
+        list.registerKeyboardAction(event -> {
+            if (!list.isSelectionEmpty()) {
+                action.doClick(0);
+            }
+        }, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), JComponent.WHEN_FOCUSED);
+        list.addMouseListener(new MouseAdapter() {
+            /**
+             * 列表会把空白区域映射到最近一行，因此还要判断实际行边界。
+             *
+             * @param event 物品列表的鼠标事件
+             */
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                int row = list.getSelectedIndex();
+                if (row >= 0 && event.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(event)
+                        && list.getCellBounds(row, row).contains(event.getPoint())) {
+                    action.doClick(0);
+                }
+            }
+        });
+    }
+
+    /**
      * 将清单与标题放在同一列。
      *
      * @param name 列名
@@ -102,8 +143,7 @@ final class InventoryDialog extends JDialog {
     private static JPanel column(String name, JList<Item> list) {
         JPanel panel = CampusWindow.transparent(new BorderLayout(0, 8));
         panel.add(caption(name, 15), BorderLayout.NORTH);
-        JScrollPane scroll = new JScrollPane(list);
-        scroll.setBorder(null);
+        JScrollPane scroll = NightControls.scroll(list);
         panel.add(scroll);
         return panel;
     }
@@ -121,7 +161,8 @@ final class InventoryDialog extends JDialog {
         list.setBackground(new Color(0x16283e));
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setCellRenderer((box, item, index, selected, focused) -> {
-            JLabel row = caption(item.description() + "     " + item.grams() + " g", 15);
+            JLabel row = caption(item.details(), 14);
+            row.setToolTipText(item.details());
             row.setBorder(new EmptyBorder(9, 12, 9, 8));
             row.setOpaque(true);
             row.setBackground(selected ? CampusWindow.CONTROL.brighter() : box.getBackground());
@@ -159,14 +200,19 @@ final class InventoryDialog extends JDialog {
      * @param frame 服务器或本地确认的状态
      */
     void refresh(GameSnapshot frame) {
-        items = frame.inventory();
-        title.setText(frame.roomTitle() + "     ·     背包  " + Inventory.weight(items.carried())
-                + " / " + items.capacity() + " g");
+        String reply = CampusWindow.feedback(frame.message());
+        feedback.setText(reply.startsWith("房间合计 ") ? "" : reply.lines().findFirst().orElse(""));
+        feedback.setToolTipText(reply);
+        InventoryView next = frame.inventory();
+        title.setText(frame.roomTitle() + "     ·     地面  " + Inventory.weight(next.ground())
+                + " g     ·     背包  " + Inventory.weight(next.carried()) + " / " + next.capacity() + " g");
+        if (next.equals(items)) {
+            return;
+        }
+        items = next;
         ground.setListData(items.ground().toArray(Item[]::new));
         bag.setListData(items.carried().toArray(Item[]::new));
         clearDetails();
-        feedback.setText(frame.message().lines().findFirst().orElse(""));
-        feedback.setToolTipText(frame.message());
         clear.setEnabled(!items.carried().isEmpty());
         recover.setEnabled(!items.misplaced().isEmpty());
     }
@@ -174,10 +220,12 @@ final class InventoryDialog extends JDialog {
     /** 取消选择或收到新快照后，恢复两列总览，防止按钮继续指向上一次选中的物品。 */
     private void clearDetails() {
         selection.setText("选择物品查看详情");
-        preview.setText((items.ground().isEmpty() ? "地面没有物品" : "地面合计 " + Inventory.weight(items.ground())
-                + " g") + "    ·    " + (items.carried().isEmpty() ? "背包为空" : "已携带 " + items.carried().size() + " 件"));
+        preview.setText("地面 " + items.ground().size() + " 件    ·    已携带 " + items.carried().size()
+                + " 件    ·    剩余负重 " + (items.capacity() - Inventory.weight(items.carried())) + " g");
         move.setText("拾取");
+        NightControls.command(move, "take …");
         use.setText("使用");
+        NightControls.command(use, "use …");
         move.setEnabled(false);
         use.setEnabled(false);
     }
@@ -205,6 +253,8 @@ final class InventoryDialog extends JDialog {
         selection.setText(item.details());
         preview.setText(items.describe(item, carried));
         move.setText(carried ? "放下" : "拾取");
+        NightControls.command(move, (carried ? "drop " : "take ") + item.name());
+        NightControls.command(use, action(item).isEmpty() ? "use …" : action(item));
         move.setEnabled(true);
         use.setText("cookie".equals(item.name()) ? "食用" : "使用");
         use.setEnabled(carried && !action(item).isEmpty());

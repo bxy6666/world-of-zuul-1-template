@@ -27,7 +27,7 @@ final class SceneActions extends JPanel {
     private transient GameSnapshot previous;
 
     /**
-     * 在侧栏中预留一行场景操作。
+     * 在底部操作栏中预留场景操作。
      *
      * @param send 接收英文命令的窗口回调
      */
@@ -71,6 +71,9 @@ final class SceneActions extends JPanel {
         }
         removeAll();
         populate(state);
+        if (getComponent(0) instanceof javax.swing.JButton button) {
+            button.setToolTipText(button.getText() + "  ·  E");
+        }
         if (!isEnabled()) {
             setEnabled(false);
         }
@@ -84,6 +87,13 @@ final class SceneActions extends JPanel {
                     SceneDialogs.ending(this, state.ending());
                 }
             });
+        }
+    }
+
+    /** 键盘与鼠标共用当前场景的第一项操作，场景切换后不保留旧按钮。 */
+    void activate() {
+        if (isEnabled() && getComponentCount() > 0 && getComponent(0) instanceof javax.swing.JButton button) {
+            button.doClick(0);
         }
     }
 
@@ -119,7 +129,9 @@ final class SceneActions extends JPanel {
                 if (done.contains(AUTHORIZED)) {
                     command("进入中央控制室", "go south");
                 } else {
-                    add(button("输入密码", true, () -> SceneDialogs.keypad(this, send)));
+                    var keypad = button("输入密码", true, () -> SceneDialogs.keypad(this, send));
+                    NightControls.command(keypad, "unlock …");
+                    add(keypad);
                 }
             }
             case "control" -> {
@@ -161,6 +173,8 @@ final class SceneActions extends JPanel {
      * @param line 与控制台等效的命令
      */
     private void command(String title, String line) {
-        add(button(title, getComponentCount() == 0, () -> send.accept(line)));
+        var control = button(title, getComponentCount() == 0, () -> send.accept(line));
+        NightControls.command(control, line);
+        add(control);
     }
 }

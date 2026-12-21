@@ -3,6 +3,7 @@ package cn.edu.whut.sept.zuul;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -14,9 +15,11 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 
 /** 夜间界面共用的颜色、文字、焦点描边与快捷键。 */
 final class NightControls {
@@ -112,6 +115,67 @@ final class NightControls {
         button.setBackground(primary ? GOLD : SLATE);
     }
 
+    /**
+     * 把实际命令放在按钮标题下方。标题保留为纯文本，便于键盘和辅助功能识别。
+     *
+     * @param button 可执行操作
+     * @param line 当前命令或带参数的用法
+     */
+    static void command(JButton button, String line) {
+        button.putClientProperty("zuul.command", line);
+        button.getAccessibleContext().setAccessibleDescription(line);
+        button.repaint();
+    }
+
+    /**
+     * 用窄滚动条给长输出和物品清单留出空间，保留滚轮和拖动操作。
+     *
+     * @param content 可滚动的文本或清单
+     * @return 与面板同色的视口
+     */
+    static JScrollPane scroll(JComponent content) {
+        JScrollPane scroll = new JScrollPane(content);
+        scroll.setBorder(null);
+        var bar = scroll.getVerticalScrollBar();
+        bar.setPreferredSize(new Dimension(8, 0));
+        bar.setUI(new BasicScrollBarUI() {
+            /** 用深色轨道衬托当前位置。 */
+            @Override
+            protected void configureScrollBarColors() {
+                trackColor = INK;
+                thumbColor = new Color(0x536f8c);
+                thumbDarkShadowColor = thumbColor;
+                thumbHighlightColor = thumbColor;
+                thumbLightShadowColor = thumbColor;
+            }
+
+            /**
+             * 移除占用小窗口高度的上翻箭头。
+             *
+             * @param direction 滚动方向
+             * @return 零尺寸占位按钮
+             */
+            @Override
+            protected JButton createDecreaseButton(int direction) {
+                JButton button = new JButton();
+                button.setPreferredSize(new Dimension(0, 0));
+                return button;
+            }
+
+            /**
+             * 下翻按钮采用相同的紧凑布局。
+             *
+             * @param direction 滚动方向
+             * @return 零尺寸占位按钮
+             */
+            @Override
+            protected JButton createIncreaseButton(int direction) {
+                return createDecreaseButton(direction);
+            }
+        });
+        return scroll;
+    }
+
     /** 在高分屏上按矢量轮廓绘制按钮，禁用状态不用系统的浅色浮雕文字。 */
     private static final class NightButtonUI extends BasicButtonUI {
         /**
@@ -145,10 +209,40 @@ final class NightControls {
                 g.setStroke(new BasicStroke(focus ? 1.6f : 1f));
                 int margin = focus ? 3 : 1;
                 g.drawRoundRect(margin, margin, w - 2 * margin - 1, h - 2 * margin - 1, 10, 10);
-                super.paint(g, component);
+                if (button.getClientProperty("zuul.command") instanceof String line && !line.isEmpty()) {
+                    caption(g, button, line, primary);
+                } else {
+                    super.paint(g, component);
+                }
             } finally {
                 g.dispose();
             }
+        }
+
+        /**
+         * 工具栏使用图标、中文和命令三行，罗盘及对话框使用后两行。
+         *
+         * @param g 按钮局部画笔
+         * @param button 操作按钮
+         * @param line 对应命令
+         * @param primary 是否采用金色底
+         */
+        private static void caption(Graphics2D g, AbstractButton button, String line, boolean primary) {
+            int x = button.getWidth() / 2;
+            int y = button.getHeight() / 2;
+            var icon = button.getIcon();
+            if (icon != null) {
+                icon.paintIcon(button, g, x - icon.getIconWidth() / 2, y - 30);
+                y += 11;
+            }
+            boolean enabled = button.isEnabled();
+            Color dim = new Color(0x8b9db5);
+            g.setFont(button.getFont());
+            g.setColor(enabled ? button.getForeground() : dim);
+            g.drawString(button.getText(), x - g.getFontMetrics().stringWidth(button.getText()) / 2, y - 1);
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 12));
+            g.setColor(enabled ? primary ? new Color(0x58422b) : MUTED : dim);
+            g.drawString(line, x - g.getFontMetrics().stringWidth(line) / 2, y + 14);
         }
 
         /**

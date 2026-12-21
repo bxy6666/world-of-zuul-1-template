@@ -6,6 +6,8 @@ import java.awt.BorderLayout;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.GridLayout;
+import java.awt.Window;
+import java.awt.event.KeyEvent;
 import java.util.function.Consumer;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -29,18 +31,36 @@ final class SceneDialogs {
      * @return 仅明确点击确认时返回 true
      */
     static boolean confirmReset(JComponent source) {
-        JDialog dialog = modal(source, "校园迷踪 · 新游戏");
+        return confirm(SwingUtilities.getWindowAncestor(source), "校园迷踪 · 新游戏",
+                "从校园正门重新开始？", "当前自动存档将被覆盖，手动存档会保留。", "确认新游戏");
+    }
+
+    /**
+     * 覆盖进度或放下背包前先说明后果，回车和 Esc 默认取消。
+     *
+     * @param owner 操作所在的实际窗口
+     * @param title 窗口标题
+     * @param question 待确认的动作
+     * @param detail 对进度或物品的影响
+     * @param accept 确认按钮上的动词
+     * @return 玩家是否明确接受
+     */
+    static boolean confirm(Window owner, String title, String question, String detail, String accept) {
+        JDialog dialog = new JDialog(owner, title, Dialog.ModalityType.DOCUMENT_MODAL);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         JPanel sheet = new JPanel(new BorderLayout(0, 16));
         sheet.setBackground(INK);
         sheet.setBorder(new EmptyBorder(26, 28, 26, 28));
-        sheet.add(label("从校园正门重新开始？", 22, TEXT), BorderLayout.NORTH);
-        sheet.add(label("当前自动存档将被覆盖，手动存档会保留。", 16, MUTED), BorderLayout.CENTER);
+        sheet.add(label(question, 22, TEXT), BorderLayout.NORTH);
+        sheet.add(label(detail, 16, MUTED), BorderLayout.CENTER);
         JPanel choices = new JPanel(new GridLayout(1, 2, 6, 0));
         choices.setPreferredSize(new Dimension(320, 42));
         choices.setOpaque(false);
-        choices.add(button("取消", false, dialog::dispose));
+        JButton cancel = button("取消", false, dialog::dispose);
+        choices.add(cancel);
+        dialog.getRootPane().setDefaultButton(cancel);
         // 只有确认按钮能写入标记。关闭标题栏或取消都保持旧档不变。
-        JButton confirm = button("确认新游戏", true, () -> {
+        JButton confirm = button(accept, true, () -> {
             dialog.getRootPane().putClientProperty("confirmed", Boolean.TRUE);
             dialog.dispose();
         });
@@ -78,7 +98,7 @@ final class SceneDialogs {
         pad.setPreferredSize(new Dimension(288, 202));
         pad.setOpaque(false);
         for (String key : new String[] {"1", "2", "3", "4", "5", "6", "7", "8", "9", "清空", "0", "退格"}) {
-            pad.add(button(key, false, () -> {
+            JButton entry = button(key, false, () -> {
                 switch (key) {
                     case "清空" -> code.setLength(0);
                     case "退格" -> code.setLength(Math.max(0, code.length() - 1));
@@ -90,8 +110,17 @@ final class SceneDialogs {
                 }
                 digits.setText(String.join("   ", (code + "—".repeat(4 - code.length())).split("")));
                 confirm.setEnabled(code.length() == 4);
-            }));
+            });
+            pad.add(entry);
+            if (key.length() == 1) {
+                int digit = key.charAt(0) - '0';
+                shortcut(panel, KeyEvent.VK_0 + digit, entry);
+                shortcut(panel, KeyEvent.VK_NUMPAD0 + digit, entry);
+            } else {
+                shortcut(panel, key.equals("退格") ? KeyEvent.VK_BACK_SPACE : KeyEvent.VK_DELETE, entry);
+            }
         }
+        dialog.getRootPane().setDefaultButton(confirm);
         panel.add(pad, BorderLayout.CENTER);
         JPanel actions = new JPanel(new GridLayout(1, 2, 6, 0));
         actions.setPreferredSize(new Dimension(288, 40));
@@ -143,6 +172,7 @@ final class SceneDialogs {
      * @param panel 其完整内容
      */
     private static void present(JDialog dialog, JPanel panel) {
+        dismissible(dialog);
         dialog.setContentPane(panel);
         dialog.pack();
         dialog.setResizable(false);
