@@ -4,7 +4,7 @@
 
 ## V28 正式版
 
-[游戏包与校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) · [首发操作手册](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0/docs/testing/CANDIDATE.md) · [PR #73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) · [更新日志](../../CHANGELOG.md)
+[首发包](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip) · [校验文件](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip.sha256) · [首发操作手册](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0/docs/testing/CANDIDATE.md) · [PR #73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) · [首发更新日志](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0/CHANGELOG.md)
 
 2026 年 12 月 20 日在 Windows、JDK 17 下复验。下表是正式版本地构建的数据。前一轮候选版的结果单独列在后面。
 
@@ -55,19 +55,19 @@ Get-Content target/zuul-1.0.0-rc.3-candidate.zip.sha256
 git status --short
 ```
 
-核对同一次打包输出的两份摘要。生成时间和构建环境会影响归档字节，本机和 GitHub 各自验证。解压到带中文和空格的路径，再按[候选版操作说明](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/docs/testing/CANDIDATE.md)试用三个入口。图纸单独按[制图说明](../design/uml/README.md)重建。
+核对同一次打包输出的两份摘要。生成时间和构建环境会影响归档字节，本机和 GitHub 各自验证。解压到带中文和空格的路径，再按[候选版操作说明](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/docs/testing/CANDIDATE.md)试用三个入口。图纸单独按[当时的制图说明](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/docs/design/uml/README.md)重建。
 
 ## 实际结果
 
 | 检查项 | 结果 | 复核入口 |
 | --- | --- | --- |
-| V25 主题帮助 | 227 项全套通过。按命令名查看用法，查询不会触发对应动作 | [HelpTopicTest](../../src/test/java/cn/edu/whut/sept/zuul/HelpTopicTest.java) |
-| V26 槽位清单 | 233 项全套通过。跨进程列出自动档与三个手动档，损坏槽位不被覆盖 | [SaveListTest](../../src/test/java/cn/edu/whut/sept/zuul/SaveListTest.java) |
-| V27 启动 | 全套 253 项，失败、错误、跳过均为 0。启动参数、引擎与本机服务器专项共 36 项，已计入全套 | [LaunchArgumentsTest](../../src/test/java/cn/edu/whut/sept/zuul/LaunchArgumentsTest.java) |
-| 静态检查 | Checkstyle 0 违规，SpotBugs 0 项，严格 Javadoc 通过 | [构建脚本](../../scripts/verify.ps1) |
-| 桌面 | 丢弃取消、最小窗口 750×620、18 号字、读库异常重试、门禁和错码反馈、保存与重启、首次结算及重置均通过 | [Swing 探针](../../scripts/desktop/SoloProbe.java) |
-| 解压启动 | 控制台正常退出。单人脚本启动一窗，演示脚本启动两窗，均正常关闭。ZIP 只含 JAR、三个脚本与说明 | [打包脚本](../../scripts/candidate.py) |
-| 本机通信 | 两个连接广播位置，各自保存个人进度。联机验证仅覆盖回环地址上的原型 | [GameServerTest](../../src/test/java/cn/edu/whut/sept/zuul/GameServerTest.java) |
+| V25 主题帮助 | 227 项全套通过。按命令名查看用法，查询不会触发对应动作 | [HelpTopicTest](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/src/test/java/cn/edu/whut/sept/zuul/HelpTopicTest.java) |
+| V26 槽位清单 | 233 项全套通过。跨进程列出自动档与三个手动档，损坏槽位不被覆盖 | [SaveListTest](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/src/test/java/cn/edu/whut/sept/zuul/SaveListTest.java) |
+| V27 启动 | 全套 253 项，失败、错误、跳过均为 0。启动参数、引擎与本机服务器专项共 36 项，已计入全套 | [LaunchArgumentsTest](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/src/test/java/cn/edu/whut/sept/zuul/LaunchArgumentsTest.java) |
+| 静态检查 | Checkstyle 0 违规，SpotBugs 0 项，严格 Javadoc 通过 | [构建脚本](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/scripts/verify.ps1) |
+| 桌面 | 丢弃取消、最小窗口 750×620、18 号字、读库异常重试、门禁和错码反馈、保存与重启、首次结算及重置均通过 | [Swing 探针](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/scripts/desktop/SoloProbe.java) |
+| 解压启动 | 控制台正常退出。单人脚本启动一窗，演示脚本启动两窗，均正常关闭。ZIP 只含 JAR、三个脚本与说明 | [打包脚本](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/scripts/candidate.py) |
+| 本机通信 | 两个连接广播位置，各自保存个人进度。联机验证仅覆盖回环地址上的原型 | [GameServerTest](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/src/test/java/cn/edu/whut/sept/zuul/GameServerTest.java) |
 
 ### 一条能够区分自动档和手动档的路线
 
@@ -81,6 +81,6 @@ git status --short
 | 业务代码 | 985/1025，96.10% | 541/603，89.72% |
 | 全项目 | 1742/2703，64.45% | 893/1278，69.87% |
 
-[覆盖率脚本](../../scripts/coverage.py)对核心行、核心分支和业务行分别要求 90%、80% 和 80%。全项目含图形界面和启动代码。独立 JVM 与桌面探针的操作未合并到这次 Surefire 采样，另保留日志和原图。可在 `target/site/jacoco/index.html` 下钻到类和方法。
+[覆盖率脚本](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0-rc.3/scripts/coverage.py)对核心行、核心分支和业务行分别要求 90%、80% 和 80%。全项目含图形界面和启动代码。独立 JVM 与桌面探针的操作未合并到这次 Surefire 采样，另保留日志和原图。可在 `target/site/jacoco/index.html` 下钻到类和方法。
 
 [三阶段图集](../design/uml/README.md) · [版本合并](../MERGES.md) · [过程记录](../psp/README.md)

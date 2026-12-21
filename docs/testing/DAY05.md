@@ -1,6 +1,6 @@
 # 单人桌面与进度恢复验收
 
-> 本页记录 V17–V20（v0.8.0）的实测结果。当前界面和下载包见[桌面优化验收](V28-DESKTOP.md)与[操作手册](CANDIDATE.md)。
+> 本页记录 V17–V20（[v0.8.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.8.0)）的实测结果。复现下文时请使用该标签下的源码。当前界面和下载包见[桌面优化验收](V28-DESKTOP.md)与[操作手册](CANDIDATE.md)。
 
 在项目根目录用 JDK 17 或更新版本构建。桌面验收需要可显示窗口的环境。脚本在 target 下创建独立数据库，失败时保留当次目录。再次运行 clean 前请先复制需要的截图。
 
@@ -30,6 +30,6 @@ Get-Content docs/testing/desktop-before.txt | java -jar target/zuul-0.8.0.jar --
 Get-Content docs/testing/desktop-after.txt  | java -jar target/zuul-0.8.0.jar --save Lin $db
 ```
 
-[前半段输入](desktop-before.txt) · [重启后输入](desktop-after.txt) · [桌面操作源码](../../scripts/desktop/SoloProbe.java) · [截图](../screenshots/README.md)
+[前半段输入](desktop-before.txt) · [重启后输入](desktop-after.txt) · [桌面操作源码](https://github.com/bxy6666/world-of-zuul-1-template/blob/v0.8.0/scripts/desktop/SoloProbe.java) · [截图](../screenshots/README.md)
 
 两端沿此路线均为 **28 步、11/12 个场景**，获得“点亮校园”“档案解谜者”“守夜人”。本路线绕开随机传送室。计时依实际执行速度变化。Day 4 的 night-before 和 night-after 走的是另一条路线，仍由 CI 独立回归。

@@ -1,10 +1,12 @@
 # v0.2.0 验证方法与结果
 
+> 以下命令使用 [v0.2.0 的源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0)和当时的 JAR 名称。运行当前版本请参考[游戏指南](CANDIDATE.md)。
+
 ## 复现环境
 
 Windows 使用 `./scripts/verify.ps1` 选择本机 JDK，执行 Maven Wrapper 的 clean verify 和包含私有成员的严格 Javadoc 检查。本机使用 JDK 25、编译目标 17，另用 Java 17 运行最终产物。GitHub Actions 使用 Temurin 17。所有示例从仓库根目录运行。
 
-[地图版本测试摘录](V07-results.txt) · [第二日 68 项测试摘录](V09-results.txt) · [测试源码](../../src/test/java/cn/edu/whut/sept/zuul)
+[地图版本测试摘录](V07-results.txt) · [第二日 68 项测试摘录](V09-results.txt) · [测试源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.2.0/src/test/java/cn/edu/whut/sept/zuul)
 
 | 测试组 | 数量 | 核心检查 |
 | --- | ---: | --- |
