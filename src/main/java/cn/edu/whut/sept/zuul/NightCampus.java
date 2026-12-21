@@ -4,141 +4,198 @@ import java.awt.Color;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
-import java.util.Random;
+import java.awt.event.HierarchyEvent;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import javax.imageio.ImageIO;
 import javax.swing.JPanel;
+import javax.swing.SwingWorker;
+import javax.swing.Timer;
 
-/** 开始画面的校园天际线。月色照亮钟楼，楼群的倒影落在湖面。 */
-final class NightCampus extends JPanel {
+/**
+ * 夜景画布。后台解码插画，事件线程只绘制已经就绪的画面。
+ * 缓存最近几张原画，缩放或重复返回同一地点时不重复读取资源。
+ */
+class NightCampus extends JPanel {
     /** Swing 序列化标识。 */
     private static final long serialVersionUID = 1L;
-    /** 钟楼与教学楼的背光面。 */
-    private static final Color SHADE = new Color(0x0c1b30);
+    /** 只在事件线程访问，按最近使用的顺序淘汰。 */
+    private static final Map<String, BufferedImage> RECENT = new LinkedHashMap<>(6, .75f, true);
+    /** 本次请求的插画名。 */
+    private String requested = "";
+    /** 当前画面。 */
+    private transient BufferedImage picture;
+    /** 计时起点，用经过时间计算位置，不依赖绘制帧数。 */
+    private final long epoch = System.nanoTime();
+    /** 玩家选择关闭动效时停止刷新。 */
+    private boolean motion = true;
+    /** 静态背景不需要每帧解码，只更新闪烁星光与近处萤火。 */
+    private final Timer clock = new Timer(42, event -> repaint());
 
-    /** 面板延展至整个窗口。 */
+    /** 在主菜单上显示湖畔钟楼。 */
     NightCampus() {
-        setBackground(SHADE);
+        this("cover");
     }
 
     /**
-     * 按窗口比例铺满夜景，重绘时用固定种子保持星空和灯光位置一致。
+     * 建立按可见性启停的夜景画布。
      *
-     * @param graphics Swing 提供的开始画面绘图上下文
+     * @param name 初始插画名
+     */
+    NightCampus(String name) {
+        setBackground(NightControls.INK);
+        addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
+                updateClock();
+            }
+        });
+        scene(name);
+    }
+
+    /**
+     * 读取随游戏发布的插画。
+     *
+     * @param name 资源名，不含扩展名
+     * @return 解码后的静态画面
+     * @throws IOException 资源缺失或格式错误
+     */
+    static BufferedImage load(String name) throws IOException {
+        try (var stream = NightCampus.class.getResourceAsStream("/night/" + name + ".jpg")) {
+            BufferedImage image = stream == null ? null : ImageIO.read(stream);
+            if (image == null) {
+                throw new IOException("无法读取场景 " + name);
+            }
+            return image;
+        }
+    }
+
+    /**
+     * 请求切换场景。异步结果只允许覆盖同名请求，防止快速移动后旧图抢回画面。
+     *
+     * @param name 当前地标对应的资源名
+     */
+    final void scene(String name) {
+        if (requested.equals(name)) {
+            return;
+        }
+        requested = name;
+        picture = RECENT.get(name);
+        repaint();
+        if (picture != null) {
+            return;
+        }
+        new SwingWorker<BufferedImage, Void>() {
+            /**
+             * 解码期间保留按键和鼠标的响应。
+             *
+             * @return 新场景
+             * @throws IOException 无法读取资源
+             */
+            @Override
+            protected BufferedImage doInBackground() throws IOException {
+                return load(name);
+            }
+
+            /** 先更新有限缓存，再检查当前窗口是否仍要显示此图。 */
+            @Override
+            protected void done() {
+                try {
+                    BufferedImage image = get();
+                    RECENT.put(name, image);
+                    if (RECENT.size() > 5) {
+                        RECENT.remove(RECENT.keySet().iterator().next());
+                    }
+                    if (requested.equals(name)) {
+                        picture = image;
+                        repaint();
+                    }
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException failure) {
+                    System.err.println(failure.getCause().getMessage());
+                }
+            }
+        }.execute();
+    }
+
+    /**
+     * 切换动效。静态模式仍会响应地图状态和窗口尺寸变化。
+     *
+     * @param enabled 是否开启动效
+     */
+    final void motion(boolean enabled) {
+        motion = enabled;
+        updateClock();
+        repaint();
+    }
+
+    /** 切到其他视图、窗口隐藏或销毁时释放定时任务。 */
+    private void updateClock() {
+        if (motion && isShowing()) {
+            clock.start();
+        } else {
+            clock.stop();
+        }
+    }
+
+    /**
+     * 铺满画布，保留主体的宽高比，插画与粒子使用同一坐标系。
+     *
+     * @param graphics Swing 画笔
      */
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
+        if (picture == null || getWidth() <= 0 || getHeight() <= 0) {
+            return;
+        }
         Graphics2D g = (Graphics2D) graphics.create();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            double scale = Math.max(getWidth() / 1000.0, getHeight() / 620.0);
-            g.translate((getWidth() - 1000 * scale) * .72, (getHeight() - 620 * scale) * .58);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            int width = picture.getWidth() / 2;
+            int height = picture.getHeight() / 2;
+            double scale = Math.max((double) getWidth() / width, (double) getHeight() / height);
+            g.translate((getWidth() - width * scale) * (requested.equals("cover") ? .74 : .5),
+                    (getHeight() - height * scale) * .49);
             g.scale(scale, scale);
-            Random stars = new Random(3142);
-            sky(g, stars);
-            skyline(g, stars);
-            lake(g, stars);
-            g.setPaint(new GradientPaint(0, 0, new Color(6, 16, 33, 251),
-                    630, 0, new Color(6, 16, 33, 0)));
-            g.fillRect(0, 0, 1000, 620);
+            g.drawImage(picture, 0, 0, width, height, null);
+            effects(g, motion ? (System.nanoTime() - epoch) / 1e9 : 0);
         } finally {
             g.dispose();
         }
     }
 
     /**
-     * 绘制满月、星空和远山。
+     * 星光、月影与萤火采用不同的周期，文字侧压暗夜空。
      *
-     * @param g 按设计尺寸缩放后的画笔
-     * @param random 固定种子的夜空采样
+     * @param g 插画坐标中的画笔
+     * @param seconds 动效时间，单位为秒
      */
-    private void sky(Graphics2D g, Random random) {
-        g.setPaint(new GradientPaint(0, 0, new Color(0x061630), 0, 436, new Color(0x6193ad)));
-        g.fillRect(0, 0, 1000, 450);
-        for (int i = 0; i < 370; i++) {
-            g.setColor(new Color(210, 236, 255, random.nextInt(185) + 40));
-            int size = 1 + random.nextInt(2);
-            g.fillOval(random.nextInt(1000), random.nextInt(330), size, size);
-        }
-        g.setPaint(new RadialGradientPaint(836, 125, 144, new float[] {0, .45f, 1},
-                new Color[] {new Color(250, 237, 203, 126), new Color(147, 208, 244, 52),
-                             new Color(147, 208, 244, 0)}));
-        g.fillOval(692, -19, 288, 288);
-        g.setColor(new Color(0xffeac2));
-        g.fillOval(797, 86, 78, 78);
-        for (int layer = 0; layer < 3; layer++) {
-            g.setColor(new Color(new int[] {0x406184, 0x2a4969, 0x183451}[layer]));
-            int h = 300 + layer * 49;
-            int previous = h;
-            for (int x = 0; x <= 1020; x += 24) {
-                int y = h + (int) (Math.sin(x * .016 + layer * 3) * 30) - random.nextInt(15);
-                g.fillPolygon(new int[] {x - 24, x, x, x - 24}, new int[] {previous, y, 451, 451}, 4);
-                previous = y;
+    void effects(Graphics2D g, double seconds) {
+        for (int i = 0; i < 55; i++) {
+            double phase = seconds * (1 + i % 5 * .09) + i * 12.5;
+            int x = 530 + i * 79 % 735;
+            int y = 32 + i * 43 % 242;
+            int alpha = (int) (108 + 100 * Math.sin(phase));
+            g.setColor(new Color(255, 247, 213, alpha));
+            g.fillOval(x, y, 3, 3);
+            int wave = (int) (9 * Math.cos(phase * .72));
+            g.fillRoundRect(1035 + i * 43 % 55 + wave, 565 + i * 13 % 190, 4 + i % 15, 2, 2, 2);
+            if (i < 22) {
+                int u = 493 + i * 37 % 725 + (int) (24 * Math.sin(phase * .45));
+                int v = 589 + i * 93 % 177 + (int) (18 * Math.cos(phase * .66));
+                g.setColor(new Color(255, 208, 112, alpha / 6));
+                g.fillOval(u - 6, v - 6, 12, 12);
+                g.setColor(new Color(255, 230, 147, alpha));
+                g.fillOval(u - 2, v - 2, 4, 4);
             }
         }
-    }
-
-    /**
-     * 绘制钟楼、教学楼和岸边林木。
-     *
-     * @param g 画笔
-     * @param random 窗户与树木分布
-     */
-    private void skyline(Graphics2D g, Random random) {
-        g.setColor(SHADE);
-        for (int x = 315; x < 1000; x += 78) {
-            int roof = 347 + random.nextInt(45);
-            g.fillRect(x, roof, 80, 450 - roof);
-            g.fillRect(x - 3, roof - 4, 86, 5);
-            for (int y = roof + 10; y < 430; y += 21) {
-                for (int j = 0; j < 4; j++) {
-                    g.setColor(random.nextInt(13) == 0 ? NightControls.GOLD : new Color(0x1e3955));
-                    g.fillRect(x + 8 + j * 17, y, 8, 13);
-                }
-            }
-            g.setColor(SHADE);
-        }
-        g.fillRect(641, 238, 86, 205);
-        g.fillRect(634, 230, 100, 12);
-        g.fillPolygon(new int[] {637, 684, 731}, new int[] {232, 171, 232}, 3);
-        g.fillRect(683, 146, 2, 52);
-        g.setColor(new Color(0x24405b));
-        g.fillRect(713, 242, 14, 160);
-        g.fillRect(644, 315, 67, 4);
-        for (int i = 0; i < 4; i++) {
-            g.fillRoundRect(651 + i * 14, 330, 8, 52, 8, 8);
-        }
-        g.setColor(NightControls.GOLD);
-        g.fillOval(681, 141, 6, 6);
-        g.fillOval(656, 255, 44, 44);
-        g.setColor(SHADE);
-        g.fillOval(676, 275, 5, 5);
-        g.drawLine(678, 277, 665, 268);
-        g.drawLine(678, 277, 682, 262);
-        g.setColor(new Color(0x061324));
-        for (int x = 0; x <= 1000; x += 8) {
-            int y = 353 + random.nextInt(66);
-            g.fillPolygon(new int[] {x - 14, x, x + 14}, new int[] {444, y, 444}, 3);
-        }
-        g.fillRect(0, 436, 1000, 14);
-    }
-
-    /**
-     * 用水平笔触表达湖面的月光和灯影。
-     *
-     * @param g 画笔
-     * @param random 波纹位置
-     */
-    private void lake(Graphics2D g, Random random) {
-        g.setPaint(new GradientPaint(0, 450, new Color(0x1c3d56), 0, 620, new Color(0x071324)));
-        g.fillRect(0, 450, 1000, 170);
-        for (int i = 0; i < 1250; i++) {
-            int x = random.nextInt(1000);
-            int y = random.nextInt(170);
-            boolean moon = Math.abs(x - 824) < 12 + y / 5;
-            g.setColor(moon ? new Color(255, 225, 169, 75) : new Color(110, 179, 216, 24));
-            g.fillRect(x, 450 + y, 3 + random.nextInt(31), 1 + random.nextInt(2));
-        }
+        g.setPaint(new GradientPaint(120, 0, new Color(5, 12, 32, 229), 735, 0, new Color(5, 12, 32, 0)));
+        g.fillRect(0, 0, 1300, 800);
     }
 }
