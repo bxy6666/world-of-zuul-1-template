@@ -34,6 +34,8 @@ final class CampusPanel extends NightCampus {
     private static final Color INK = new Color(8, 19, 37, 233);
     /** 传送室的紫色指引。 */
     private static final Color VIOLET = new Color(0xd9bfff);
+    /** 门禁受限的线路、锁和地名共用同一颜色。 */
+    private static final Color LOCKED = new Color(0xffab95);
 
     /**
      * 门口锚点，同时用于路线、文字和鼠标命中。
@@ -358,7 +360,9 @@ final class CampusPanel extends NightCampus {
         for (Site site : SITES) {
             mark(g, site, factor, seconds);
         }
-        legend(g, factor);
+        if (factor >= .39) {
+            legend(g, factor);
+        }
     }
 
     /**
@@ -371,22 +375,13 @@ final class CampusPanel extends NightCampus {
      */
     private void guide(Graphics2D g, CubicCurve2D curve, Site to, double seconds) {
         boolean locked = !PuzzleCommands.boundary(state.flags(), to.id).isEmpty();
-        Color color = locked ? new Color(0xff9d85) : to.id.equals("portal") ? VIOLET : hover == to ? GOLD : MINT;
+        Color color = locked ? LOCKED : to.id.equals("portal") ? VIOLET : hover == to ? GOLD : MINT;
         g.setColor(color);
         g.setStroke(new BasicStroke(hover == to ? 6 : 3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
                 1, new float[] {9, 9}, 0));
-        var segment = new java.awt.geom.Path2D.Double();
         int first = curve.getY1() - curve.getY2() > 140 ? 41 : 15;
         int last = curve.getY2() - curve.getY1() > 140 ? 59 : 85;
-        for (int i = first; i <= last; i++) {
-            Point2D p = point(curve, i / 100.0);
-            if (i == first) {
-                segment.moveTo(p.getX(), p.getY());
-            } else {
-                segment.lineTo(p.getX(), p.getY());
-            }
-        }
-        g.draw(segment);
+        g.draw(segment(curve, first / 100.0, last / 100.0));
         double progress = (first + (last - first) * (seconds * .58 % 1)) / 100;
         Point2D pos = point(curve, locked ? .5 : progress);
         int x = (int) pos.getX();
@@ -400,6 +395,38 @@ final class CampusPanel extends NightCampus {
             g.setColor(TEXT);
             g.fillOval(x - 5, y - 5, 10, 10);
         }
+    }
+
+    /**
+     * 由两端的位置和切线确定同一条贝塞尔曲线的中段，避免逐帧采样成折线。
+     *
+     * @param c 有向道路
+     * @param start 起始进度
+     * @param end 结束进度
+     * @return 精确截出的中段
+     */
+    private static CubicCurve2D segment(CubicCurve2D c, double start, double end) {
+        Point2D a = point(c, start);
+        Point2D b = point(c, end);
+        double dt = end - start;
+        Point2D u = tangent(c, start);
+        Point2D v = tangent(c, end);
+        return new CubicCurve2D.Double(a.getX(), a.getY(), a.getX() + u.getX() * dt, a.getY() + u.getY() * dt,
+                b.getX() - v.getX() * dt, b.getY() - v.getY() * dt, b.getX(), b.getY());
+    }
+
+    /**
+     * 三次曲线的导数除以三，直接作为子曲线的控制点偏移量。
+     *
+     * @param c 有向曲线
+     * @param t 零至一的进度
+     * @return 位置处的切向量
+     */
+    private static Point2D tangent(CubicCurve2D c, double t) {
+        double u = 1 - t;
+        return new Point2D.Double(u * u * (c.getCtrlX1() - c.getX1()) + 2 * u * t * (c.getCtrlX2() - c.getCtrlX1())
+                + t * t * (c.getX2() - c.getCtrlX2()), u * u * (c.getCtrlY1() - c.getY1())
+                + 2 * u * t * (c.getCtrlY2() - c.getCtrlY1()) + t * t * (c.getY2() - c.getCtrlY2()));
     }
 
     /**
@@ -449,6 +476,18 @@ final class CampusPanel extends NightCampus {
         boolean selected = hover == site && (direct || stepsAt(site) > 0);
         int x = site.x;
         int y = site.y;
+        if (factor < .39) {
+            if (here || direct || !companions(site).isEmpty()) {
+                int radius = here ? 32 : 17;
+                g.setColor(INK);
+                g.fillOval(x - radius - 6, y - radius - 6, 2 * radius + 12, 2 * radius + 12);
+                g.setColor(here ? GOLD : direct && !PuzzleCommands.boundary(state.flags(), site.id).isEmpty()
+                        ? LOCKED : MINT);
+                g.fillOval(x - radius, y - radius, 2 * radius, 2 * radius);
+            }
+            return;
+        }
+        Color link = direct && !PuzzleCommands.boundary(state.flags(), site.id).isEmpty() ? LOCKED : MINT;
         int size = Math.min(29, Math.max(20, (int) (12 / factor)));
         g.setFont(CampusWindow.font(size).deriveFont(Font.BOLD));
         var fm = g.getFontMetrics();
@@ -459,10 +498,10 @@ final class CampusPanel extends NightCampus {
         g.fillRoundRect(x - w / 2, top, w, h, 12, 12);
         if (direct || selected) {
             g.setStroke(new BasicStroke(selected ? 4 : 2));
-            g.setColor(selected ? GOLD : MINT);
+            g.setColor(selected ? GOLD : link);
             g.drawRoundRect(x - w / 2, top, w, h, 12, 12);
         }
-        g.setColor(here ? INK : selected ? GOLD : direct ? MINT : seen ? TEXT : MUTED);
+        g.setColor(here ? INK : selected ? GOLD : direct ? link : seen ? TEXT : MUTED);
         g.drawString(site.title, x - fm.stringWidth(site.title) / 2,
                 top + (h + fm.getAscent() - fm.getDescent()) / 2);
         if (here) {
@@ -510,16 +549,37 @@ final class CampusPanel extends NightCampus {
         g.fillRect(0, 795, WIDTH, 55);
         g.setFont(CampusWindow.font(Math.min(28, Math.max(18, (int) (12 / factor)))));
         int count = stepsAt(hover);
-        String line = "点击亮边建筑前往    ·    右键选择回程";
+        String line = "";
         if (!direction(hover).isEmpty()) {
             String reason = PuzzleCommands.boundary(state.flags(), hover.id);
-            line = !reason.isEmpty() ? reason : hover.id.equals("portal") ? "进入传送室，随机抵达校园其他地点"
-                    : "前往 " + hover.title + (count == 0 ? "" : "    ·    右键回退 " + count + " 步");
+            String action = "go " + direction(hover) + "   ·   ";
+            line = action + (!reason.isEmpty() ? reason : hover.id.equals("portal") ? "异常传送室 · 随机抵达"
+                    : hover.title + (count == 0 ? "" : "    ·    右键 back " + count));
         } else if (count > 0) {
-            line = "原路返回 " + count + " 步    ·    " + RouteDialog.summary(history, count);
+            line = "back " + count + "   ·   " + RouteDialog.summary(history, count);
         }
-        g.setColor(TEXT);
-        g.drawString(line, 26, 830);
+        if (line.isEmpty()) {
+            int x = 27;
+            for (var key : List.of(Map.entry("我的位置", GOLD), Map.entry("相邻出口", MINT),
+                    Map.entry("已探访", TEXT), Map.entry("未探访", MUTED))) {
+                g.setColor(key.getValue());
+                if (key.getValue() == MUTED) {
+                    g.setStroke(new BasicStroke(2));
+                    g.drawOval(x, 816, 13, 13);
+                } else {
+                    g.fillOval(x, 816, 13, 13);
+                }
+                g.drawString(key.getKey(), x + 24, 830);
+                x += 65 + g.getFontMetrics().stringWidth(key.getKey());
+            }
+        } else {
+            g.setColor(TEXT);
+            while (g.getFontMetrics().stringWidth(line) > 725 && g.getFont().getSize() > 16) {
+                g.setFont(g.getFont().deriveFont(g.getFont().getSize2D() - 1));
+            }
+            g.drawString(line, 26, 830);
+        }
+        g.setFont(CampusWindow.font(Math.min(28, Math.max(18, (int) (12 / factor)))));
         g.setColor(GOLD);
         String progress = "探索  " + (state == null ? 0 : state.visited().size()) + " / " + SITES.size();
         g.drawString(progress, 974 - g.getFontMetrics().stringWidth(progress), 830);

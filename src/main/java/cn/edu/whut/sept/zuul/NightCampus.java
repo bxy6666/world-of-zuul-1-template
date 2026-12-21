@@ -27,8 +27,12 @@ class NightCampus extends JPanel {
     private static final Map<String, BufferedImage> RECENT = new LinkedHashMap<>(6, .75f, true);
     /** 本次请求的插画名。 */
     private String requested = "";
-    /** 当前画面。 */
+    /** 已完成解码的画面，下一处地点加载期间用于衔接。 */
     private transient BufferedImage picture;
+    /** 与画面关联的地标。 */
+    private String displayed = "";
+    /** 按设备像素缓存底图，逐帧只更新引导线、灯光和粒子。 */
+    private transient BufferedImage backdrop;
     /** 计时起点，用经过时间计算位置，不依赖绘制帧数。 */
     private final long epoch = System.nanoTime();
     /** 玩家选择关闭动效时停止刷新。 */
@@ -83,9 +87,9 @@ class NightCampus extends JPanel {
             return;
         }
         requested = name;
-        picture = RECENT.get(name);
-        repaint();
-        if (picture != null) {
+        BufferedImage cached = RECENT.get(name);
+        if (cached != null) {
+            showPicture(name, cached);
             return;
         }
         new SwingWorker<BufferedImage, Void>() {
@@ -110,8 +114,7 @@ class NightCampus extends JPanel {
                         RECENT.remove(RECENT.keySet().iterator().next());
                     }
                     if (requested.equals(name)) {
-                        picture = image;
-                        repaint();
+                        showPicture(name, image);
                     }
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
@@ -123,12 +126,25 @@ class NightCampus extends JPanel {
     }
 
     /**
+     * 切换底图时丢弃上一处的缩放结果。
+     *
+     * @param name 本次完成解码的地标
+     * @param image 对应的原图
+     */
+    private void showPicture(String name, BufferedImage image) {
+        displayed = name;
+        picture = image;
+        backdrop = null;
+        repaint();
+    }
+
+    /**
      * 仅在当前资源已解码后允许保存插画截图。
      *
      * @return 是否已有画面
      */
     boolean ready() {
-        return picture != null;
+        return picture != null && requested.equals(displayed);
     }
 
     /**
@@ -185,12 +201,40 @@ class NightCampus extends JPanel {
                     (getHeight() - height * scale) * .5);
             g.scale(scale, scale);
             if (picture != null) {
-                g.drawImage(picture, 0, 0, width, height, null);
+                drawBackground(g, width, height);
             }
             effects(g, motion ? (System.nanoTime() - epoch) / 1e9 : 0);
         } finally {
             g.dispose();
         }
+    }
+
+    /**
+     * 静态底图只在场景或目标像素尺寸变化时缩放一次。
+     * 打印和超大窗口直接取原图，避免缓存巨大的中间图或降低截图清晰度。
+     *
+     * @param g 已变换到插画坐标的画笔
+     * @param width 插画逻辑宽度
+     * @param height 插画逻辑高度
+     */
+    private void drawBackground(Graphics2D g, int width, int height) {
+        int w = (int) Math.ceil(width * g.getTransform().getScaleX());
+        int h = (int) Math.ceil(height * g.getTransform().getScaleY());
+        if (isPaintingForPrint() || w >= picture.getWidth() || h >= picture.getHeight() || w < 1 || h < 1) {
+            g.drawImage(picture, 0, 0, width, height, null);
+            return;
+        }
+        if (backdrop == null || backdrop.getWidth() != w || backdrop.getHeight() != h) {
+            backdrop = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            Graphics2D buffer = backdrop.createGraphics();
+            try {
+                buffer.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                buffer.drawImage(picture, 0, 0, w, h, null);
+            } finally {
+                buffer.dispose();
+            }
+        }
+        g.drawImage(backdrop, 0, 0, width, height, null);
     }
 
     /**
