@@ -2,7 +2,6 @@ package cn.edu.whut.sept.zuul;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.Window;
@@ -76,8 +75,7 @@ final class InventoryDialog extends JDialog {
         for (JButton action : List.of(move, use, clear, recover, close)) {
             actions.add(action);
         }
-        move.setBackground(CampusWindow.AMBER);
-        move.setForeground(CampusWindow.PANEL);
+        NightControls.emphasize(move, true);
         footer.add(actions);
         panel.add(footer, BorderLayout.SOUTH);
         setContentPane(panel);
@@ -150,14 +148,8 @@ final class InventoryDialog extends JDialog {
      * @return 统一样式的控件
      */
     static JButton button(String text) {
-        JButton button = new JButton(text);
-        button.setFont(CampusWindow.font(15));
-        button.setBackground(CampusWindow.CONTROL);
-        button.setForeground(CampusWindow.TEXT);
-        button.setContentAreaFilled(false);
-        button.setOpaque(true);
+        JButton button = NightControls.button(text, false, null);
         button.setBorder(new EmptyBorder(9, 6, 9, 6));
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return button;
     }
 

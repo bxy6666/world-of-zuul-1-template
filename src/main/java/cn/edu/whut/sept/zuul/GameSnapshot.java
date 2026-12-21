@@ -1,5 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -11,6 +12,7 @@ import java.util.Set;
  * @param roomId 本人位置
  * @param roomTitle 当前位置的中文名称
  * @param directions 当前位置可用的出口
+ * @param exits 方向到紧邻地标的映射，传送室保留入口而不预先抽取落点
  * @param positions 当前在线玩家和位置
  * @param message 本次操作或同伴动态
  * @param visited 个人已探索场景
@@ -22,8 +24,8 @@ import java.util.Set;
  * @param finished 会话是否已结束
  */
 public record GameSnapshot(String player, String roomId, String roomTitle, List<String> directions,
-        Map<String, String> positions, String message, boolean finished, Set<String> visited, InventoryView inventory,
-        List<String> history, SaveView saves, Set<Story.Flag> flags, Score ending) {
+        Map<String, String> exits, Map<String, String> positions, String message, boolean finished,
+        Set<String> visited, InventoryView inventory, List<String> history, SaveView saves, Set<Story.Flag> flags, Score ending) {
     /**
      * 从引擎已确认的状态构造视图。
      *
@@ -37,10 +39,24 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
     static GameSnapshot from(Player player, Map<String, String> positions, String message,
             boolean finished, SaveView saves) {
         Room room = player.room();
-        return new GameSnapshot(player.name(), room.id(), room.title(), List.copyOf(room.directions()),
+        Map<String, String> paths = new LinkedHashMap<>();
+        for (String direction : room.directions()) {
+            paths.put(direction, room.getExit(direction).id());
+        }
+        return new GameSnapshot(player.name(), room.id(), room.title(), List.copyOf(paths.keySet()), paths,
                 positions, message, finished, player.journey().visited(), InventoryView.of(player),
                 player.history().stream().map(Room::id).toList(), saves, player.story().done(),
                 player.journey().ending());
+    }
+
+    /**
+     * 只从本次快照寻找可直达的方向，远处建筑不能直接生成移动命令。
+     *
+     * @param destination 玩家选择的地标
+     * @return 对应的方向词，无直接出口时为空串
+     */
+    String directionTo(String destination) {
+        return directions.stream().filter(dir -> destination.equals(exits.get(dir))).findFirst().orElse("");
     }
 
     /**
@@ -63,6 +79,7 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
      * @param roomId 房间标识
      * @param roomTitle 场景标题
      * @param directions 出口
+     * @param exits 方向及其相邻地点，旧版服务端缺少该字段
      * @param positions 在线位置
      * @param message 操作反馈
      * @param visited 已访问场景
@@ -75,6 +92,7 @@ public record GameSnapshot(String player, String roomId, String roomTitle, List<
      */
     public GameSnapshot {
         directions = List.copyOf(directions);
+        exits = exits == null ? Map.of() : Map.copyOf(exits);
         positions = Map.copyOf(positions);
         visited = Set.copyOf(visited);
         history = List.copyOf(history);

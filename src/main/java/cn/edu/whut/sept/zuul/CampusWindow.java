@@ -94,6 +94,7 @@ public final class CampusWindow extends JFrame {
                 CampusWindow.this.onClose.run();
             }
         });
+        map.walk(this::submit);
         add(map, BorderLayout.CENTER);
         add(controls(solo ? "进度自动保存到本机" : endpoint), BorderLayout.EAST);
         setActive(false);
