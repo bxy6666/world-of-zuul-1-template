@@ -2,17 +2,23 @@
 
 [主分支提交](https://github.com/bxy6666/world-of-zuul-1-template/commits/master/) · [所有合并请求](https://github.com/bxy6666/world-of-zuul-1-template/pulls?q=is%3Apr+is%3Amerged) · [分支](https://github.com/bxy6666/world-of-zuul-1-template/branches/all) · [验证记录](https://github.com/bxy6666/world-of-zuul-1-template/actions) · [版本标签](https://github.com/bxy6666/world-of-zuul-1-template/tags)
 
+## 12 月 21 日 · V28 桌面优化
+
+[任务 #74](https://github.com/bxy6666/world-of-zuul-1-template/issues/74) · [PR #75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75) · [分项提交](https://github.com/bxy6666/world-of-zuul-1-template/pull/75/commits) · [改动文件](https://github.com/bxy6666/world-of-zuul-1-template/pull/75/files) · [本地验收与线上状态](testing/V28-DESKTOP.md)
+
+本次继续使用 [release/v28-final](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v28-final)，目标为个人仓库的 `master`。核对合并时，从 PR 时间线打开合并提交，第一父应为 [3459784](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784)，第二父应为 PR 提交列表最后一项。首发 PR #73 在下表按当时的第二父固定，标签和首发测试数据保持原样。
+
 ## 怎样核对一次合并
 
 以 [V20 的任务 #47](https://github.com/bxy6666/world-of-zuul-1-template/issues/47) 为例，进入 [PR #48](https://github.com/bxy6666/world-of-zuul-1-template/pull/48) 可见 Merged，点 [Commits](https://github.com/bxy6666/world-of-zuul-1-template/pull/48/commits) 查看全部十次分项提交。打开 [e6c3762](https://github.com/bxy6666/world-of-zuul-1-template/commit/e6c3762cd459b21ab167f8a1539e7ad744005ef5)，页面的 **2 parents** 分别指向合并前的 master 和功能分支最后一次提交。该提交通过了 [Java 17 验证](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50207460914)，标签为 v0.8.0。
 
 ## V01–V28 与同期复查、流程调整的合并记录
 
-点版本编号打开任务，点分项数量查阅中间提交。父 1 是合并前的主线，父 2 是源分支最后一次提交。28 个版本各保留一条分支。V27 的候选版和复查共用同一分支，候选版快照由标签固定。5 条已合并的流程分支已清理，表中原分支名指向父 2 的代码快照。V01–V03 尚未启用 Actions。
+点版本编号打开任务，点分项数量查阅中间提交。父 1 是合并前的主线，父 2 是源分支最后一次提交。28 个版本各保留一条分支。V27 的候选版和复查、V28 的首发和优化分别共用同一分支，历史快照由标签和合并提交固定。5 条已合并的流程分支已清理，表中原分支名指向父 2 的代码快照。V01–V03 尚未启用 Actions。
 
 | 任务 | 源分支 | 分项 | PR | 父 1 | 父 2 | Merge | CI | 标签 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [V28](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) | [release/v28-final](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v28-final) | [逐项查看](https://github.com/bxy6666/world-of-zuul-1-template/pull/73/commits) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) | [d98ea21](https://github.com/bxy6666/world-of-zuul-1-template/commit/d98ea21) | [分支末次](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v28-final) | **[标签首条](https://github.com/bxy6666/world-of-zuul-1-template/commits/v1.0.0/)** | [主线构建](https://github.com/bxy6666/world-of-zuul-1-template/actions/workflows/java.yml?query=branch%3Amaster) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
+| [V28 首发](https://github.com/bxy6666/world-of-zuul-1-template/issues/72) | [release/v28-final](https://github.com/bxy6666/world-of-zuul-1-template/tree/e7c874f900c11a3b33cdaa8bf0a2a4edaa386509) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/73/commits) | [#73](https://github.com/bxy6666/world-of-zuul-1-template/pull/73) | [d98ea21](https://github.com/bxy6666/world-of-zuul-1-template/commit/d98ea21) | [e7c874f](https://github.com/bxy6666/world-of-zuul-1-template/commit/e7c874f900c11a3b33cdaa8bf0a2a4edaa386509) | **[3459784](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784ad88606610df9356ccc216d837786a4a8)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50616121304) | [v1.0.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) |
 | [V27 复查](https://github.com/bxy6666/world-of-zuul-1-template/issues/70) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [9 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/71/commits) | [#71](https://github.com/bxy6666/world-of-zuul-1-template/pull/71) | [7be2f7f](https://github.com/bxy6666/world-of-zuul-1-template/commit/7be2f7f) | [f10920e](https://github.com/bxy6666/world-of-zuul-1-template/commit/f10920e) | **[d98ea21](https://github.com/bxy6666/world-of-zuul-1-template/commit/d98ea21)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50613304167) | — |
 | [V27](https://github.com/bxy6666/world-of-zuul-1-template/issues/68) | [release/v27-verification](https://github.com/bxy6666/world-of-zuul-1-template/tree/release/v27-verification) | [逐项查看](https://github.com/bxy6666/world-of-zuul-1-template/pull/69/commits) | [#69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) | [3e2aaee](https://github.com/bxy6666/world-of-zuul-1-template/commit/3e2aaeeaebef11602149dba947ab16beec7bbc89) | [0bfd269](https://github.com/bxy6666/world-of-zuul-1-template/commit/0bfd269) | **[7be2f7f](https://github.com/bxy6666/world-of-zuul-1-template/commit/7be2f7f)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50574450898) | [v1.0.0-rc.3](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.3) |
 | [V26](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) | [quality/v26-save-overview](https://github.com/bxy6666/world-of-zuul-1-template/tree/quality/v26-save-overview) | [6 项](https://github.com/bxy6666/world-of-zuul-1-template/pull/67/commits) | [#67](https://github.com/bxy6666/world-of-zuul-1-template/pull/67) | [a6856f2](https://github.com/bxy6666/world-of-zuul-1-template/commit/a6856f21fc57046ec600c274959e3ffe9dccec1b) | [e2f7481](https://github.com/bxy6666/world-of-zuul-1-template/commit/e2f74815b206bdb304871d6397ce388dafbcbd94) | **[3e2aaee](https://github.com/bxy6666/world-of-zuul-1-template/commit/3e2aaeeaebef11602149dba947ab16beec7bbc89)** | [通过](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50571892695) | [v1.0.0-rc.2](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0-rc.2) |
@@ -49,7 +55,7 @@
 
 ## 第七日的推送与验证
 
-[复验说明](testing/DAY07.md) · [9 张 UML 与 ER 图](design/uml/README.md) · [四轮改进和标注](psp/README.md#2026-12-20-开发记录)
+[复验说明](testing/DAY07.md) · [当前图集 · 10 张 UML 和 1 张 ER 图](design/uml/README.md) · [四轮改进和标注](psp/README.md#2026-12-20-开发记录)
 
 下表按提交先后列出推送检查。索引本身的推送和合并后的主线结果可在 [PR #69](https://github.com/bxy6666/world-of-zuul-1-template/pull/69) 核对。V25–V27 为候选版，随后完成 [V27 复查](https://github.com/bxy6666/world-of-zuul-1-template/pull/71) 和 [V28 正式发布](https://github.com/bxy6666/world-of-zuul-1-template/pull/73)。
 
@@ -199,8 +205,8 @@ V24 的索引与代码在同一条分支合并。由 [PR #63](https://github.com
 ```powershell
 git fetch origin --tags
 git log --first-parent --merges --format="%h %p %s" 9c68839..origin/master
-git log --graph --decorate --oneline 9464427..v0.9.0
-git show --no-patch --format="%H %P %s" "v0.9.0^{}"
+git log --graph --decorate --oneline v1.0.0..origin/master
+git show --no-patch --format="%H %P %s" "v1.0.0^{}"
 ```
 
 V17–V20 的合并标题以版本名开头。从 PR #50 起，合并标题统一以 `Merge pull request` 开头。后续记录可以从顶部的主分支提交和所有合并请求查看。
