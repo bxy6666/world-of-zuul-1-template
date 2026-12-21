@@ -1,0 +1,193 @@
+World of Zuul  /  样例与扩展工程复查记录
+2026-12-21    Windows    Temurin 17.0.2    UTF-8
+以下为独立目录中的复查结果。路径省略本机前缀，构建日志只摘录相关行。
+所有版本使用 7cda0fb 的 pom.xml、Maven Wrapper 与 config/checkstyle.xml。
+模板按原文件字节放入 src/main/java，其余快照保留原有包目录。
+
+9c68839  9c688399fe804257567817fe9840b65fcbd81d23
+c9f8ede  c9f8ede22e667f4288d93580d2df7b9ed2bbb278
+f10aedf  f10aedfcaba692be8e42058d931c51c285119433
+cf99b8b  cf99b8b46961da545f3229a7c9929ad76af92cd3
+3459784  3459784ad88606610df9356ccc216d837786a4a8
+7cda0fb  7cda0fba4433d133f16163fbc17452267d3a3bb4
+
+1. 六个样例类和 V04 标注版
+按原始字节导出生产源码。第二组另含 package-info.java。
+mvnw.cmd -o -B -ntp checkstyle:check
+javadoc -quiet -private -Xdoclint:all -Werror -encoding UTF-8 -docencoding UTF-8 -charset UTF-8 -d api <java files>
+
+9c68839    Checkstyle 9.3    6 files
+CommandWords.java:5  ConstantNameCheck  Name 'validCommands' must match pattern '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$'.
+CommandWords.java:17  NeedBracesCheck  'if' construct must use '{}'s.
+Game.java:1  NewlineAtEndOfFileCheck  File does not end with a newline.
+[INFO] There are 3 errors reported by Checkstyle 9.3 with config/checkstyle.xml ruleset.
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check (default-cli) on project zuul: You have 3 Checkstyle violations. -> [Help 1]
+Javadoc warnings = 35
+Command.java:3: warning: no comment
+Command.java:5: warning: no comment
+Command.java:6: warning: no comment
+Command.java:8: warning: no comment
+Command.java:14: warning: no comment
+Command.java:19: warning: no comment
+Command.java:29: warning: no comment
+Command.java:24: warning: no comment
+CommandWords.java:3: warning: no comment
+CommandWords.java:5: warning: no comment
+CommandWords.java:9: warning: no comment
+CommandWords.java:14: warning: no comment
+CommandWords.java:23: warning: no comment
+Game.java:139: warning: no @param for command
+Game.java:165: warning: no @param for command
+Game.java:16: warning: no comment
+Game.java:19: warning: no comment
+Game.java:18: warning: no comment
+Main.java:3: warning: no comment
+Main.java:5: warning: no comment
+Parser.java:5: warning: no comment
+Parser.java:7: warning: no comment
+Parser.java:8: warning: no comment
+Parser.java:10: warning: no comment
+Parser.java:16: warning: no comment
+Parser.java:42: warning: no comment
+Room.java:6: warning: no comment
+Room.java:8: warning: no comment
+Room.java:9: warning: no comment
+Room.java:11: warning: no comment
+Room.java:42: warning: no comment
+Room.java:32: warning: no comment
+Room.java:27: warning: no comment
+Room.java:22: warning: no comment
+Room.java:17: warning: no comment
+error: warnings found and -Werror specified
+1 error
+35 warnings
+
+c9f8ede    Checkstyle 9.3    7 files
+[INFO] You have 0 Checkstyle violations.
+Javadoc warnings = 0
+
+2. 控制台输入的对照结果
+前两组运行 javac --release 17 编译的 Main，第三组运行打包后的 JAR。
+
+9c68839
+input: go south + EOF
+> You are in a computing lab.
+Exception in thread "main" java.util.NoSuchElementException: No line found
+	at cn.edu.whut.sept.zuul.Parser.getCommand(Parser.java:24)
+input: go east extra
+You are outside the main entrance of the university.
+> You are in a lecture theater.
+input: <blank>, jump, quit now, quit
+> I don't know what you mean...
+> I don't know what you mean...
+> Quit what?
+> Thank you for playing.  Good bye.
+
+c9f8ede
+input: go south + EOF
+> You are in a computing lab.
+Exception in thread "main" java.util.NoSuchElementException: No line found
+	at cn.edu.whut.sept.zuul.Parser.getCommand(Parser.java:27)
+input: go east extra
+You are outside the main entrance of the university.
+> You are in a lecture theater.
+input: <blank>, jump, quit now, quit
+> I don't know what you mean...
+> I don't know what you mean...
+> Quit what?
+> Thank you for playing.  Good bye.
+
+7cda0fb
+input: go south + EOF
+> You are in a computing lab.
+> Thank you for playing.  Good bye.
+input: go east extra
+You are outside the main entrance of the university.
+> Use: go <direction>
+> 校园正门
+You are outside the main entrance of the university.
+input: <blank>, jump, quit now, quit
+> I don't know what you mean...
+> I don't know what you mean...
+> Quit what?
+> Thank you for playing.  Good bye.
+
+3. V23 夜景随机数告警复查
+mvnw.cmd -o -B -ntp clean compile spotbugs:check
+effort = Max    threshold = High
+
+f10aedf
+[INFO] BugInstance size is 1
+[INFO] Error size is 0
+[ERROR] High: Random object created and used only once in cn.edu.whut.sept.zuul.CampusPanel.drawLandscape(Graphics2D, double) [cn.edu.whut.sept.zuul.CampusPanel] At CampusPanel.java:[line 324] DMI_RANDOM_USED_ONLY_ONCE
+[INFO] BUILD FAILURE
+
+cf99b8b
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] BUILD SUCCESS
+
+4. 首发与桌面优化在本次同环境下的回归
+mvnw.cmd -o -B -ntp clean verify
+python scripts/coverage.py（使用 7cda0fb 的脚本）
+
+3459784
+[INFO] Tests run: 255, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+[INFO] BugInstance size is 0
+[INFO] BUILD SUCCESS
+Core lines             730/757    96.43%  >= 90% PASS
+Core branches          443/488    90.78%  >= 80% PASS
+Business lines         985/1025   96.10%  >= 80% PASS
+Business branches      541/603    89.72%  informational
+Project lines         1742/2706   64.38%  informational
+Project branches       893/1283   69.60%  informational
+
+7cda0fb
+[INFO] Tests run: 258, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+[INFO] BugInstance size is 0
+[INFO] BUILD SUCCESS
+Core lines             730/757    96.43%  >= 90% PASS
+Core branches          443/488    90.78%  >= 80% PASS
+Business lines         991/1031   96.12%  >= 80% PASS
+Business branches      544/607    89.62%  informational
+Project lines         1576/2946   53.50%  informational
+Project branches       879/1507   58.33%  informational
+
+按 JaCoCo sourcefile 逐行统计，仅列出行数变化的文件。
+文件                     3459784 已执行/可执行    7cda0fb 已执行/可执行
+ActionIcon.java              -                    0/57
+CampusPanel.java             470/498              220/251
+CampusStage.java             -                    0/74
+CampusWindow.java            13/239               15/276
+CompassPad.java              -                    0/66
+GameSnapshot.java            16/16                22/22
+InventoryDialog.java         8/129                8/147
+NightCampus.java             0/78                 73/109
+NightControls.java           29/40                26/97
+RoomScene.java               -                    0/122
+RouteDialog.java             7/77                 7/71
+SceneActions.java            66/69                72/78
+SceneDialogs.java            0/74                 0/87
+SoloMenu.java                0/75                 0/78
+
+5. 临时副本中的负重条件对照实验
+从 7cda0fb 单独导出一份源码。只替换 InventoryCommands.take 拒绝拾取的条件。
+mvnw.cmd -B -ntp -o clean test -Dtest=InventoryBoundaryTest#eatingAtFullCapacityFreesTheCookieWeightBeforeTheNextPickup
+
+if (extra >= 0)
+org.opentest4j.AssertionFailedError: expected: <10000> but was: <0>
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+if (inventory.preview(item).after() >= inventory.capacity())
+org.opentest4j.AssertionFailedError: expected: <10000> but was: <9950>
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+if (extra > 0)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+两次有意改错均在临时目录中完成，恢复后与原源码逐字节相同。两次失败不计入正式缺陷和 258 项回归。
