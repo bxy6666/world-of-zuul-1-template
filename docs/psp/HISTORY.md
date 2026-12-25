@@ -1,8 +1,8 @@
-# 工程记录 · V01–V24
+# 工程记录 · 截至 v0.9.0 的 24 项更新
 
 从完整克隆的根目录执行 `python scripts/psp_history.py --through v0.9.0` 可复算下表。加 `--format csv --output target/psp.csv` 可导出数据。
 
-| 北京日期 | 版本 | 分项 | 合并（含流程） | src 增 / 删 | 估算分钟 | 全套通过 | 专项配对 | 日末主线 |
+| 北京日期 | 更新原编号 | 分项 | 合并（含流程与复查） | src 增 / 删 | 估算分钟 | 全套通过 | 专项配对 | 日末主线 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-12-14 | V01–V04 | 9 | 4（0） | 405 / 184 | 245 | 18 | — | [820aa29](https://github.com/bxy6666/world-of-zuul-1-template/commit/820aa29) |
 | 2026-12-15 | V05–V09 | 12 | 5（0） | 2962 / 355 | 310 | 68 | — | [00abafe](https://github.com/bxy6666/world-of-zuul-1-template/commit/00abafe) |
@@ -23,15 +23,15 @@ xychart-beta
 
 ## 统计口径
 
-- 范围为 `9c68839..v0.9.0`。按提交时间换算到北京时间，分项只统计发生文件变化的非合并提交。合并列括号内列出流程类合并，已包含在总数中。12 月 17、18 日的版本标签之后仍有流程调整，按当天最后一次主线提交截止。
-- 对每次主线变更与第一父提交执行 `git diff -M --numstat`，累计 src 下的生产代码、资源和测试。V03 原样迁移六个文件计零行。跨版本重复编辑会再次计入，文档和构建产物不计。全期净增 9306 行。
-- 估算与各版回归结果取自 v0.9.0 时的[版本记录](README.md)和[第二日表](DAY02.md)。[首日](DAY01.md)以 V03 的 18 项为依据，V04 测试源码未变并复跑全套。每日列出日末版本的套件数。本人净工时与修复时长缺少原始记录，未用提交间隔或运行时长推算。
+- 从模板 `9c68839` 统计到 v0.9.0 对应的合并提交 `72fab92`。按提交时间换算到北京时间，分项只统计发生文件变化的非合并提交。按原 PR 编号识别版内更新，按十个主版本标签核对阶段终点。合并列括号内是流程调整和复查，已计入总数。
+- 对每次主线变更与第一父提交执行 `git diff -M --numstat`，累计 src 下的生产代码、资源和测试。V03 原样迁移六个文件计零行。不同更新中重复编辑的行会分别计入，文档和构建产物不计。全期净增 9306 行。
+- 初始估算与回归结果取自首发快照的[过程记录](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0/docs/psp/README.md)和[第二日表](https://github.com/bxy6666/world-of-zuul-1-template/blob/v1.0.0/docs/psp/DAY02.md)。首日以 V03 的 18 项为依据，V04 测试源码未变并复跑全套。每日列出统计范围内最后一次全套测试的通过数。本人净工时与修复时长缺少原始记录，未用提交间隔或运行时长推算。
 
 ## 设计与标注专项
 
-V17 起逐版检查两个记录是否指向本版不同的生产 Java 源码提交。下表提供人工复核入口。早期版本未执行该项配对规则，表中以破折号表示。
+从原编号 V17 起，核对每项更新中的两条记录是否指向不同的生产 Java 源码提交。下表提供人工复核入口。早期更新未执行该项配对规则，表中以破折号表示。
 
-| 版本 | R07 设计改进 | R05 源码标注 |
+| 更新原编号 | R07 设计改进 | R05 源码标注 |
 | --- | --- | --- |
 | V17 | [a3d1dbb](https://github.com/bxy6666/world-of-zuul-1-template/commit/a3d1dbbfa8ebcfffe366976de00bf589f2ccf721) | [ab19f4f](https://github.com/bxy6666/world-of-zuul-1-template/commit/ab19f4fe1abbbaa0bd2914d9e31977b37854dff0) |
 | V18 | [e7ad9a6](https://github.com/bxy6666/world-of-zuul-1-template/commit/e7ad9a6b1a12c40c1d18ed8a489a8875b18cf019) | [1513bbd](https://github.com/bxy6666/world-of-zuul-1-template/commit/1513bbdbedca9f29abfdf6126c124fcaec0099b0) |

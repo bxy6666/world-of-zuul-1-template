@@ -1,10 +1,10 @@
 # 第六日验收 · v0.9.0 候选版
 
-> 本页记录 V21–V24（[v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0)）的实测结果。复现下文时请使用该标签下的源码。当前界面和下载包见[桌面优化验收](V28-DESKTOP.md)与[操作手册](CANDIDATE.md)。
+> 本页记录四项更新的实测结果（原编号 V21–V24）。复验请使用 [v0.9.0](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.9.0) 源码。当前界面和下载包见[桌面优化验收](V28-DESKTOP.md)与[操作手册](CANDIDATE.md)。
 
-2026 年 12 月 19 日的四轮回归从地图边界延伸到解压后的完整游戏。V24 的 31 个测试类共运行 **224 项**，失败、错误和跳过均为 0。下表列的是各版本的全套测试数，后一个版本会再次执行前一版的用例。
+2026 年 12 月 19 日的四轮回归从地图边界延伸到解压后的完整游戏。V24 的 31 个测试类共运行 **224 项**，失败、错误和跳过均为 0。下表列的是每轮回归的全套测试数，包含此前的用例。
 
-| 版本 | 通过 | 在哪里复查 | 复现与判定 |
+| 更新原编号 | 通过 | 在哪里复查 | 复现与判定 |
 | --- | ---: | --- | --- |
 | [V21](https://github.com/bxy6666/world-of-zuul-1-template/pull/53) | 205 | `PortalReachabilityTest`、`JourneyTest`、`InventoryBoundaryTest` | 只靠传送才能到达的落点应计入可达范围，反向孤岛仍被拒绝。三房间单向图走到尽头显示 2/3。满载、同名物品、食用饼干写入失败后重试分别验证。 |
 | [V22](https://github.com/bxy6666/world-of-zuul-1-template/pull/56) | 208 | `ConsoleRestartTest`、`GameServerTest` | 两个 JVM 先后读写带中文和空格的 SQLite 文件。在测试库中破坏二号档后，覆盖操作被拒绝，原位置、进度文本与时间戳不变，三号档可用。两条本机连接各有自己的物品，断线后以同名重连可恢复。 |

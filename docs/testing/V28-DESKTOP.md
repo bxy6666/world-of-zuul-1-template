@@ -1,4 +1,4 @@
-# V28 桌面优化验收
+# v1.0.0 桌面优化验收
 
 2026 年 12 月 21 日在 Windows 上使用 JDK 17 验证。开发基线为原版 [3459784](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784)，桌面改动见 [任务 #74](https://github.com/bxy6666/world-of-zuul-1-template/issues/74) 与 [PR #75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75)。[首发验收](DAY07.md) 保留 12 月 20 日标签快照的结果。
 
@@ -6,7 +6,7 @@
 
 | 内容 | 入口 |
 | --- | --- |
-| V28 桌面优化 | [zuul-1.0.0-desktop.zip](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip) · [SHA-256](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip.sha256) |
+| v1.0.0 桌面优化 | [zuul-1.0.0-desktop.zip](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip) · [SHA-256](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0-desktop.zip.sha256) |
 | 对应源码 | [PR #75 的提交](https://github.com/bxy6666/world-of-zuul-1-template/pull/75/commits) · [桌面设计](../design/FINAL.md#从地图操作到命令回显) · [操作手册](CANDIDATE.md) |
 | 12 月 20 日首发 | [v1.0.0 标签](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0) · [原包](https://github.com/bxy6666/world-of-zuul-1-template/releases/download/v1.0.0/zuul-1.0.0.zip) · [当时的主线构建](https://github.com/bxy6666/world-of-zuul-1-template/actions/runs/50616121304) |
 

@@ -1,14 +1,14 @@
 # 个人软件过程记录
 
-每个版本的任务估算在 Issue 中记录，PR 保留差异与验收结果。个人工时按实际开始、结束和中断计算，工具运行耗时单列，未记录的值不得按零统计。日期使用北京时间。
+各项更新的初始估算见 Issue，差异与验收结果见 PR。下表沿用开发时的原编号 V01–V28，所属主版本见[版本演进](../../CHANGELOG.md#版本演进)。日期使用北京时间。个人工时只依据实际记录计算，工具运行耗时单列。
 
-七日数据以 [v1.0.0 首发标签](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0)为界。12 月 21 日的[桌面优化](#2026-12-21-桌面优化)单列，仍属于 V28。复算时使用原始标签和 `release/v28-final` 的合并记录。整理后的 `master` 与各次交付的对应关系见[合并记录](../MERGES.md#主分支与交付快照)。
+七日数据以 [v1.0.0 首发标签](https://github.com/bxy6666/world-of-zuul-1-template/tree/v1.0.0)为界。12 月 21 日的[桌面优化](#2026-12-21-桌面优化)归入同一主版本并单列复验。复算时使用原始合并记录和十个主版本标签。`master` 与 `V10` 中各验收提交的对应关系见[合并记录](../MERGES.md#主分支与交付快照)。
 
-[报告第 3 章](../../REPORT.md#chapter-3)按原任务估算的两倍重估开发工作量。V01—V28 由 2 430 分钟调整为 4 860 分钟，桌面优化由 120 分钟调整为 240 分钟，合计 85 小时。下列历史表格保留各 Issue 的初始估算。整体实践投入周期回顾约为 10 天，逐次净工时未完整记录，详见[第 6.6 节](../../REPORT.md#sec-6-6)。
+[报告第 3 章](../../REPORT.md#chapter-3)按原任务估算的两倍重估开发工作量。首发前 28 项更新由 2 430 分钟调整为 4 860 分钟，桌面优化由 120 分钟调整为 240 分钟，合计 85 小时。下列历史表格保留各 Issue 的初始估算。整体实践投入周期回顾约为 10 天，逐次净工时未完整记录，详见[第 6.6 节](../../REPORT.md#sec-6-6)。
 
 ## 首日任务表
 
-| 版本 | 任务 | 估算（分钟） | 本人净工时 | 检查依据 |
+| 更新原编号 | 任务 | 估算（分钟） | 本人净工时 | 检查依据 |
 | --- | --- | ---: | --- | --- |
 | V01 | 初始化、实测和记录 | 45 | 待本人核实 | [运行记录](../testing/BASELINE.md) |
 | V02 | 结构与需求分析 | 65 | 待本人核实 | 核对原始 Java 源文件和图表 |
@@ -41,31 +41,31 @@ V09 双端移动与服务器重启恢复实测通过。68 项自动化测试通�
 
 - 耗时按“日期、版本、活动、开始、结束、中断分钟、净分钟”记录，估算偏差按（实际减估算）除以估算计算。
 - 缺陷按“版本、现象、复现、引入阶段、发现阶段、原因、修复、验证、实际处理时间”追踪。环境问题单列，避免混入产品缺陷密度。
-- 规模用 `git diff --numstat -M 前一标签 当前标签 -- src` 汇总，分别说明移动、新增和删除。代码行变化不等同于功能数量。
-- 每版自审检查是否满足任务、是否有回归测试或等效证据、注释是否匹配行为、是否误带隐私信息。个人复盘由本人结合具体决策补充。
+- 规模用 `git diff --numstat -M 前一验收提交 当前验收提交 -- src` 汇总，分别说明移动、新增和删除。代码行变化不等同于功能数量。
+- 每项更新自审检查是否满足任务、是否有回归测试或等效证据、注释是否匹配行为、是否误带隐私信息。个人复盘由本人结合具体决策补充。
 
 ## 2026-12-16 开发记录
 
-| 版本 | 对应检查点 | 预计分钟 | src 新增行 / 删除行 | 通过测试 | 代码提交 |
+| 更新原编号 | 对应检查点 | 预计分钟 | src 新增行 / 删除行 | 通过测试 | 代码提交 |
 | --- | --- | ---: | ---: | ---: | --- |
 | V10 | P09 | 45 | 238 / 9 | 78 | [34e29e3](https://github.com/bxy6666/world-of-zuul-1-template/commit/34e29e3) |
 | V11 | P10、P11 | 95 | 456 / 69 | 89 | [ef7f97a](https://github.com/bxy6666/world-of-zuul-1-template/commit/ef7f97a) |
 | V12 | P12 | 115 | 780 / 43 | 109 | [8745e03](https://github.com/bxy6666/world-of-zuul-1-template/commit/8745e03) |
 
-各行按相邻版本的 `git diff --shortstat` 统计 src 下的代码、资源与测试。测试数为该版本全套用例数。个人实际工时及修复时长待本人核实。
+各行按相邻验收提交的 `git diff --shortstat` 统计 src 下的代码、资源与测试。测试数为该次全套用例数。个人实际工时及修复时长待本人核实。
 
 V11 在本机 Java 17 启动打包产物时发现默认随机算法不可用。改用 java.util.Random 后，重启游戏仍能从传送落点依次退回酒吧和正门。V12 以两个桌面客户端核对位置，复验超重拒绝、全部丢弃和饼干消耗。[版本、Issue 和 PR](../../CHANGELOG.md#版本演进) · [操作截图](../screenshots/README.md)
 
 ## 2026-12-17 开发记录
 
-| 版本 | 检查点 | 预计分钟 | src 新增行 / 删除行 | 通过测试 | 代码提交 |
+| 更新原编号 | 检查点 | 预计分钟 | src 新增行 / 删除行 | 通过测试 | 代码提交 |
 | --- | --- | ---: | ---: | ---: | --- |
 | V13 | P13 | 85 | 627 / 169 | 112 | [7a2fbc2](https://github.com/bxy6666/world-of-zuul-1-template/commit/7a2fbc2) |
 | V14 | P14 | 75 | 285 / 12 | 118 | [55d432f](https://github.com/bxy6666/world-of-zuul-1-template/commit/55d432f) |
 | V15 | P15 | 110 | 381 / 4 | 128 | [ef0c7c0](https://github.com/bxy6666/world-of-zuul-1-template/commit/ef0c7c0) |
 | V16 | P16 | 100 | 494 / 32 | 138 | [ff2602b](https://github.com/bxy6666/world-of-zuul-1-template/commit/ff2602b) |
 
-规模按相邻版本的 `git diff --shortstat` 统计 src 下的生产代码、测试和资源。每行的测试数为该版本完整测试集。个人实际工时及修复时间待本人核实。
+规模按相邻验收提交的 `git diff --shortstat` 统计 src 下的生产代码、测试和资源。每行的测试数为该次完整测试集。个人实际工时及修复时间待本人核实。
 
 Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓库和活动中心取件。重启服务器后在配电室续玩，26 步通关。两进程控制台用例跳过了首次试修，读取手动存档后以 24 步通关。两条路线均访问 11 处地点，另有测试覆盖经过传送室的 12 处全探索路线。游戏内计时来自自动操作，不计入个人开发工时。
 
@@ -73,14 +73,14 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 
 ## 2026-12-18 开发记录
 
-| 版本 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | PR |
+| 更新原编号 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | PR |
 | --- | ---: | ---: | ---: | --- | --- | --- |
 | V17 / P17 | 100 | 503 / 49 | 143 | [a3d1dbb](https://github.com/bxy6666/world-of-zuul-1-template/commit/a3d1dbb) | [ab19f4f](https://github.com/bxy6666/world-of-zuul-1-template/commit/ab19f4f) | [#40](https://github.com/bxy6666/world-of-zuul-1-template/pull/40) |
 | V18 / P18 | 85 | 536 / 27 | 159 | [e7ad9a6](https://github.com/bxy6666/world-of-zuul-1-template/commit/e7ad9a6) | [1513bbd](https://github.com/bxy6666/world-of-zuul-1-template/commit/1513bbd) | [#42](https://github.com/bxy6666/world-of-zuul-1-template/pull/42) |
 | V19 / P19 | 125 | 947 / 86 | 183 | [a8f3d6f](https://github.com/bxy6666/world-of-zuul-1-template/commit/a8f3d6f) | [c79c1a5](https://github.com/bxy6666/world-of-zuul-1-template/commit/c79c1a5) | [#45](https://github.com/bxy6666/world-of-zuul-1-template/pull/45) |
 | V20 / P20 | 130 | 1086 / 17 | 194 | [b3eed3c](https://github.com/bxy6666/world-of-zuul-1-template/commit/b3eed3c) | [dd10db6](https://github.com/bxy6666/world-of-zuul-1-template/commit/dd10db6) | [#48](https://github.com/bxy6666/world-of-zuul-1-template/pull/48) |
 
-代码变化取各版本相对前一稳定点的 `git diff --shortstat`，范围为 src。四版均通过严格 Javadoc 检查。估算来自各版 Issue，个人实际投入与修复用时未记录。程序运行计时只反映自动化路线。
+代码变化取各项更新相对前一验收点的 `git diff --shortstat`，范围为 src。四项更新均通过严格 Javadoc 检查。估算来自各项 Issue，个人实际投入与修复用时未记录。程序运行计时只反映自动化路线。
 
 | 缺陷 | 发现阶段与原因 | 修复与复验 |
 | --- | --- | --- |
@@ -91,14 +91,14 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 
 ## 2026-12-19 开发记录
 
-| 版本 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | PR |
+| 更新原编号 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | PR |
 | --- | ---: | ---: | ---: | --- | --- | --- |
 | V21 / P21 | 85 | 267 / 37 | 205 | [e9d428f](https://github.com/bxy6666/world-of-zuul-1-template/commit/e9d428f) | [22eb668](https://github.com/bxy6666/world-of-zuul-1-template/commit/22eb668) | [#53](https://github.com/bxy6666/world-of-zuul-1-template/pull/53) |
 | V22 / P22 | 100 | 210 / 9 | 208 | [44cfecb](https://github.com/bxy6666/world-of-zuul-1-template/commit/44cfecb) | [17e693c](https://github.com/bxy6666/world-of-zuul-1-template/commit/17e693c) | [#56](https://github.com/bxy6666/world-of-zuul-1-template/pull/56) |
 | V23 / P23 | 130 | 125 / 21 | 211 | [cf99b8b](https://github.com/bxy6666/world-of-zuul-1-template/commit/cf99b8b) | [6bba945](https://github.com/bxy6666/world-of-zuul-1-template/commit/6bba945) | [#59](https://github.com/bxy6666/world-of-zuul-1-template/pull/59) |
 | V24 / P24 | 110 | 147 / 20 | 224 | [1cb32a9](https://github.com/bxy6666/world-of-zuul-1-template/commit/1cb32a9) | [b080877](https://github.com/bxy6666/world-of-zuul-1-template/commit/b080877) | [#63](https://github.com/bxy6666/world-of-zuul-1-template/pull/63) |
 
-四个任务的估算合计 425 分钟。个人实际投入及修复用时未记录，暂不计算工时偏差。规模取相邻验收点间的 `git diff --numstat`，仅计 src 下的生产代码、测试和资源。V21 的起点是 `9464427`。表内测试数为各版完整套件，较 V20 的 194 项净增 30 项。四版都通过严格 Javadoc 检查。
+四个任务的估算合计 425 分钟。个人实际投入及修复用时未记录，暂不计算工时偏差。规模取相邻验收点间的 `git diff --numstat`，仅计 src 下的生产代码、测试和资源。V21 的起点是 `9464427`。表内测试数为各次完整套件，较 V20 的 194 项净增 30 项。四项更新都通过严格 Javadoc 检查。
 
 | 记录 | 首次发现与原因 | 修改与回归结果 |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 
 ## 2026-12-20 开发记录
 
-| 版本 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | 任务 |
+| 更新原编号 / 检查点 | 预计分钟 | src 新增行 / 删除行 | 全套通过 | R07 设计改进 | R05 源码标注 | 任务 |
 | --- | ---: | ---: | ---: | --- | --- | --- |
 | V25 / P25 | 80 | 133 / 30 | 227 | [964c400](https://github.com/bxy6666/world-of-zuul-1-template/commit/964c400) | [5395c30](https://github.com/bxy6666/world-of-zuul-1-template/commit/5395c30) | [#64](https://github.com/bxy6666/world-of-zuul-1-template/issues/64) |
 | V26 / P26 | 90 | 162 / 9 | 233 | [27da648](https://github.com/bxy6666/world-of-zuul-1-template/commit/27da648) | [8051a39](https://github.com/bxy6666/world-of-zuul-1-template/commit/8051a39) | [#66](https://github.com/bxy6666/world-of-zuul-1-template/issues/66) |
@@ -131,14 +131,14 @@ Java 17 桌面验收在物资不足时先尝试了一次维修，随后返回仓
 
 ### 如何复算
 
-[前六日冻结数据与核查入口](HISTORY.md)以 v0.9.0 为界。在包含全部标签的完整克隆中执行以下命令，可核对七天的 28 个版本。需要复核候选版时，将终点替换为 `v1.0.0-rc.3`。
+[前六日数据](HISTORY.md)以 `v0.9.0` 为界。在完整克隆的 `master` 根目录运行当前脚本，按 PR 识别 28 项更新，再用十个附注标签核对主版本终点。`--through` 可指定任一主版本。原有参数 `v1.0.0-rc.2` 和 `v1.0.0-rc.3` 分别定位 PR #67 和 #69 的历史快照，无需保留同名标签。
 
 ```powershell
 python scripts/psp_history.py --through v1.0.0 --output target/psp-summary.md
 python scripts/psp_history.py --through v1.0.0 --format csv --output target/psp.csv
 ```
 
-V17 起每次核对 R07 与 R05 是否指向本次分支中不同的生产源码提交。脚本只检查引用、范围和改动路径，具体代码仍要查看链接中的差异。测试数取各日末次完整套件，不能逐版相加。
+从原 V17 起，每次核对 R07 与 R05 是否指向本次分支中不同的生产源码提交。脚本只检查引用、范围和改动路径，具体代码仍要查看链接中的差异。测试数取各日末次完整套件，不能将各次结果相加。
 
 ## 2026-12-21 桌面优化
 
@@ -146,7 +146,7 @@ V17 起每次核对 R07 与 R05 是否指向本次分支中不同的生产源码
 
 | 核对项 | 记录 |
 | --- | --- |
-| 版本与投入 | 沿用 V28 的 `release/v28-final`。任务估算 120 分钟，个人实际工时和中断时间未记录，无法计算估算偏差。 |
+| 版本与投入 | 并入 `v1.0.0`，原记录见 PR #75。任务估算 120 分钟，个人实际工时和中断时间未记录，无法计算估算偏差。 |
 | R07 设计优化 | [b60b855](https://github.com/bxy6666/world-of-zuul-1-template/commit/b60b855) 由快照提供相邻出口和门禁信息，地图、罗盘和文字命令共用移动规则。 |
 | R05 代码标注 | [acdfb4d](https://github.com/bxy6666/world-of-zuul-1-template/commit/acdfb4d) 说明原有命令入口、返回栈和桌面重绘的职责，核对参数和失败时的状态。 |
 | 规模 | 以首发合并 [3459784](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784) 为基线，生产 Java 增 1,890 行、删 1,061 行，JUnit 增 120 行、删 2 行。`src` 共增 2,010 行、删 1,063 行，另有 15 张 JPEG。独立桌面验收程序在 `scripts` 下，增 185 行、删 5 行。 |
@@ -154,7 +154,7 @@ V17 起每次核对 R07 与 R05 是否指向本次分支中不同的生产源码
 
 ### 复核办法
 
-首发标签对应 137 次非合并提交、34 次合并、28 个版本标签。复算上表时，用下列命令单独查看优化改动。第二个参数指向本轮最后一笔涉及 `src` 的提交，之后的文档与打包修改不改变这份统计。
+首发前有 137 次非合并提交、34 次合并，其中 28 次是版内更新，另外 6 次是流程调整和复查。复算上表时，用下列命令单独查看优化改动。第二个参数指向本轮最后一笔涉及 `src` 的提交，之后的文档与打包修改不改变这份统计。
 
 ```powershell
 git diff --shortstat 3459784 acdfb4d -- src

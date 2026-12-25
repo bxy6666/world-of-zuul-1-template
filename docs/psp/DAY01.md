@@ -1,8 +1,10 @@
 # 12 月 14 日 · 从原始程序到可重复验证的构建
 
+以下四项更新归入 [v0.1.0](../../CHANGELOG.md#版本演进)，表中沿用开发时的编号。
+
 ## 验收与规模
 
-| 迭代 | 评审或实测 | 源码变化 | 追踪 |
+| 更新原编号 | 评审或实测 | 源码变化 | 追踪 |
 | --- | --- | --- | --- |
 | V01 | 原始交互输入八条指令，验证有效和无效路径，进程正常退出 | 0 | [Issue 1](https://github.com/bxy6666/world-of-zuul-1-template/issues/1) · [PR 2](https://github.com/bxy6666/world-of-zuul-1-template/pull/2) |
 | V02 | 核对六个类、五个房间、八条出口和 28 个检查点，目检两张图 | 0 | [Issue 3](https://github.com/bxy6666/world-of-zuul-1-template/issues/3) · [PR 4](https://github.com/bxy6666/world-of-zuul-1-template/pull/4) |
