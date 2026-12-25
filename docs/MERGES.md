@@ -2,6 +2,25 @@
 
 [主分支提交](https://github.com/bxy6666/world-of-zuul-1-template/commits/master/) · [所有合并请求](https://github.com/bxy6666/world-of-zuul-1-template/pulls?q=is%3Apr+is%3Amerged) · [分支](https://github.com/bxy6666/world-of-zuul-1-template/branches/all) · [验证记录](https://github.com/bxy6666/world-of-zuul-1-template/actions) · [版本标签](https://github.com/bxy6666/world-of-zuul-1-template/tags)
 
+## 主分支与交付快照
+
+`master` 保留截至 V20 的全部历史，后续按任务归并。原始 PR、合并提交和 28 个版本标签可从 [release/v28-final 的提交历史](https://github.com/bxy6666/world-of-zuul-1-template/commits/release/v28-final/)查阅。下表每行的两个提交包含完全相同的文件，可用 `git diff` 对照。最后一轮报告修订同步更新了提交统计和复核命令。
+
+| 阶段 | 主分支对应提交 | 原始提交 |
+| --- | --- | --- |
+| V20 后续 | [9312e4a](https://github.com/bxy6666/world-of-zuul-1-template/commit/9312e4ab04d5d64b49f142c27a512f39ebc70369) | [9464427](https://github.com/bxy6666/world-of-zuul-1-template/commit/94644274c278a625ca960cbc41bfc5c5b71967da) |
+| V21 | [6bf6580](https://github.com/bxy6666/world-of-zuul-1-template/commit/6bf6580981b8f8c702b18ee28300d288cfe534f7) | [408dbcc](https://github.com/bxy6666/world-of-zuul-1-template/commit/408dbcc340d660f2bc627623b86443cd5da032ff) |
+| V22 | [4d402ca](https://github.com/bxy6666/world-of-zuul-1-template/commit/4d402ca1e2fc65755c0093a58fcd0be5bf59a978) | [64d7d1c](https://github.com/bxy6666/world-of-zuul-1-template/commit/64d7d1c0c73e3da750ea5d54d793fa7dd80049ce) |
+| V23 | [09f3c9c](https://github.com/bxy6666/world-of-zuul-1-template/commit/09f3c9c6aaade0016dc95ff69d724a33a938f986) | [095effe](https://github.com/bxy6666/world-of-zuul-1-template/commit/095effef1756e295169119483ddb645a66db1cf9) |
+| V24 | [349ea88](https://github.com/bxy6666/world-of-zuul-1-template/commit/349ea88f1b26799782d1ec52fad18df16fe5049a) | [72fab92](https://github.com/bxy6666/world-of-zuul-1-template/commit/72fab924a6569733f61013a90ea8d2ed00d3f404) |
+| V25 | [d4adb29](https://github.com/bxy6666/world-of-zuul-1-template/commit/d4adb29d1ac8aba9c65414053368443df0ce8ae8) | [a6856f2](https://github.com/bxy6666/world-of-zuul-1-template/commit/a6856f21fc57046ec600c274959e3ffe9dccec1b) |
+| V26 | [7f97f5b](https://github.com/bxy6666/world-of-zuul-1-template/commit/7f97f5b8dd0838b9547359f51d604d9fbdce2851) | [3e2aaee](https://github.com/bxy6666/world-of-zuul-1-template/commit/3e2aaeeaebef11602149dba947ab16beec7bbc89) |
+| V27 | [a863a3a](https://github.com/bxy6666/world-of-zuul-1-template/commit/a863a3a6e26b96da72a5f03594182bd44f14f842) | [7be2f7f](https://github.com/bxy6666/world-of-zuul-1-template/commit/7be2f7f0531246e8aee230eb16765d3e6e675cad) |
+| V27 复查 | [8070c1b](https://github.com/bxy6666/world-of-zuul-1-template/commit/8070c1bedfb0ff324391e4a18b6fafd5e5853d77) | [d98ea21](https://github.com/bxy6666/world-of-zuul-1-template/commit/d98ea213036dfac55f37e130f11b3b5eebff431b) |
+| V28 首发 | [47f3268](https://github.com/bxy6666/world-of-zuul-1-template/commit/47f326891edb0f78cee882b8cd65756dd7e169ee) | [3459784](https://github.com/bxy6666/world-of-zuul-1-template/commit/3459784ad88606610df9356ccc216d837786a4a8) |
+| V28 桌面优化 | [b73b5c1](https://github.com/bxy6666/world-of-zuul-1-template/commit/b73b5c10f32acaf6daa64a34da8dd34994bb6315) | [7cda0fb](https://github.com/bxy6666/world-of-zuul-1-template/commit/7cda0fba4433d133f16163fbc17452267d3a3bb4) |
+| 报告初稿 | [3dbee6b](https://github.com/bxy6666/world-of-zuul-1-template/commit/3dbee6b02bdf1335850bb2ea04b0e7c2e362f96f) | [62667e7](https://github.com/bxy6666/world-of-zuul-1-template/commit/62667e715cfb9f6be037ba5ce4550a52abfb1216) |
+
 ## 12 月 21 日 · V28 桌面优化
 
 [任务 #74](https://github.com/bxy6666/world-of-zuul-1-template/issues/74) · [PR #75](https://github.com/bxy6666/world-of-zuul-1-template/pull/75) · [分项提交](https://github.com/bxy6666/world-of-zuul-1-template/pull/75/commits) · [改动文件](https://github.com/bxy6666/world-of-zuul-1-template/pull/75/files) · [本地验收与线上状态](testing/V28-DESKTOP.md)
@@ -202,11 +221,14 @@ V24 的索引与代码在同一条分支合并。由 [PR #63](https://github.com
 
 ## 在完整仓库复查
 
+依次查看主分支提交总数、原始合并过程和首发后的改动。最后一条命令比较两份桌面优化快照，文件一致时没有差异输出。
+
 ```powershell
 git fetch origin --tags
-git log --first-parent --merges --format="%h %p %s" 9c68839..origin/master
-git log --graph --decorate --oneline v1.0.0..origin/master
-git show --no-patch --format="%H %P %s" "v1.0.0^{}"
+git rev-list --count origin/master
+git log --first-parent --merges --format="%h %p %s" 9c68839..origin/release/v28-final
+git log --graph --decorate --oneline v1.0.0..origin/release/v28-final
+git diff --exit-code 7cda0fb b73b5c1
 ```
 
-V17–V20 的合并标题以版本名开头。从 PR #50 起，合并标题统一以 `Merge pull request` 开头。后续记录可以从顶部的主分支提交和所有合并请求查看。
+V17–V20 的合并标题以版本名开头。从 PR #50 起，合并标题统一以 `Merge pull request` 开头。表中的分项数量、双亲提交和 CI 结果均对应原始 PR。
