@@ -29,7 +29,7 @@
 
 ## 从地图操作到命令回显
 
-![V28 桌面窗口、快照、地图和房间近景的关系](uml/current-desktop.svg)
+![v1.0.0 桌面窗口、快照、地图和房间近景的关系](uml/current-desktop.svg)
 
 [PlantUML 图源](uml/current-desktop.puml) · [场景与出口](MAP.md) · [命令回显实测](../screenshots/V28-commands.png)
 

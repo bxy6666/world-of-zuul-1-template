@@ -1,6 +1,6 @@
-# V03　迁移后的行为回归
+# v0.1.0 · 迁移后的行为回归
 
-> 以下命令使用 [v0.1.0-dev.3 的源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/v0.1.0-dev.3)和当时的 JAR 名称。运行当前版本请参考[游戏指南](CANDIDATE.md)。
+> 以下命令使用 [迁移提交 32d6070 的源码](https://github.com/bxy6666/world-of-zuul-1-template/tree/32d6070f1ebd4f1ec27829a870ece793473b8b17)和当时的 JAR 名称。运行当前版本请参考[游戏指南](CANDIDATE.md)。
 
 ## 运行方法
 
@@ -11,7 +11,7 @@
 java -jar target/zuul-0.1.0.jar
 ```
 
-交互启动后输入 `help`、`go south` 和 `quit`。要完整复验 V01，可用 `Get-Content docs/testing/original-input.txt | java -jar target/zuul-0.1.0.jar` 对比[原始输出](original-output.txt)。输出按行对比并忽略行末空白，出口顺序不属于 API 约定。
+交互启动后输入 `help`、`go south` 和 `quit`。要完整复验原版输入，可用 `Get-Content docs/testing/original-input.txt | java -jar target/zuul-0.1.0.jar` 对比[原始输出](original-output.txt)。输出按行对比并忽略行末空白，出口顺序不属于 API 约定。
 
 ## 首次实测
 

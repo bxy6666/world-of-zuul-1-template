@@ -49,9 +49,9 @@
 | `go south` → `go east` → `go west` → `go north` | 依次经过实验室、办公室、实验室，返回正门 | 双向出口与连续移动 |
 | `go` → `go north` → `go east` | 分别提示 `Go where?`、`There is no door!`，最后进入阶梯教室 | 错误后位置保持不变 |
 | 空白行、`jump` 或 `GO east` | 均提示无法识别并继续 | 首词区分大小写 |
-| `go east extra` | 忽略第三词，进入阶梯教室 | V06 起拒绝多余参数并保留原位置 |
+| `go east extra` | 忽略第三词，进入阶梯教室 | v0.2.0 起拒绝多余参数并保留原位置 |
 | `quit now` → `help` → `quit` | 首次提示 `Quit what?`，仍能查看帮助，最后正常退出 | 带参退出不会触发二次确认 |
-| 输入流结束且未输入 `quit` | `reader.nextLine()` 可能抛出 `NoSuchElementException` | V06 起正常退出，见 [ConsoleTest](../../src/test/java/cn/edu/whut/sept/zuul/ConsoleTest.java) |
+| 输入流结束且未输入 `quit` | `reader.nextLine()` 可能抛出 `NoSuchElementException` | v0.2.0 起正常退出，见 [ConsoleTest](../../src/test/java/cn/edu/whut/sept/zuul/ConsoleTest.java) |
 
 ## 5. 设计问题与取舍
 
@@ -65,16 +65,16 @@
 | 在枚举项中实现命令 | 可以集中词表和行为，新增命令会持续增加枚举体的职责。 |
 | 命令对象与统一注册表 | 每个命令可单独测试，帮助和执行共用一份定义。需要额外维护注册时的重名检查。 |
 
-**项目采用命令对象与统一注册表。** V05 把三个原有命令迁移为独立处理器。V06 将解析和执行交给 `GameEngine`，由控制台显示返回的 `CommandResult`。新增普通命令时，实现 [GameCommand](../../src/main/java/cn/edu/whut/sept/zuul/GameCommand.java) 并在 [CommandRegistry](../../src/main/java/cn/edu/whut/sept/zuul/CommandRegistry.java) 中注册一次即可。解析器、帮助列表和分派方法共用这份定义。
+**项目采用命令对象与统一注册表。** v0.2.0 把三个原有命令迁移为独立处理器。随后将解析和执行交给 `GameEngine`，由控制台显示返回的 `CommandResult`。新增普通命令时，实现 [GameCommand](../../src/main/java/cn/edu/whut/sept/zuul/GameCommand.java) 并在 [CommandRegistry](../../src/main/java/cn/edu/whut/sept/zuul/CommandRegistry.java) 中注册一次即可。解析器、帮助列表和分派方法共用这份定义。
 
-[CommandRegistryTest](../../src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java) 用 `echo` 验证注册后可识别、可执行且出现在帮助中，并检查重名注册不能覆盖 `quit`、未知命令不会改变位置。V10（P09）按同一路径接入 [look](../../src/main/java/cn/edu/whut/sept/zuul/LookCommand.java)，[房间查看测试](../../src/test/java/cn/edu/whut/sept/zuul/LookCommandTest.java)覆盖空房间和多件物品。需要访问存档或计时器的命令还要定义会话操作，详见[当前分派设计](FINAL.md#核心-uml-与命令扩展)。
+[CommandRegistryTest](../../src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java) 用 `echo` 验证注册后可识别、可执行且出现在帮助中，并检查重名注册不能覆盖 `quit`、未知命令不会改变位置。v0.3.0（P09）按同一路径接入 [look](../../src/main/java/cn/edu/whut/sept/zuul/LookCommand.java)，[房间查看测试](../../src/test/java/cn/edu/whut/sept/zuul/LookCommandTest.java)覆盖空房间和多件物品。需要访问存档或计时器的命令还要定义会话操作，详见[当前分派设计](FINAL.md#核心-uml-与命令扩展)。
 
 ### 其他改进点
 
 | 原版证据 | 影响 | 改进与验证 |
 | --- | --- | --- |
-| `Game` 同时构图、读命令、改位置并打印 | 图形界面和联机服务难以复用规则 | V06 分离引擎与输入输出，用相同输入比较客户端状态变化。 |
-| `Parser` 固定两个词且未检查输入流结束 | 多词参数被截断，脚本结束时可能异常退出 | V06 按命令校验参数并保留消息正文，覆盖空白、额外参数、输入流结束。 |
-| 地图硬编码在 `createRooms` | 扩图需改控制类，出口遗漏不易定位 | V07 加载地图配置并校验目标引用，P13 校验十二场景可达性。 |
+| `Game` 同时构图、读命令、改位置并打印 | 图形界面和联机服务难以复用规则 | v0.2.0 分离引擎与输入输出，用相同输入比较客户端状态变化。 |
+| `Parser` 固定两个词且未检查输入流结束 | 多词参数被截断，脚本结束时可能异常退出 | v0.2.0 按命令校验参数并保留消息正文，覆盖空白、额外参数、输入流结束。 |
+| 地图硬编码在 `createRooms` | 扩图需改控制类，出口遗漏不易定位 | v0.2.0 加载地图配置并校验目标引用，P13 校验十二场景可达性。 |
 | `Game.currentRoom` 只表示一个位置 | 共用一个世界时无法表达各玩家的独立移动 | P11 引入 `Player`，[双客户端测试](../../src/test/java/cn/edu/whut/sept/zuul/GameServerTest.java)验证甲移动后乙的位置保持不变。 |
-| `Game.java` 首段说明位于 `package` 前，退出注释描述了不存在的二次确认 | 生成类文档时可能缺少类说明，行为与文字不一致 | V04 让注释紧邻对应声明，核对生成文档和退出用例。 |
+| `Game.java` 首段说明位于 `package` 前，退出注释描述了不存在的二次确认 | 生成类文档时可能缺少类说明，行为与文字不一致 | v0.1.0 让注释紧邻对应声明，核对生成文档和退出用例。 |
