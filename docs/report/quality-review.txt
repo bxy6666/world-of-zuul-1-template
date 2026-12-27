@@ -227,3 +227,36 @@ Javadoc OK: target/apidocs/index.html
 CampusPanel.java 覆盖行数从 220/251 变为 216/251。
 第 515 至 516 行读取距到站时刻的时间，判断 seconds > 0 && age < 1。
 单独运行 scripts/verify-desktop.ps1 通过。跨进程按 desktop-before.txt 和 desktop-after.txt 输入，最终 28 步，探索 11/12，三项成就。
+
+7. 12 月 27 日样例重构与完整回归
+Windows    JDK 17.0.2    UTF-8    源码取自 dc77a6f，src 与 7cda0fb 相同。
+以下为两次独立构建的输出摘录，六类专项测试已计入完整回归。
+
+mvnw.cmd "-Dtest=CommandRegistryTest,HelpTopicTest,GameEngineTest,ConsoleTest,RoomTest,CampusMapTest" test
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+
+scripts/verify.ps1
+[INFO] Tests run: 258, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] BUILD SUCCESS
+Core lines             730/757    96.43%  >= 90% PASS
+Core branches          443/488    90.78%  >= 80% PASS
+Business lines         991/1031   96.12%  >= 80% PASS
+Business branches      544/607    89.62%  informational
+Project lines         1570/2946   53.29%  informational
+Project branches       878/1507   58.26%  informational
+Javadoc OK: target/apidocs/index.html
+
+与 12 月 25 日的 1572/2946、879/1507 那次复验按 JaCoCo 源文件和行号比对。
+GameServer.java 第 219 行的已覆盖分支由 3 个变为 2 个，第 241、242 行本次未执行。
+其余行的执行标记及分支覆盖数一致。
+
+scripts/verify-desktop.ps1
+PASS drop U+3000 ALL confirmation and unchanged inventory after cancellation.
+探索 11/12（91.7%） · 28 步
+成就 · 点亮校园、档案解谜者、守夜人
+PASS minimum window 750x620, size 18 input and Chinese feedback.
+PASS command labels, echo, look, items, double-click, keyboard, map, locks, portal and back.
+PASS unreadable database retry, separate database, menu, blocked entry, failed and successful repair, cancellation, resume, slot 1 save and reload, keypad, ending and reset.

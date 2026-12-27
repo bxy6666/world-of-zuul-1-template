@@ -10,15 +10,15 @@
 | **[2　任务分析](#chapter-2)** | [2.1 个人仓库](#sec-2-1) · [2.2 原版运行](#sec-2-2) · [2.3 六类职责](#sec-2-3)<br>[2.4 UML 类图](#sec-2-4) · [2.5 执行流程](#sec-2-5) · [2.6 设计缺陷](#sec-2-6) · [2.7 方案](#sec-2-7) |
 | **[3　开发计划](#chapter-3)** | [3.1 七日安排](#sec-3-1) · [3.2 十个主版本与验收](#sec-3-2) · [3.3 管理与复验](#sec-3-3) |
 | 　　主版本索引 | [工程基线](#sec-3-2-1) · [命令与引擎](#sec-3-2-2) · [物品与返回](#sec-3-2-3) · [地图与剧情](#sec-3-2-4) · [单人通关](#sec-3-2-5)<br>[操作预览](#sec-3-2-6) · [分槽存档](#sec-3-2-7) · [桌面交互](#sec-3-2-8) · [质量检查](#sec-3-2-9) · [发布验收](#sec-3-2-10) |
-| **[4　软件配置计划](#chapter-4)** | [4.1 编码规范](#sec-4-1) · [4.2 分支与提交](#sec-4-2) · [4.3 合并与标签](#sec-4-3) |
+| **[4　软件配置计划](#chapter-4)** | [4.1 构建与编码规范](#sec-4-1) · [4.2 分支与提交](#sec-4-2) · [4.3 合并与标签](#sec-4-3) |
 | **[5　测试计划](#chapter-5)** | [5.1 单元测试](#sec-5-1) · [5.2 集成与验收](#sec-5-2) · [5.3 边界与对照](#sec-5-3) |
 | **[6　实施情况](#chapter-6)** | 样例改进、游戏实现、测试结果与版本记录 |
 | **[6.1　源码标注](#sec-6-1)** | [回归基线](#sec-6-1-1) · [Javadoc](#sec-6-1-2) · [语句注释](#sec-6-1-3) · [检查与推送](#sec-6-1-4) |
-| **[6.2　设计改进](#sec-6-2)** | [命令对象](#sec-6-2-1) · [注册表](#sec-6-2-2) · [输入与引擎](#sec-6-2-3) · [扩展性验证](#sec-6-2-4) |
+| **[6.2　样例工程重构](#sec-6-2)** | [拆分原命令](#sec-6-2-1) · [统一分派](#sec-6-2-2) · [输入与参数校验](#sec-6-2-3)<br>[新增命令测试](#sec-6-2-4) · [地图与出口管理](#sec-6-2-5) |
 | **[6.3　五项重点扩展](#sec-6-3)** | [房间物品与观察](#sec-6-3-1) · [单步与连续返回](#sec-6-3-2) · [玩家与背包](#sec-6-3-3)<br>[Swing 桌面交互](#sec-6-3-4) · [SQLite 存档与设置](#sec-6-3-5) |
 | 　　其他课程选项 | [随机传送](#sec-6-3-6) · [本机双端实验](#sec-6-3-7) |
 | **[6.4　校园自主设计](#sec-6-4)** | [地图探索](#sec-6-4-1) · [停电调查](#sec-6-4-2) · [人物对话](#sec-6-4-3) · [分级提示](#sec-6-4-4)<br>[仓库门禁](#sec-6-4-5) · [供电维修](#sec-6-4-6) · [双线索密码](#sec-6-4-7) · [失物找回](#sec-6-4-8)<br>[结算与成就](#sec-6-4-9) · [近景与动效](#sec-6-4-10) |
-| **[6.5　测试结果](#sec-6-5)** | [单元测试](#sec-6-5-1) · [控制台与桌面通关](#sec-6-5-2) · [覆盖率与静态检查](#sec-6-5-3) |
+| **[6.5　测试结果](#sec-6-5)** | [JUnit 回归](#sec-6-5-1) · [系统测试与通关对照](#sec-6-5-2) · [覆盖率与静态检查](#sec-6-5-3) |
 | **[6.6　过程记录](#sec-6-6)** | [分支、合并与发布](#sec-6-6-1) · [规模、回归与工时](#sec-6-6-2) |
 | **[7　问题记录与分析](#chapter-7)** | [7.1 规范与静态分析](#sec-7-1) · [7.2 功能缺陷](#sec-7-2) |
 | **[8　任务总结](#chapter-8)** | 实践收获与不足 |
@@ -45,7 +45,7 @@
 | [绘制 UML](#sec-2-4) | 用 UML 类图描述部件及其关系，用活动图说明程序执行流程。 |
 | [标注源码](#sec-6-1) | 按 Javadoc 规范为各源文件标注包、类、方法和参数，注释关键代码片段和语句。 |
 | [分析缺陷](#sec-2-6) | 找出样例设计中的问题，复现其对功能扩充的影响，比较可行的改进办法。 |
-| [改进设计](#sec-6-2) | 重构 `Game.processCommand()` 的命令分派并集成到原工程。 |
+| [改进设计](#sec-6-2) | 重构 `Game.processCommand()` 的命令分派，集成到原工程，验证新增命令能否被识别、执行并显示在帮助中。 |
 | [扩充功能](#sec-6-3) | 从参考选项中选择或自行设计约三项扩展，明确游戏规则和使用方法，保留原有命令及地图路线。 |
 | [规范检查](#sec-7-1) | 结合代码质量工具检查命名、文档和潜在缺陷，修正后复查。 |
 | [单元测试](#sec-6-5-1) | 在工程中为重构和扩展编写并运行单元测试，修复问题后回归验证。 |
@@ -55,6 +55,8 @@
 <a name="sec-1-2"></a>
 
 ### 1.2 项目内容与游戏目标
+
+这次实践要解决的第一个问题是，能否给样例增加一条命令，又让原来的三条命令照常工作。为此，先用 Javadoc 说明各个类的职责和方法的使用条件，再用测试比较修改前后的行为。改动与修正过程由 Git 记录，设计和验证结果用 Markdown 整理。
 
 《校园迷踪》是在 Java 文字探险游戏 World of Zuul 上扩展的单人解谜游戏。原版有五个房间、八条有向出口，只能用 `go`、`help` 和 `quit` 探路、求助和退出。扩展后保留原有连接，地图增至 **12 个场景、21 条有向出口**，游戏支持 **21 条命令**，可通过控制台或 Swing 桌面窗口游玩。
 
@@ -192,7 +194,7 @@ java -cp out cn.edu.whut.sept.zuul.Main
 | 只把 `look` 加入词表 | 出现 `look` | 连续打印两个提示符，未显示房间信息 |
 | 只增加输出 `LOOK_OK` 的处理分支 | 没有 `look` | 解析器已将未知词换成 `null`，新分支未执行 |
 
-原版在下面的代码之前已经排除了未知命令。只改词表时，`look` 能进入这段代码，却没有分支负责处理它。只改分支时，输入在到达这里之前就被拒绝。
+原版在下面的代码之前已经排除了未知命令。只改词表时，`look` 能进入这段代码，却没有分支负责处理它。只改分支时，输入在到达这里之前就被拒绝。后续将这两处定义合并到[命令注册表](#sec-6-2-2)，再用[新增命令测试](#sec-6-2-4)检查识别、帮助和执行是否一致。
 
 ```java
 String commandWord = command.getCommandWord();
@@ -215,6 +217,7 @@ else if (commandWord.equals("quit")) {
 | `Game` 同时读写控制台、建图和更新位置 | 桌面按钮难以复用规则，测试只能从文字推测结果 | `GameEngine` 接收命令并返回状态，控制台和 Swing 共用该引擎 |
 | 出口硬编码在建图方法中 | 增加房间时，目标拼写错误或孤立房间不易发现 | 用 Gson 读取 JSON，先建房间再接出口，从起点检查可达性 |
 | `currentRoom` 只存当前位置 | 从正门和办公室都能到实验室，仅凭当前位置无法确定来路 | `Player` 保存有序历史，`Journey` 另外记录去重后的探索足迹 |
+| `Room.setExit` 在游戏开始后仍可覆盖同向出口 | 校验通过的路线可能在运行中被改写，影响导航和读档 | 建图时允许配置出口，校验通过后锁定连接，只向界面提供只读的方向集合 |
 
 <a name="sec-2-7"></a>
 
@@ -234,7 +237,14 @@ else if (commandWord.equals("quit")) {
 
 **保存失败时的处理**　以维修为例，安装保险丝和恢复供电必须一起生效。引擎先计算下一份玩家状态，保存成功后才替换当前状态。如果自动保存失败，保险丝仍在背包里，维修可以重试。`PositionStore` 用 JDBC 打开 SQLite 文件，在操作结束后关闭连接和语句。<sup>[[10]](#ref-10)</sup>覆盖手动档时，先检查原记录，再在同一事务中写入新进度。写入失败就回滚，保留原档。
 
-实施时用 Maven Wrapper 统一构建环境，先用 JUnit 固定原有行为，再拆分命令与输入输出。静态地图随程序打包，个人进度保存在独立的数据库文件中。控制台先跑通主线，Swing 再用同一路线复测。两端结果不同时，先查桌面实际发出的命令，再查引擎对这条命令的处理。
+**改造后的工程结构**　对照图 2-2，原来集中在 `Game` 中的读写、建图和执行命令，分别由 `Game`、`CampusMap` 和 `GameEngine` 负责。图 2-4 中的虚线箭头指向被依赖的组件。控制台和单人窗口共用引擎，本机双端演示由服务端调用引擎。
+
+<p align="center">
+  <img src="docs/design/uml/current-components.svg" width="650" alt="控制台、单人桌面和本机位置同步服务依赖同一引擎，命令由注册表分派，进度经 PositionStore 写入 SQLite"><br>
+  <strong>图 2-4　扩展后的游戏入口、规则与存档组件（UML 组件图）</strong>
+</p>
+
+实施时先用 JUnit 固定原版行为，再拆分命令与输入输出。控制台先跑通主线，Swing 再用同一路线复测。两端结果不同时，先查按钮实际发出的命令，再查引擎对该命令的处理。
 
 [返回目录](#contents)
 
@@ -414,9 +424,11 @@ else if (commandWord.equals("quit")) {
 
 <a name="sec-4-1"></a>
 
-### 4.1 源码组织、命名与注释
+### 4.1 工程构建、源码组织与编码规范
 
-工程使用 Java 17 和 Maven Wrapper。生产代码、测试和地图分别放在 `src/main/java`、`src/test/java`、`src/main/resources`。构建依赖和插件版本由 `pom.xml` 管理。版本库保留源码、配置、测试、图源及验收材料，排除 `target`、个人存档和本机编辑器文件。
+生产代码与测试分别放在 `src/main/java` 和 `src/test/java`，沿用样例的 `cn.edu.whut.sept.zuul` 包名。地图 `campus.json` 和场景插图放在 `src/main/resources`。版本库保留源码、配置、测试、图源及验收材料，排除 `target`、个人存档和本机编辑器文件。
+
+Maven Wrapper 固定使用 Maven 3.9.12，`pom.xml` 将编译目标设为 Java 17。Gson 2.13.2 负责读取地图，SQLite JDBC 3.50.3.0 负责存档。打包时 Shade 将这两项依赖和游戏资源合入 `zuul-1.0.0.jar`，入口为 `Main`。JUnit Jupiter 5.12.2 只在测试时使用，不随游戏分发。
 
 **表 4-1　代码与文件约定**
 
@@ -570,25 +582,43 @@ try (Scanner tokenizer = new Scanner(inputLine)) {
 
 <a name="sec-6-2"></a>
 
-### 6.2 从 `Game.processCommand()` 到独立命令处理器
+### 6.2 样例工程重构与代码优化
+
+[第 2.6 节](#sec-2-6)的两次 `look` 实验暴露了同一个问题。程序能否识别命令、帮助中是否列出命令、输入后由谁执行，原来要在不同位置维护。重构时先原样保留 `go`、`help` 和 `quit` 的用法，再用新增命令检验能否只登记一次。
 
 <a name="sec-6-2-1"></a>
 
 #### 6.2.1 用命令对象分离移动、帮助和退出
 
-`v0.2.0` 的提交 `bcfadaf` 从原来的三个分支提取出 `GoCommand`、`HelpCommand` 和 `QuitCommand`。三个处理器都实现 `GameCommand`，只接收本轮需要的玩家状态和输入，交回统一的执行结果。下列接口签名取自加入 `Player` 后的版本。
+原来的 `Game.processCommand()` 逐个比较命令词，命中 `go` 就调用 `goRoom()`。该方法既查出口，又直接修改 `currentRoom`、打印结果。若桌面按钮也要移动玩家，就很难单独复用其中的移动规则。
+
+`v0.2.0` 的提交 `bcfadaf` 把三个分支提取为 `GoCommand`、`HelpCommand` 和 `QuitCommand`。三者实现同一个 `GameCommand` 接口。下面是加入独立玩家后的接口签名。
 
 ```java
 CommandResult execute(Player player, Command command);
 ```
 
-`GoCommand` 检查方向、出口和通行条件，成功后返回移动后的玩家。`HelpCommand` 读取可用命令及用法，保留玩家原状。`QuitCommand` 只在参数为空时设置结束标志。原来由 `processCommand()` 返回的布尔值现在只是 `CommandResult` 中的一项，位置与反馈也可以直接断言。
+以 `go south` 为例，原版找到出口后直接执行 `currentRoom = nextRoom`。现在由 `GoCommand.execute` 先查出口、确定实际落点，再检查该处门禁。下面节选了方向参数通过检查后的代码。
+
+```java
+Room next = player.room().getExit(command.arguments().get(0));
+if (next == null) {
+    return CommandResult.reply(player, "There is no door!");
+}
+Room target = next.arrive(random);
+String blocked = PuzzleCommands.boundary(player, target);
+if (!blocked.isEmpty()) {
+    return CommandResult.reply(player, blocked);
+}
+```
+
+没有出口或门禁未开时，处理器都返回原来的 `player`。通过检查后才调用 `player.move(next, target)`，把出发地记入来路。从正门走到酒吧后，向南进入仓库若被门禁拦住，下一次 `back` 仍能回到正门。`HelpCommand` 只返回帮助文字，`QuitCommand` 只在没有参数时将 `finished` 设为真。测试可以分别检查位置、反馈和退出标志。
 
 <a name="sec-6-2-2"></a>
 
 #### 6.2.2 用注册表统一识别、帮助与执行
 
-原版 `CommandWords` 只知道哪些词合法。现在每局建立一张 `CommandRegistry`，每个条目同时保存处理器和用法。`Parser` 查询名称，`HelpCommand` 读取说明，引擎按同一个名称取出处理器。
+原版 `CommandWords` 只知道哪些词合法。现在每局建立一张 `CommandRegistry`，每个条目同时保存处理器和用法。构造 `GameEngine` 时调用 `new Parser(commands)`，把同一张表传给解析器。这样识别命令和执行命令时查到的条目始终一致。
 
 <p align="center">
   <img src="docs/design/uml/current-dispatch.svg" width="480" alt="引擎和解析器引用同一张命令表，条目绑定处理器，普通命令和会话操作实现同一接口"><br>
@@ -602,7 +632,14 @@ registry.register("look", new LookCommand(),
         "look [物品名] · 查看场景或指定物品");
 ```
 
-`CommandRegistry` 用 `LinkedHashMap` 保存命令，帮助列表按注册顺序显示。注册时用 `putIfAbsent` 同时写入处理器和用法，重名时保留原条目。执行时按首词查表，找不到处理器就返回提示，玩家状态保持不变。
+`CommandRegistry` 用 `LinkedHashMap` 保存命令，帮助列表按注册顺序显示。注册时用 `putIfAbsent` 同时写入处理器和用法，重名时保留原条目。原来 `Game.play()` 调用 `processCommand(command)`，现在它把读到的整行文本交给 `GameEngine.execute`。引擎用下面两行代码完成解析和分派。
+
+```java
+Command command = parser.parse(line);
+CommandResult result = commands.dispatch(state.player(), command);
+```
+
+原来按命令名排列的条件分支由 `dispatch` 中的一次查表取代。找不到条目就返回未知命令提示，找到后通过 `GameCommand` 接口调用对应实现。
 
 ```java
 public CommandResult dispatch(Player player, Command command) {
@@ -614,32 +651,80 @@ public CommandResult dispatch(Player player, Command command) {
 }
 ```
 
-`v0.3.0` 加入房间观察，`v0.6.0` 支持多词物品名和负重预览，`v1.0.0` 又加入 `help look`。这三次改动都没有扩写游戏主循环。
+加入 `look` 后，`Parser` 用 `isCommand("look")` 识别首词，`dispatch` 取出 `LookCommand` 执行，`help look` 只读取同一条目的 `usage`。后来增加多词物品查询和负重预览时，主循环与上述分派方法都无需增加分支。
+
+`GameEngine.session` 里仍有一个 `switch`，专门处理 `save`、`load` 等要访问存档和计时器的请求。扩充普通玩法只需实现并注册处理器。若要增加一种新的存档操作，还需定义相应的 `SessionAction`，在引擎里实现读写逻辑。
 
 <a name="sec-6-2-3"></a>
 
-#### 6.2.3 分离输入输出、参数解析与会话状态
+#### 6.2.3 分离输入输出，修正参数截断与文件末尾异常
 
-`v0.2.0` 的提交 `47b24f3` 把控制台的职责收回到 `Game.play()`。构造时传入 `GameEngine`、`Reader` 和 `PrintStream`，生产环境接终端，`ConsoleTest` 则传入字符串和内存输出流。读到文件末尾时，循环直接结束，避免原版在没有下一行时抛出 `NoSuchElementException`。
+原版 `Parser.getCommand()` 直接从 `System.in` 读取下一行。用只有 `go south` 的文件运行，末尾不加换行，也不写 `quit`。原版先进入实验室，下一轮在 `Parser.java` 第 24 行调用 `reader.nextLine()` 时抛出 `NoSuchElementException`，退出码为 1。
 
-`Parser.parse` 保留首词之后的全部参数，参数个数由各处理器检查。正门输入 `go east extra`，原版忽略第三词并进入阶梯教室，现在提示用法并留在正门。同样是三个词，`look campus map` 能查到完整的物品名。
+提交 `47b24f3` 把读写移入 `Game.play()`。构造时传入 `GameEngine`、`Reader` 和 `PrintStream`，平时接终端，`ConsoleTest` 则传入字符串和内存输出流。控制台循环先检查输入是否结束，再把完整的一行交给引擎。
 
-`GameEngine.execute` 先解析，再分派。查询命令沿用当前玩家，移动、取放和维修产生新的玩家状态。进度写入成功后引擎才更新 `GameState`，读写存档和查看结算也由引擎统一处理。桌面按钮和控制台提交相同的命令文本，入口不同，规则相同。
+```java
+String line = input.readLine();
+if (line == null) {
+    break;
+}
+CommandResult result = engine.execute(line);
+```
+
+用同一文件复测，最后一条移动正常执行，随后打印告别语，退出码为 0。空行则会继续送交解析器，提示未知命令后仍可输入。
+
+原版还只读取 `word1` 和 `word2`，把 `go east extra` 当成 `go east`。现在 `Parser.parse` 先判断空行，再保留首词后的全部参数。
+
+```java
+String[] words = words(line);
+String name = commands.isCommand(words[0]) ? words[0] : null;
+return new Command(name, Arrays.asList(words).subList(1, words.length));
+```
+
+`Command` 用 `List.copyOf` 保存参数。`GoCommand` 只接受一个方向，因此上述输入得到 `Use: go <direction>`，玩家仍在正门。`LookCommand` 则用 `String.join(" ", command.arguments())` 将后两个词还原为 `campus map`，能查到重 100 g 的导览图。两种输入都包含三个词，是否有效由具体命令决定。
+
+引擎构造时还可传入自动保存方法。`GameEngine.execute` 先调用 `checkpoint.save(next)`，写入成功后才替换 `GameState`。`PuzzleTest.saveFailurePreservesFuseAndPowerTogether` 传入一个会抛出 `IOException` 的保存方法，验证维修失败后玩家仍持有保险丝，供电标志也未改变。
 
 <a name="sec-6-2-4"></a>
 
 #### 6.2.4 验证新命令能否独立加入
 
-`CommandRegistryTest` 在一张临时表中注册一次 `echo`，传入参数 `hello` 后得到同样的文字。帮助中出现 `echo`，新建的标准注册表中没有该命令。再尝试用其他处理器覆盖 `quit`，注册被拒绝，原退出功能仍有效。`HelpTopicTest` 还给测试命令设置了一个执行就会报错的处理器，单独查询用法时没有触发它。这两类测试共 11 项，全部通过。
-
-下面两行来自 `oneRegistrationUpdatesRecognitionDispatchAndHelp`。第一行核对当前局的命令列表，第二行另建一局检查隔离性。如果注册表误用全局静态集合，第二条断言就会失败。
+`CommandRegistryTest.oneRegistrationUpdatesRecognitionDispatchAndHelp` 只在测试局中加入 `echo`。它把第一个参数原样返回，便于判断执行的究竟是哪一个处理器。下面节选注册和断言代码。
 
 ```java
+registry.register("echo", (player, input) ->
+        CommandResult.reply(player, input.arguments().get(0)));
+assertTrue(registry.isCommand("echo"));
+assertEquals("hello", registry.dispatch(new Player(start),
+        new Command("echo", List.of("hello"))).message());
+assertTrue(registry.dispatch(new Player(start), new Command("help", List.of()))
+        .message().endsWith(registry.names()));
 assertTrue(registry.names().endsWith("  echo"));
 assertFalse(CommandRegistry.standard().isCommand("echo"));
 ```
 
+这组断言分别检查识别、执行、帮助和不同游戏之间的隔离。只更新词表会在 `hello` 处失败，只增加处理器会漏掉帮助或识别。另一个用例尝试用 `LookCommand` 覆盖 `quit`，登记被拒绝后原命令仍能退出。`HelpTopicTest` 还验证查询用法不会触发执行。两个测试类共 11 项，全部通过。
+
 `ConsoleTest` 逐站核对原版八条出口，验证 `quit now` 后仍能移动，并让最后一行不带换行符直接结束。`GameEngineTest` 另注册 `say`，把制表符、普通空格和全角空格混入一句中文，检查三个参数都能原样传给处理器。两类共 16 项通过。
+
+<a name="sec-6-2-5"></a>
+
+#### 6.2.5 从手写房间连接改为加载和校验地图
+
+模板在 `Game.createRooms()` 里逐条调用 `setExit`。例如 `lab.setExit("east", office)` 只建立去程，漏掉反向连接仍能编译。现在 `campus.json` 分别记录两个方向，`CampusMap` 先按编号建房间，再解析出口。若把目标 `office` 写成不存在的编号，加载时就能定位到出发房间和方向。
+
+原版 `Room.setExit` 只有最后一行赋值。现在只有建图期间可以修改出口。`CampusMap` 从起点检查完可达性后，调用 `seal` 为每个房间设置同一份场景目录。
+
+```java
+public void setExit(String direction, Room neighbor) {
+    if (campus != null) {
+        throw new IllegalStateException("地图已完成校验，无法修改出口");
+    }
+    exits.put(direction, neighbor);
+}
+```
+
+出口由 `HashMap` 改为 `LinkedHashMap`，`getExitString()` 按配置顺序用 `StringBuilder` 拼接，正门固定显示 `Exits: east south west`。`RoomTest` 验证建图时替换东侧出口不会改掉南侧出口。`CampusMapTest` 则在加载后尝试调用 `setExit` 和清空 `directions()`，两条修改路径均被拒绝。原版八条连接另逐一核对，防止地图整体可达却漏掉一条返程。
 
 <a name="sec-6-3"></a>
 
@@ -909,7 +994,7 @@ Story mark(Flag flag) {
 
 `PuzzleCommands.recover` 先检查背包、当前地面和已安装的保险丝，再查其他房间的变动清单。找到遗落在非原始地点的物品时，从原地移除并放到脚下。玩家还需执行 `take`，负重限制仍然生效。
 
-在正门连续执行两次 `recover keycard`，第一次提示已找回，第二次只提示卡就在这里。拾取后回酒吧，地面没有第二张卡，原卡可以正常开仓。未领取过的卡仍须去办公室取，已装入设备的保险丝也不能再找回。
+在正门连续执行两次 `recover keycard`，第一次提示已找回，第二次只提示卡就在这里。拾取后回酒吧，地面没有第二张卡，原卡可以正常开仓。再将卡放回办公室后重试，系统提示“请回物品原处领取”。可见能否找回取决于物品现在的位置。已装入设备的保险丝也不能再找回。
 
 <a name="sec-6-4-9"></a>
 
@@ -945,9 +1030,16 @@ Story mark(Flag flag) {
 
 <a name="sec-6-5-1"></a>
 
-#### 6.5.1 单元测试的编写与执行
+#### 6.5.1 单元测试的编写与回归结果
 
-2026 年 12 月 25 日，在 Windows 的独立目录中复验桌面版，所用的生产代码、测试和构建配置均与 `7cda0fb` 一致。使用 JDK 17.0.2 执行 `scripts/verify.ps1`。35 个测试类共运行 **258 项，全部通过**，失败、错误和跳过均为 0。
+2026 年 12 月 27 日，在 Windows 独立目录中使用 JDK 17.0.2 复验。以下两条 PowerShell 命令分别用于检查样例重构和全项目，在项目根目录执行。
+
+```powershell
+.\mvnw.cmd "-Dtest=CommandRegistryTest,HelpTopicTest,GameEngineTest,ConsoleTest,RoomTest,CampusMapTest" test
+.\scripts\verify.ps1
+```
+
+第一条命令通过 **45 项**，其中注册与帮助 11 项、引擎与控制台 16 项、房间与地图 18 项。第二条命令通过 Maven 的 `clean verify` 执行完整回归、打包和静态检查，再核对覆盖率并严格生成 Javadoc。Surefire 的结果按测试类汇总见表 6-5，**35 个类共 258 项，失败、错误和跳过均为 0**。其中已包含前面单独运行的 45 项。
 
 以 `InventoryBoundaryTest` 为例，先构造重量可控的测试房间，再通过真实的 `GameEngine.execute` 吃饼干、取电源组、尝试拿插针。最后一条断言检查地面只剩插针，避免程序虽然拒绝拾取却把插针从地面删掉。
 
@@ -973,9 +1065,22 @@ assertEquals(List.of(pin), full.inventory().in(lab));
 
 <a name="sec-6-5-2"></a>
 
-#### 6.5.2 跨进程存读档与两种操作方式的通关对照
+#### 6.5.2 系统测试与两种操作方式的通关对照
 
-控制台先后启动两个独立的 Java 进程重放通关路线，桌面端用单人窗口和同一组目标逐项操作。比较时忽略输入速度，只核对到达的位置、任务、步数、探索率和首次成就。
+控制台用 `java -jar target/zuul-1.0.0.jar` 启动。需要重启时加上 `--save Lin` 和独立的数据库路径，同一用例的两次启动共用该文件。桌面端运行 `.\scripts\verify-desktop.ps1`。以下结果来自打包后的程序，另行记录，不计入 JUnit 项数。
+
+**表 6-6　六组系统测试的操作、预期与实测结果**
+
+| 编号与操作 | 预期 | 实测 |
+| --- | --- | --- |
+| S01　对 `campus map` 依次观察、拾取、观察、放下、观察 | 多词名称保持完整，位置随取放改变 | 三次均为 100 g 的导览图，依次显示地面、背包、地面 |
+| S02　从正门到酒吧，向南被拦后向北传送，再执行 `back` 和 `back list` | 门禁失败不记步，传送只记一次移动，返回时不再传送 | 本次落在办公室，返回酒吧后只剩正门一站。地图显示 3 步，传送室已访问 |
+| S03　在五个可生成地点寻找饼干，吃完后重启，再执行 `eat cookie` | 扩容保留，同一块饼干只能食用一次 | 本次在阶梯教室找到 50 g 饼干。重启后提示背包里没有饼干，`items` 显示 0 / 15 000 g |
+| S04　先读实验笔记，再到实验室询问值班员，前后均查 `quest` | 提前发现的线索保留，当前目标按对话推进 | 目标从寻找值班员变为取卡开仓，两次均有“晨班 42，夜班 31” |
+| S05　在配电室维修前后分别存档，改为 18 号字后重启读档 | 同一地点能恢复不同维修进度，字号独立保存 | 两档均在配电室，背包相差 80 g，任务分别为恢复供电和解开密码，字号均为 18 |
+| S06　在桌面输入含全角空格的 `drop　ALL`，弹窗后取消 | 提示确认，取消后保留原背包 | 门禁卡和保险丝仍在，背包合计 100 g。对应问题 #62 |
+
+**整局通关对照**　控制台先后启动两个独立的 Java 进程，分别输入附录中的两段通关指令。桌面端用单人窗口完成相同任务。比较时忽略输入速度，只核对位置、步数、探索率和首次成就。
 
 两段通关脚本共发出 29 条移动指令。第一段走了 21 步到达配电室，维修后保存。重启先绕到办公室，随后读档回到第 21 步，再走 7 步到控制室。因此结算显示 **28 步**。这条路线没有经过可选的传送室，探索率为 **11/12（91.7%）**。`stats` 再次显示“点亮校园”“档案解谜者”和“守夜人”三项成就，与桌面验收结果一致。
 
@@ -985,15 +1090,17 @@ assertEquals(List.of(pin), full.inventory().in(lab));
 
 #### 6.5.3 覆盖率、静态检查与测试有效性
 
-**表 6-6　12 月 25 日 JaCoCo 复验结果**
+**表 6-7　12 月 27 日 JaCoCo 复验结果**
 
 | 统计范围 | 已覆盖行 / 可执行行 | 行覆盖率 | 已覆盖分支 / 总分支 | 分支覆盖率 |
 | --- | ---: | ---: | ---: | ---: |
 | 核心规则与引擎 | 730 / 757 | 96.43% | 443 / 488 | 90.78% |
 | 业务代码（含存档和视图数据） | 991 / 1 031 | 96.12% | 544 / 607 | 89.62% |
-| 全项目（含启动、通信和 Swing） | 1 572 / 2 946 | 53.36% | 879 / 1 507 | 58.33% |
+| 全项目（含启动、通信和 Swing） | 1 570 / 2 946 | 53.29% | 878 / 1 507 | 58.26% |
 
 核心范围按 23 个源文件统计，业务范围在此基础上增加存档和视图数据相关的 6 个文件。三项覆盖率目标均已达到。全项目还包含启动、通信和 Swing 绘制代码，单独启动的桌面进程未计入 JaCoCo 统计。Checkstyle 检查了 49 份生产源码和 35 份测试源码，违规为 0。SpotBugs 高优先级问题为 0。生产代码、测试和桌面验收程序均通过严格 Javadoc 检查。
+
+与 12 月 25 日的复验逐行比较，本次少覆盖的两行在 `GameServer.writeFrames` 的线程中断处理处，另少覆盖了 `leave` 中的一个分支。核心与业务代码的覆盖行数、分支数均未变化。
 
 为检查负重用例能否发现边界错误，另在临时副本中改动了两次拾取条件。第一次把“超额克数大于零”改为“大于等于零”，连空背包也拿不起箱子，实际重量为 0 g。第二次在总重恰好达到上限时就拒绝拾取，箱子能拿，饼干拿不起来，实际为 9 950 g。两次都在检查总重是否为 10 000 g 时失败。恢复原条件后用例通过。这两次有意改错单独记录，未计入正式缺陷和回归结果。
 
@@ -1014,7 +1121,7 @@ assertEquals(List.of(pin), full.inventory().in(lab));
   <strong>图 6-13　PR #75 与主线上的桌面优化合并记录</strong>
 </p>
 
-**表 6-7　交付时的开发记录与整理后的主分支**
+**表 6-8　交付时的开发记录与整理后的主分支**
 
 | 统计节点 | 非合并提交（不含模板） | 合并提交 | 含模板的总数 |
 | --- | ---: | ---: | ---: |
@@ -1022,10 +1129,11 @@ assertEquals(List.of(pin), full.inventory().in(lab));
 | 正式发布 `3459784` | 137 | 34 | 174 |
 | 桌面优化 `7cda0fb` | 157 | 35 | 195 |
 | 12 月 25 日归档后的 `master` | 94 | 24 | 121 |
+| 12 月 27 日补充报告与首页后的 `master` | 95 | 24 | 122 |
 
-总数包含模板自带的 3 条提交。前三行按原始合并历史统计。`master` 保留截至 `v0.8.0` 的 94 条记录，后续按任务整理的开发、报告和版本归档共 27 条。`V10` 分支保留完整开发历史，便于按 PR 复核表中的前三行。
+总数包含模板自带的 3 条提交。前三行按原始合并历史统计。`master` 保留截至 `v0.8.0` 的 94 条记录，后续开发、报告和版本归档共 28 条。`V10` 分支保留完整开发历史，便于按 PR 复核表中的前三行。
 
-首发时的 34 次合并包括 28 项更新和 6 次范围调整、流程维护与复查。从 `v0.6.0` 起，设计优化和源码标注分别提交。例如 `v0.9.0` 的 `1cb32a9` 统一了桌面与引擎的分词，`b080877` 补写相关说明。首发主线有 GitHub Actions 成功记录。桌面优化以本地复验为据，表 6-5 和表 6-6 采用 12 月 25 日的构建数据。
+首发时的 34 次合并包括 28 项更新和 6 次范围调整、流程维护与复查。从 `v0.6.0` 起，设计优化和源码标注分别提交。例如 `v0.9.0` 的 `1cb32a9` 统一了桌面与引擎的分词，`b080877` 补写相关说明。首发主线有 GitHub Actions 成功记录。表 6-5 至表 6-7 采用 12 月 27 日的本地复验结果，生产源码与桌面优化提交 `7cda0fb` 一致。
 
 <a name="sec-6-6-2"></a>
 
@@ -1056,12 +1164,26 @@ assertEquals(List.of(pin), full.inventory().in(lab));
 
 | 检查对象 | 发现的问题 | 修正与复查 |
 | --- | --- | --- |
-| 样例六类 · Checkstyle | 常量 `validCommands` 命名不规范，一处 `if` 缺花括号，`Game.java` 末尾缺换行 | 改为 `VALID_COMMANDS`，补齐花括号和换行，违规由 3 处降至 0 处 |
+| 样例六类 · Checkstyle | `CommandWords.java` 第 5 行常量命名违规，第 17 行 `if` 缺花括号，`Game.java` 末尾缺换行 | 将 `validCommands` 改为 `VALID_COMMANDS`，补齐花括号和换行，违规由 3 处降至 0 处 |
 | 样例六类 · Javadoc | 33 处缺少说明，`goRoom` 和 `quit` 各缺 `@param command` | 调整类注释位置并补写文档，`v0.1.0` 在相同参数下警告由 35 条降至 0 条 |
 | `v0.2.0` · JDK 17 | `Command` 和 `GameState` 已在类上说明参数，紧凑构造器仍报缺项 | `8bb1ca5` 在构造器处补齐四项参数说明，警告由 4 条降至 0 条 |
 | `v0.9.0` · SpotBugs | 夜景每次重绘都临时创建同一随机序列的生成器 | `cf99b8b` 改为复用生成器，绘制前重置种子，高优先级问题由 1 项降至 0 项 |
 
-夜景修改还需要核对画面。如果只把生成器移到字段中，连续重绘会接着消耗随机数，窗口缩小再放大时树木和星星就会换位置。`CampusPanelTest` 将画布从 800 × 660 缩至 520 × 360，再恢复原尺寸，比较前后像素，并检查画面颜色数量，防止两张空图也能通过。
+**样例词表的修正**　`NeedBracesCheck` 指向原来的 `if(validCommands[i].equals(aString))`。只有下一条 `return true` 受条件约束，今后若在它前面插入一条日志，返回语句就会移出条件。标注版改用增强 `for` 循环并明确分支范围。
+
+```java
+for (String command : VALID_COMMANDS) {
+    // 从非空的词表项调用 equals，使空行自然匹配失败。
+    if (command.equals(word)) {
+        return true;
+    }
+}
+return false;
+```
+
+这里仍由词表项调用 `equals`。原版读到空行时 `word` 可能为 `null`，调换比较双方会引入空指针异常。这个修正在 `v0.1.0` 完成，下一阶段才用注册表替换词表。
+
+**夜景重绘的修正**　SpotBugs 报出 `DMI_RANDOM_USED_ONLY_ONCE`。如果只把生成器移到字段中，连续重绘会接着消耗随机数，窗口缩小再放大时树木和星星就会换位置。`CampusPanelTest` 将画布从 800 × 660 缩至 520 × 360，再恢复原尺寸，比较前后像素，并检查画面颜色数量，防止两张空图也能通过。
 
 <a name="sec-7-2"></a>
 
@@ -1177,6 +1299,7 @@ assertEquals(List.of(pin), full.inventory().in(lab));
 | 内容 | 查阅入口 |
 | --- | --- |
 | 原始工程与标注 | [样例运行记录](docs/testing/BASELINE.md) · [原始设计](docs/design/ORIGINAL.md) · [六类标注提交](https://github.com/bxy6666/world-of-zuul-1-template/commit/c9f8ede) · [编码约定](docs/CONVENTIONS.md) |
+| 命令重构对照 | [原版 Game](https://github.com/bxy6666/world-of-zuul-1-template/blob/9c688399fe804257567817fe9840b65fcbd81d23/src/cn/edu/whut/sept/zuul/Game.java) · [游戏引擎](src/main/java/cn/edu/whut/sept/zuul/GameEngine.java) · [注册表](src/main/java/cn/edu/whut/sept/zuul/CommandRegistry.java) · [移动命令](src/main/java/cn/edu/whut/sept/zuul/GoCommand.java) · [注册与分派测试](src/test/java/cn/edu/whut/sept/zuul/CommandRegistryTest.java) |
 | 游戏与设计 | [需求对照](docs/requirements/REQUIREMENTS.md) · [当前设计](docs/design/FINAL.md) · [UML 与 ER 图源](docs/design/uml/README.md) · [实机截图](docs/screenshots/README.md) |
 | 测试与通关 | [测试源码](src/test/java/cn/edu/whut/sept/zuul) · [35 类测试明细](docs/report/junit.csv) · [质量复查记录](docs/report/quality-review.txt) · [存档前](docs/testing/desktop-before.txt)与[重启后](docs/testing/desktop-after.txt)的输入 |
 | 版本与交付 | [七天计划](docs/DEVELOPMENT_PLAN.md) · [个人过程](docs/psp/README.md) · [十个主版本与版内更新](CHANGELOG.md#版本演进) · [合并记录](docs/MERGES.md) · [桌面验收](docs/testing/V28-DESKTOP.md) · [发布页](https://github.com/bxy6666/world-of-zuul-1-template/releases/tag/v1.0.0) |
